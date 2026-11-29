@@ -1,6 +1,8 @@
 "use client";
 
+import { QrCode } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { QrScannerDialog } from "@/components/QrScannerDialog";
 import { VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
 import { ApiError, verifyCertificate, type CertificateVerificationResult } from "@/lib/api";
 import { validateCertificateUid } from "@/lib/verification";
@@ -12,6 +14,7 @@ export function EmployerVerifyPanel() {
   const [validationError, setValidationError] = useState("");
   const [requestError, setRequestError] = useState<{ message: string; rateLimited: boolean } | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [isScanning, setIsScanning] = useState(false);
 
   function clearOutcome() {
     setResult(null);
@@ -35,10 +38,21 @@ export function EmployerVerifyPanel() {
       setValidationError(invalidReason);
       return;
     }
+    await runVerification(uid, "manual_id");
+  }
 
+  /** A scanned code is verified in place, recorded as a QR scan. */
+  function handleScan(uid: string) {
+    setIsScanning(false);
+    setCertificateUid(uid);
+    clearOutcome();
+    void runVerification(uid, "qr");
+  }
+
+  async function runVerification(uid: string, method: "qr" | "manual_id") {
     setIsVerifying(true);
     try {
-      const response = await verifyCertificate(uid);
+      const response = await verifyCertificate(uid, method);
       setCheckedUid(uid);
       setResult(response);
     } catch (verificationError) {
@@ -55,9 +69,9 @@ export function EmployerVerifyPanel() {
   return (
     <section className="space-y-6">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Manual verification</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Certificate verification</p>
         <h1 className="mt-2 text-3xl font-semibold text-slate-950">Verify a certificate</h1>
-        <p className="mt-2 text-slate-600">Enter the certificate ID printed on the certificate to check its details and current status.</p>
+        <p className="mt-2 text-slate-600">Enter the certificate ID printed on the certificate, or scan its QR code, to check its details and current status.</p>
       </div>
 
       <form className="space-y-2" noValidate onSubmit={handleSubmit}>
@@ -77,12 +91,22 @@ export function EmployerVerifyPanel() {
           <button className="rounded-md bg-teal-700 px-6 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={isVerifying} type="submit">
             {isVerifying ? "Verifying..." : "Verify"}
           </button>
+          <button
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-teal-700 px-5 py-3 text-sm font-semibold text-teal-800 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={isVerifying}
+            onClick={() => setIsScanning(true)}
+            type="button"
+          >
+            <QrCode aria-hidden="true" className="h-4 w-4" />
+            Scan QR code
+          </button>
         </div>
         {validationError && <p className="text-sm text-red-700" id="certificate-uid-error" role="alert">{validationError}</p>}
       </form>
 
       {requestError && <VerificationRequestError message={requestError.message} rateLimited={requestError.rateLimited} />}
       {result && <VerificationResult checkedUid={checkedUid} result={result} />}
+      {isScanning && <QrScannerDialog onClose={() => setIsScanning(false)} onScan={handleScan} />}
     </section>
   );
 }

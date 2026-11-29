@@ -1,6 +1,6 @@
 "use client";
 
-import { History, ScanSearch } from "lucide-react";
+import { ChartColumn, History, ListChecks, ScanSearch } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { AppShell, type ShellNavItem } from "@/components/AppShell";
@@ -8,7 +8,9 @@ import { useAuth } from "@/context/AuthContext";
 
 const navigation: ShellNavItem[] = [
   { label: "Verify", href: "/employer/dashboard", icon: ScanSearch },
+  { label: "Bulk verify", href: "/employer/bulk", icon: ListChecks },
   { label: "History", href: "/employer/history", icon: History },
+  { label: "Reports", href: "/employer/reports", icon: ChartColumn },
 ];
 
 export default function EmployerLayout({ children }: { children: ReactNode }) {

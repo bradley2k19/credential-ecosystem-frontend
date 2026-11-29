@@ -1,5 +1,10 @@
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+/** Whether a value is shaped like a certificate ID (the same check the server makes). */
+export function isCertificateUid(value: string) {
+  return uuidPattern.test(value);
+}
+
 /** Returns an error message for a certificate ID that can't be valid, or "" when it looks right. */
 export function validateCertificateUid(uid: string) {
   if (!uid) return "Enter a certificate ID to verify.";

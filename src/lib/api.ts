@@ -694,6 +694,82 @@ export function getEmployerVerificationHistory(page = 1, limit = 20) {
   return request<EmployerVerificationHistoryResponse>(`/api/employers/verifications?${query}`, { method: "GET" }, true);
 }
 
+export type BatchVerificationResult = VerificationResult | "invalid_format";
+
+export interface BatchVerificationItem {
+  certificateUid: string;
+  result: BatchVerificationResult;
+  /** Valid, revoked and pending-chain results only. Tampered, not-found and invalid IDs never carry details. */
+  summary?: {
+    certificateType: string;
+    programName: string;
+    studentName: string;
+    studentNumber: string;
+    institutionName: string;
+    issueDate: string;
+  };
+}
+
+export interface BatchVerificationResponse {
+  results: BatchVerificationItem[];
+  /** IDs the server did not get to in time (or could not check); they can be sent again. */
+  skipped: string[];
+}
+
+/** The most certificate IDs the server accepts in one batch request. */
+export const BATCH_SIZE = 10;
+
+/** Verifies up to BATCH_SIZE certificates exactly as single verification would, attributed to this employer. */
+export function verifyCertificatesBatch(certificateUids: string[]) {
+  return request<BatchVerificationResponse>("/api/employers/verify-batch", { method: "POST", body: JSON.stringify({ certificateUids }) }, true);
+}
+
+export type EmployerReportResult = "VALID" | "REVOKED" | "TAMPERED" | "PENDING_CHAIN" | "NOT_FOUND";
+
+export interface EmployerReportSummary {
+  range: { from: string; to: string; days: number };
+  totals: { verifications: number; distinctCertificates: number };
+  byResult: Record<EmployerReportResult, number>;
+  byMethod: { QR: number; MANUAL_ID: number };
+  topInstitutions: { name: string; certificates: number }[];
+  perDay: { date: string; count: number }[];
+}
+
+/** Report dates are whole days (YYYY-MM-DD), sent unchanged. */
+export interface EmployerReportFilters {
+  from?: string;
+  to?: string;
+  result?: EmployerReportResult | "";
+}
+
+function reportQuery(filters: EmployerReportFilters) {
+  const query = new URLSearchParams();
+  if (filters.from) query.set("from", filters.from);
+  if (filters.to) query.set("to", filters.to);
+  if (filters.result) query.set("result", filters.result);
+  return query;
+}
+
+export function getEmployerReportSummary(filters: EmployerReportFilters = {}) {
+  const { from, to } = filters;
+  return request<EmployerReportSummary>(`/api/employers/reports/summary?${reportQuery({ from, to })}`, { method: "GET" }, true);
+}
+
+/** Fetches the verification report CSV with this tab's token (the endpoint needs the Authorization header). */
+export async function downloadEmployerVerificationsCsv(filters: EmployerReportFilters = {}) {
+  if (!API_URL) throw new Error("The API URL is not configured.");
+  const token = getSessionToken();
+  const response = await fetch(`${API_URL}/api/employers/reports/verifications.csv?${reportQuery(filters)}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  });
+  if (response.status === 401 && token) endExpiredSession();
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new ApiError((body && typeof body.error === "string" && body.error) || "The report could not be downloaded. Please try again.", response.status);
+  }
+  return response.blob();
+}
+
 export interface AdminOverview {
   institutions: { total: number; verified: number; awaitingVerification: number };
   students: { total: number };

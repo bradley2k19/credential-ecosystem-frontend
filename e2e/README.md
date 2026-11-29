@@ -15,6 +15,24 @@ frontend (`npm run dev`, or `npm run build` then `npm start`), then from this fo
 EDITOR_SWEEP_BASE_URL=http://localhost:3000 npm run test:notifications
 ```
 
+## Bulk verification, employer reports and the QR scanner
+
+`bulk-reports-scanner.spec.ts` checks the employer sidebar; bulk verification (parsing, duplicates, the
+100-ID limit, loading a .csv file, groups of 10 sent one after another, progress, skipped IDs sent once more,
+a failed group's retry button, stopping cleanly on too many requests, the filter and the CSV made in the
+browser, with spreadsheet formulas neutralised); the reports page (the default 30 days, the 90-day limit,
+cards, daily bars, top institutions, the empty state, and the CSV download with its token, filters, progress
+and error); and the QR scanner (a camera stream showing a generated QR code, refusing other addresses and
+plain text, verifying in place as a QR scan, stopping the camera on accept, Cancel and Escape, photos, blocked
+or missing cameras, unsupported browsers and insecure pages, and a phone-sized screen).
+
+Every API call is answered by a mock inside the browser, and the camera is replaced by a canvas stream, so no
+backend, database or camera is needed:
+
+```bash
+EDITOR_SWEEP_BASE_URL=http://localhost:3000 npm run test:bulk
+```
+
 ## Template editor sweep
 
 `template-editor-sweep.spec.ts` opens the template editor from a starter and changes every control in all nine
