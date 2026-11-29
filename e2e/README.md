@@ -19,8 +19,9 @@ EDITOR_SWEEP_BASE_URL=http://localhost:3000 npm run test:notifications
 
 `bulk-reports-scanner.spec.ts` checks the employer sidebar; bulk verification (parsing, duplicates, the
 100-ID limit, loading a .csv file, groups of 10 sent one after another, progress, skipped IDs sent once more,
-a failed group's retry button, stopping cleanly on too many requests, the filter and the CSV made in the
-browser, with spreadsheet formulas neutralised); the reports page (the default 30 days, the 90-day limit,
+a failed group's retry button, stopping cleanly on too many requests, the filter, the "Full verification"
+dialog (verified in the same tab with the employer's token, with the certificate as issued, closed by Close or
+Escape, the table unchanged) and the CSV made in the browser, with spreadsheet formulas neutralised); the reports page (the default 30 days, the 90-day limit,
 cards, daily bars, top institutions, the empty state, and the CSV download with its token, filters, progress
 and error); and the QR scanner (a camera stream showing a generated QR code, refusing other addresses and
 plain text, verifying in place as a QR scan, stopping the camera on accept, Cancel and Escape, photos, blocked

@@ -20,6 +20,15 @@ function summaryFor(uid: string, overrides: Json = {}) {
   return { certificateType: "Bachelor of Science", programName: "Computer Science", studentName: `Student ${uid.slice(-3)}`, studentNumber: `STU-${uid.slice(-3)}`, institutionName: "Example University", issueDate: "2026-09-16T00:00:00.000Z", ...overrides };
 }
 
+// What the verification page draws a certificate from (the classic design's defaults).
+const RENDER_SNAPSHOT = {
+  snapshotVersion: 1,
+  template: { id: null, name: "Classic (built-in)" },
+  design: {},
+  institution: { name: "Example University", brandColor: "#129187", logoAssetId: null, sealAssetId: null },
+  signatories: [{ name: "Grace Hopper", title: "Registrar", signatureAssetId: null }],
+};
+
 function mockState() {
   return {
     // Batch outcome per certificate ID (valid when absent), and per-ID summary overrides.
@@ -37,6 +46,8 @@ function mockState() {
     // Reports.
     summary: null as Json | null,
     csvDelayMs: 0,
+    // Single verification: how long it takes to answer.
+    verifyDelayMs: 0,
     csvError: null as { status: number; error: string } | null,
     calls: [] as { method: string; path: string; search: string; body: Json; authorization: string | null }[],
   };
@@ -112,10 +123,17 @@ async function installMock(page: Page, state: MockState, origin: string) {
 
     const verify = /^\/api\/verify\/([^/]+)$/.exec(path);
     if (method === "GET" && verify) {
+      await new Promise((resolve) => setTimeout(resolve, state.verifyDelayMs));
+      const uid = decodeURIComponent(verify[1]);
+      // The same outcome the batch gave (valid when none was set), with the certificate as issued.
+      const revoked = state.outcomes[uid] === "revoked";
+      const certificate = { certificateUid: uid, studentName: "Ada Lovelace", studentNumber: "STU-001", certificateType: "Bachelor of Science", programName: "Computer Science", classification: "First Class Honours", issueDate: "2026-09-16T00:00:00.000Z", institutionName: "Example University" };
       return reply({
-        result: "valid",
-        message: "Certificate verified successfully.",
-        certificate: { certificateUid: verify[1], studentName: "Ada Lovelace", studentNumber: "STU-001", certificateType: "Bachelor of Science", programName: "Computer Science", classification: "First Class Honours", issueDate: "2026-09-16T00:00:00.000Z", institutionName: "Example University" },
+        result: revoked ? "revoked" : "valid",
+        message: revoked ? "This certificate is revoked." : "Certificate verified successfully.",
+        certificate,
+        ...(revoked ? { revokedReason: "Issued in error", revocation: { onChain: true, statusMismatch: false } } : {}),
+        render: { snapshot: RENDER_SNAPSHOT, snapshotIsFallback: false, data: { ...certificate, graduationDate: "2026-06-30T00:00:00.000Z" } },
       });
     }
     return reply({ error: `mock: no route for ${method} ${path}` }, 404);
@@ -194,7 +212,7 @@ test.describe("bulk verification", () => {
     await expect(rows).toHaveCount(1);
     // A tampered row shows only the warning: no details and no link.
     await expect(rows.first()).toContainText("Do not trust this certificate");
-    await expect(rows.first().getByRole("link")).toHaveCount(0);
+    await expect(rows.first().getByRole("button", { name: /Full verification/ })).toHaveCount(0);
     await expect(rows.first()).not.toContainText("Example University");
 
     await filters.getByRole("button", { name: /^Valid/ }).click();
@@ -204,14 +222,92 @@ test.describe("bulk verification", () => {
     await expect(first.locator("td").first().locator("[aria-hidden=true]")).toHaveText("55555555…0001");
     await expect(first).toContainText("Bachelor of Science, Computer Science");
     await expect(first).toContainText("Student 001 (STU-001)");
-    await expect(first.getByRole("link", { name: /Full verification/ })).toHaveAttribute("href", `/verify/${ids[0]}`);
     // The badge uses the verification colours.
     await expect(first.locator("td").nth(1).locator("span")).toHaveClass(/bg-emerald-100/);
 
     await filters.getByRole("button", { name: /^Not found/ }).click();
     await expect(rows.first()).toContainText("No certificate exists with this ID.");
+    await expect(rows.first().getByRole("button", { name: /Full verification/ })).toHaveCount(0);
     await filters.getByRole("button", { name: /^Invalid ID/ }).click();
     await expect(rows.first()).toContainText("This isn't a valid certificate ID.");
+  });
+
+  test("Full verification opens a dialog on this page that verifies with the employer's token", async ({ page, context, baseURL }) => {
+    const state = mockState();
+    state.outcomes[ids[1]] = "revoked";
+    await openAsEmployer(page, state, baseURL!);
+    await page.goto("/employer/bulk");
+    await page.getByLabel("Certificate IDs").fill(ids.slice(0, 3).join("\n"));
+    await page.getByRole("button", { name: "Verify all 3" }).click();
+    await expect(page.getByTestId("bulk-progress-text")).toHaveText("Checked 3 of 3");
+    const rows = page.getByTestId("bulk-result-row");
+    const tableBefore = await page.locator("table").innerText();
+
+    // Valid: a loading state, then the shared result with the certificate as issued.
+    state.verifyDelayMs = 600;
+    await rows.nth(0).getByRole("button", { name: `Full verification of ${ids[0]}` }).click();
+    const dialog = page.getByTestId("full-verification-dialog");
+    await expect(dialog.getByRole("heading", { name: "Full verification" })).toBeVisible();
+    await expect(dialog.getByRole("status")).toContainText(`Verifying ${ids[0]}`);
+    await expect(dialog.getByText("Certificate verified")).toBeVisible();
+    await expect(dialog.getByRole("status")).toHaveCount(0);
+    await expect(dialog.getByText(`Certificate ID checked: ${ids[0]}`)).toBeVisible();
+    await expect(dialog.getByText("Certificate as issued by Example University")).toBeVisible();
+    await expect(dialog.locator("[data-certificate-page]")).toBeVisible();
+    await expect(dialog.locator("[data-certificate-unavailable]")).toHaveCount(0);
+    await expect(dialog.getByText("Opening this records a verification in your organisation's history.")).toBeVisible();
+
+    // The existing single verification, in this tab, with the employer's token, as a typed ID. No new tab.
+    const calls = callsTo(state, "GET", `/api/verify/${ids[0]}`);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].search).toBe("?method=manual_id");
+    expect(calls[0].authorization).toBe("Bearer mock-token");
+    expect(context.pages()).toHaveLength(1);
+
+    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    expect(await page.locator("table").innerText(), "the results table is unchanged").toBe(tableBefore);
+
+    // Revoked: the revocation and the certificate; Escape closes it.
+    state.verifyDelayMs = 0;
+    await rows.nth(1).getByRole("button", { name: /Full verification/ }).click();
+    await expect(dialog.getByText("Certificate revoked")).toBeVisible();
+    await expect(dialog.getByText("Revocation reason: Issued in error")).toBeVisible();
+    await expect(dialog.locator("[data-certificate-page]")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    expect(await page.locator("table").innerText()).toBe(tableBefore);
+
+    // Closed while still loading: the late answer never reopens the dialog.
+    state.verifyDelayMs = 800;
+    await rows.nth(2).getByRole("button", { name: /Full verification/ }).click();
+    await expect(dialog.getByRole("status")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await page.waitForTimeout(1200);
+    await expect(dialog).toHaveCount(0);
+    expect(callsTo(state, "GET", /^\/api\/verify\//)).toHaveLength(3);
+    // Opening the dialog never sends another batch request.
+    expect(state.batchRequests).toHaveLength(1);
+  });
+
+  test("Full verification shows a failed request as an error, not a result", async ({ page, baseURL }) => {
+    const state = mockState();
+    await openAsEmployer(page, state, baseURL!);
+    await page.route((url) => url.pathname.startsWith("/api/verify/"), (route) => route.fulfill({
+      status: 503,
+      json: { error: "Certificate verification is temporarily unavailable" },
+      headers: { "access-control-allow-origin": new URL(baseURL!).origin },
+    }));
+    await page.goto("/employer/bulk");
+    await page.getByLabel("Certificate IDs").fill(ids[0]);
+    await page.getByRole("button", { name: "Verify all 1" }).click();
+    await page.getByRole("button", { name: /Full verification/ }).click();
+    const dialog = page.getByTestId("full-verification-dialog");
+    await expect(dialog.getByRole("alert")).toContainText("Verification could not be completed");
+    await expect(dialog.getByRole("alert")).toContainText("Certificate verification is temporarily unavailable");
+    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
   });
 
   test("skipped IDs are sent once more; still skipped, the group fails with its own retry button", async ({ page, baseURL }) => {

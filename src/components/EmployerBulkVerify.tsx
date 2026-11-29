@@ -2,7 +2,17 @@
 
 import { Download, FileUp, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { ApiError, BATCH_SIZE, verifyCertificatesBatch, type BatchVerificationItem, type BatchVerificationResult } from "@/lib/api";
+import { Modal } from "@/components/Modal";
+import { VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
+import {
+  ApiError,
+  BATCH_SIZE,
+  verifyCertificate,
+  verifyCertificatesBatch,
+  type BatchVerificationItem,
+  type BatchVerificationResult,
+  type CertificateVerificationResult,
+} from "@/lib/api";
 import { BULK_MAX_IDS, chunk, parseCertificateIds, shortenId } from "@/lib/bulkIds";
 import { localDateStamp, saveFile, toCsv } from "@/lib/csv";
 import { formatCertificateDate, verificationResultClasses } from "@/lib/verification";
@@ -32,6 +42,12 @@ const resultOrder: RowResult[] = ["valid", "revoked", "tampered", "pending-chain
 
 type GroupOutcome = { unresolved: string[]; error?: string; rateLimitMessage?: string };
 
+/** The full verification of one row, shown in a dialog over the results. */
+type Detail =
+  | { uid: string; state: "loading" }
+  | { uid: string; state: "done"; result: CertificateVerificationResult }
+  | { uid: string; state: "error"; message: string; rateLimited: boolean };
+
 export function EmployerBulkVerify() {
   const [input, setInput] = useState("");
   const [fileNotice, setFileNotice] = useState<{ text: string; isError: boolean } | null>(null);
@@ -41,10 +57,13 @@ export function EmployerBulkVerify() {
   const [isRunning, setIsRunning] = useState(false);
   const [rateLimitMessage, setRateLimitMessage] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [detail, setDetail] = useState<Detail | null>(null);
   // The run reads and writes these between requests; the state above mirrors them for rendering.
   const resultsRef = useRef<Record<string, BatchVerificationItem>>({});
   const groupsRef = useRef<Group[]>([]);
   const activeRef = useRef(true);
+  // Only the latest full verification may fill the dialog (a closed or replaced one is ignored).
+  const detailRequestRef = useRef(0);
 
   useEffect(() => {
     activeRef.current = true;
@@ -137,6 +156,33 @@ export function EmployerBulkVerify() {
     } catch {
       setFileNotice({ text: "That file could not be read. Choose a .txt or .csv file.", isError: true });
     }
+  }
+
+  /**
+   * Verifies one certificate again through the single verification, in this tab, so it is attributed to this
+   * employer (a new tab would have no session and be logged as anonymous). The results table is not changed.
+   */
+  async function openDetail(uid: string) {
+    const request = ++detailRequestRef.current;
+    setDetail({ uid, state: "loading" });
+    try {
+      const result = await verifyCertificate(uid, "manual_id");
+      if (activeRef.current && detailRequestRef.current === request) setDetail({ uid, state: "done", result });
+    } catch (error) {
+      if (activeRef.current && detailRequestRef.current === request) {
+        setDetail({
+          uid,
+          state: "error",
+          message: error instanceof Error ? error.message : "Verification could not be completed.",
+          rateLimited: error instanceof ApiError && error.isRateLimited,
+        });
+      }
+    }
+  }
+
+  function closeDetail() {
+    detailRequestRef.current += 1;
+    setDetail(null);
   }
 
   function downloadCsv() {
@@ -293,14 +339,36 @@ export function EmployerBulkVerify() {
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white">
                 {visibleIds.map((id) => (
-                  <ResultRow checking={isRunning && runningIds.has(id) && !results[id]} id={id} item={results[id]} key={id} />
+                  <ResultRow checking={isRunning && runningIds.has(id) && !results[id]} id={id} item={results[id]} key={id} onOpenDetail={openDetail} />
                 ))}
               </tbody>
             </table>
           </div>
         </div>
       )}
+      {detail && <FullVerificationDialog detail={detail} onClose={closeDetail} />}
     </section>
+  );
+}
+
+function FullVerificationDialog({ detail, onClose }: { detail: Detail; onClose: () => void }) {
+  return (
+    <Modal onClose={onClose} size="xl" testId="full-verification-dialog" title="Full verification">
+      <div className="mt-4">
+        {detail.state === "loading" && (
+          <div className="flex items-center gap-3 rounded-md border border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-700" role="status">
+            <span aria-hidden="true" className="size-5 shrink-0 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
+            <span>Verifying <span className="break-all font-mono">{detail.uid}</span>...</span>
+          </div>
+        )}
+        {detail.state === "error" && <VerificationRequestError message={detail.message} rateLimited={detail.rateLimited} />}
+        {detail.state === "done" && <VerificationResult checkedUid={detail.uid} result={detail.result} />}
+      </div>
+      <div className="mt-6 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-slate-500">Opening this records a verification in your organisation&apos;s history.</p>
+        <button className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50" onClick={onClose} type="button">Close</button>
+      </div>
+    </Modal>
   );
 }
 
@@ -317,7 +385,7 @@ function FilterButton({ active, count, label, onClick }: { active: boolean; coun
   );
 }
 
-function ResultRow({ id, item, checking }: { id: string; item?: BatchVerificationItem; checking: boolean }) {
+function ResultRow({ id, item, checking, onOpenDetail }: { id: string; item?: BatchVerificationItem; checking: boolean; onOpenDetail: (id: string) => void }) {
   const result: RowResult = item?.result ?? "unchecked";
   const summary = item?.summary;
   return (
@@ -347,9 +415,9 @@ function ResultRow({ id, item, checking }: { id: string; item?: BatchVerificatio
       </td>
       <td className="whitespace-nowrap px-4 py-3 text-right">
         {summary && (
-          <a className="font-semibold text-teal-700 hover:text-teal-900" href={`/verify/${encodeURIComponent(id)}`} rel="noopener noreferrer" target="_blank">
-            Full verification<span className="sr-only"> of {id} (opens in a new tab)</span>
-          </a>
+          <button aria-haspopup="dialog" className="font-semibold text-teal-700 hover:text-teal-900" onClick={() => void onOpenDetail(id)} type="button">
+            Full verification<span className="sr-only"> of {id}</span>
+          </button>
         )}
       </td>
     </tr>
