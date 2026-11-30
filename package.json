@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:editor-sweep": "playwright test e2e/template-editor-sweep.spec.ts",
     "test:notifications": "playwright test e2e/notifications-corrections.spec.ts",
-    "test:bulk": "playwright test e2e/bulk-reports-scanner.spec.ts"
+    "test:bulk": "playwright test e2e/bulk-reports-scanner.spec.ts",
+    "test:staff": "playwright test e2e/staff-forced-password.spec.ts"
   },
   "dependencies": {
     "ethers": "^6.17.0",

@@ -1,5 +1,5 @@
 import type { RenderSnapshot, TemplateDesign } from "@/lib/certificateDesign";
-import { clearSession, getSessionToken, getSessionUser } from "@/lib/session";
+import { clearSession, getSessionToken, getSessionUser, updateSession } from "@/lib/session";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
 
@@ -10,6 +10,19 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
 function endExpiredSession() {
   clearSession();
   if (typeof window !== "undefined" && window.location.pathname !== "/login") window.location.replace("/login");
+}
+
+/**
+ * The server refused because this account still has its temporary password: keep the session, mark it, and go
+ * to the password change page (every layout also sends a marked session there).
+ */
+function requirePasswordChange() {
+  updateSession({ mustChangePassword: true });
+  if (typeof window !== "undefined" && window.location.pathname !== "/change-password") window.location.replace("/change-password");
+}
+
+function isPasswordChangeRequired(status: number, body: unknown) {
+  return status === 403 && Boolean(body) && typeof body === "object" && (body as { code?: unknown }).code === "PASSWORD_CHANGE_REQUIRED";
 }
 
 export interface InstitutionRegistrationData {
@@ -34,12 +47,12 @@ export interface LoginResponse {
   token?: string;
   accessToken?: string;
   access_token?: string;
-  user?: { id?: string; email?: string; role?: string };
+  user?: { id?: string; email?: string; role?: string; mustChangePassword?: boolean };
   data?: {
     token?: string;
     accessToken?: string;
     access_token?: string;
-    user?: { id?: string; email?: string; role?: string };
+    user?: { id?: string; email?: string; role?: string; mustChangePassword?: boolean };
     id?: string;
     email?: string;
     role?: string;
@@ -66,6 +79,7 @@ async function request<T>(path: string, options: RequestInit, requiresAuth = fal
   const body = await response.json().catch(() => null);
 
   if (response.status === 401 && sentToken) endExpiredSession();
+  if (sentToken && isPasswordChangeRequired(response.status, body)) requirePasswordChange();
   // Too many requests: say when to try again. Never retried automatically.
   if (response.status === 429) {
     const retryAfterSeconds = retryAfterOf(body, response);
@@ -603,8 +617,9 @@ export function getStudentVerificationHistory(page = 1, limit = 20) {
   return request<StudentVerificationHistoryResponse>(`/api/students/me/verifications?${query}`, { method: "GET" }, true);
 }
 
+/** `token` is returned only when a temporary password was replaced: it is the new, unrestricted session token. */
 export function changePassword(currentPassword: string, newPassword: string) {
-  return request<{ message: string }>("/api/auth/change-password", {
+  return request<{ message: string; token?: string }>("/api/auth/change-password", {
     method: "PATCH",
     body: JSON.stringify({ currentPassword, newPassword }),
   }, true);
@@ -684,6 +699,7 @@ export async function downloadInstitutionCertificatesCsv(filters: CertificateExp
   if (response.status === 401 && token) endExpiredSession();
   if (!response.ok) {
     const body = await response.json().catch(() => null);
+    if (token && isPasswordChangeRequired(response.status, body)) requirePasswordChange();
     throw new ApiError((body && typeof body.error === "string" && body.error) || "The export could not be downloaded. Please try again.", response.status);
   }
   return response.blob();
@@ -765,6 +781,7 @@ export async function downloadEmployerVerificationsCsv(filters: EmployerReportFi
   if (response.status === 401 && token) endExpiredSession();
   if (!response.ok) {
     const body = await response.json().catch(() => null);
+    if (token && isPasswordChangeRequired(response.status, body)) requirePasswordChange();
     throw new ApiError((body && typeof body.error === "string" && body.error) || "The report could not be downloaded. Please try again.", response.status);
   }
   return response.blob();
@@ -1046,4 +1063,55 @@ export function getAdminAuditLogs(page = 1, limit = 20, action = "") {
   const query = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (action) query.set("action", action);
   return request<AdminAuditLogListResponse>(`/api/admin/audit-logs?${query}`, { method: "GET" }, true);
+}
+// ----- Institution staff (managed by the owner) and institution activity -----
+
+export interface InstitutionStaffMember {
+  id: string;
+  fullName: string;
+  position: string | null;
+  email: string;
+  isActive: boolean;
+  /** Still has the temporary password (has not signed in and changed it yet). */
+  mustChangePassword: boolean;
+  createdAt: string;
+}
+
+/** The active staff member, else the most recently added inactive one, else null. */
+export function getInstitutionStaff() {
+  return request<{ staff: InstitutionStaffMember | null }>("/api/institutions/me/staff", { method: "GET" }, true);
+}
+
+/** The temporary password is returned once, here. */
+export function createInstitutionStaff(data: { fullName: string; position: string; email: string }) {
+  return request<{ staff: InstitutionStaffMember; temporaryPassword: string }>("/api/institutions/me/staff", { method: "POST", body: JSON.stringify(data) }, true);
+}
+
+export function updateInstitutionStaff(staffId: string, data: { fullName?: string; position?: string; isActive?: boolean }) {
+  return request<{ staff: InstitutionStaffMember }>(`/api/institutions/me/staff/${encodeURIComponent(staffId)}`, { method: "PATCH", body: JSON.stringify(data) }, true);
+}
+
+/** A new temporary password, returned once; the staff member must change it at their next sign-in. */
+export function resetInstitutionStaffPassword(staffId: string) {
+  return request<{ staff: InstitutionStaffMember; temporaryPassword: string }>(`/api/institutions/me/staff/${encodeURIComponent(staffId)}/reset-password`, { method: "POST" }, true);
+}
+
+export interface InstitutionActivityItem {
+  id: string;
+  createdAt: string;
+  action: string;
+  actionLabel: string;
+  actor: { name: string; role: "owner" | "staff" };
+  studentName?: string | null;
+  staffName?: string | null;
+}
+
+export interface InstitutionActivityResponse {
+  activity: InstitutionActivityItem[];
+  pagination: { page: number; limit: number; total: number; totalPages: number };
+}
+
+export function getInstitutionActivity(page = 1, limit = 10) {
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+  return request<InstitutionActivityResponse>(`/api/institutions/me/activity?${query}`, { method: "GET" }, true);
 }

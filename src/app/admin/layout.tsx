@@ -2,9 +2,10 @@
 
 import { Building2, LayoutDashboard, ScrollText } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { AppShell, type ShellNavItem } from "@/components/AppShell";
 import { useAuth } from "@/context/AuthContext";
+import { useWorkspaceGuard } from "@/lib/useWorkspaceGuard";
 
 const navigation: ShellNavItem[] = [
   { label: "Overview", href: "/admin/dashboard", icon: LayoutDashboard },
@@ -13,19 +14,16 @@ const navigation: ShellNavItem[] = [
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  const { user, isLoading, logout } = useAuth();
+  const { logout } = useAuth();
+  const user = useWorkspaceGuard("admin");
   const router = useRouter();
-
-  useEffect(() => {
-    if (!isLoading && (!user || user.role !== "admin")) router.replace("/login");
-  }, [isLoading, router, user]);
 
   function handleLogout() {
     logout();
     router.replace("/login");
   }
 
-  if (isLoading || !user || user.role !== "admin") {
+  if (!user) {
     return <main className="flex min-h-screen items-center justify-center text-slate-600">Checking your administrator session...</main>;
   }
 

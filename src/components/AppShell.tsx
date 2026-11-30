@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Menu, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from "lucide-react";
+import { KeyRound, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FocusEvent, type MouseEvent, type ReactNode } from "react";
 import { AssetImage } from "@/components/AssetImage";
 
@@ -32,6 +32,8 @@ interface AppShellProps {
   items: ShellNavItem[];
   email: string;
   onLogout: () => void;
+  /** An account page (such as changing the password), linked next to the email; not a navigation item. */
+  account?: { href: string; label: string };
   /** Shows the sidebar as the icon rail on this page without changing the saved preference (template editor). */
   forceRail?: boolean;
   /** Classes for <main>. */
@@ -115,7 +117,7 @@ interface TooltipState {
  * (64 px), remembered per browser, and on small screens a top bar with a menu button that opens the full
  * sidebar as a drawer. Each role's layout supplies the navigation items, the brand and the account actions.
  */
-export function AppShell({ brand, workspaceLabel, homeHref, navigationLabel, items, email, onLogout, forceRail = false, mainClassName, contentClassName, toolbar, children }: AppShellProps) {
+export function AppShell({ brand, workspaceLabel, homeHref, navigationLabel, items, email, onLogout, account, forceRail = false, mainClassName, contentClassName, toolbar, children }: AppShellProps) {
   const pathname = usePathname();
   const sidebarId = useId();
   const drawerId = useId();
@@ -169,7 +171,7 @@ export function AppShell({ brand, workspaceLabel, homeHref, navigationLabel, ite
     setTooltip({ label, top: rect.top + rect.height / 2, left: rect.right + 10 });
   }
 
-  const panelProps = { brand, workspaceLabel, homeHref, navigationLabel, items, pathname, email, onLogout };
+  const panelProps = { brand, workspaceLabel, homeHref, navigationLabel, items, pathname, email, onLogout, account };
 
   return (
     <div className="min-h-dvh bg-slate-100 md:flex">
@@ -265,7 +267,7 @@ type TooltipHandlers = (label: string) => Partial<{
 }>;
 
 /** The sidebar's contents, drawn either expanded (labels) or as the icon rail (icons with tooltips). */
-function SidebarPanel({ brand, workspaceLabel, homeHref, navigationLabel, items, pathname, email, onLogout, rail, headerAction, tools, onNavigate, tooltipProps }: {
+function SidebarPanel({ brand, workspaceLabel, homeHref, navigationLabel, items, pathname, email, onLogout, account, rail, headerAction, tools, onNavigate, tooltipProps }: {
   brand: ShellBrand;
   workspaceLabel: string;
   homeHref: string;
@@ -274,6 +276,7 @@ function SidebarPanel({ brand, workspaceLabel, homeHref, navigationLabel, items,
   pathname: string;
   email: string;
   onLogout: () => void;
+  account?: { href: string; label: string };
   rail: boolean;
   headerAction: ReactNode;
   tools?: ReactNode;
@@ -355,6 +358,18 @@ function SidebarPanel({ brand, workspaceLabel, homeHref, navigationLabel, items,
           >
             {initialOf(email)}
           </span>
+          {account && (
+            <Link
+              aria-current={pathname === account.href ? "page" : undefined}
+              aria-label={account.label}
+              className="rounded-md p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-teal-600"
+              href={account.href}
+              onClick={onNavigate}
+              {...tooltipProps(account.label)}
+            >
+              <KeyRound aria-hidden="true" className="size-5" />
+            </Link>
+          )}
           <button aria-label="Log out" className="rounded-md p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-teal-600" onClick={onLogout} type="button" {...tooltipProps("Log out")}>
             <LogOut aria-hidden="true" className="size-5" />
           </button>
@@ -362,6 +377,17 @@ function SidebarPanel({ brand, workspaceLabel, homeHref, navigationLabel, items,
       ) : (
         <div className="mt-4 border-t border-slate-200 pt-4">
           <p className="break-all text-sm text-slate-600">{email}</p>
+          {account && (
+            <Link
+              aria-current={pathname === account.href ? "page" : undefined}
+              className="mt-2 flex w-fit items-center gap-2 text-sm font-semibold text-teal-700 hover:text-teal-900"
+              href={account.href}
+              onClick={onNavigate}
+            >
+              <KeyRound aria-hidden="true" className="size-4" />
+              {account.label}
+            </Link>
+          )}
           <button className="mt-3 inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" onClick={onLogout} type="button">
             <LogOut aria-hidden="true" className="size-4" />
             Log out

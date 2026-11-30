@@ -118,6 +118,7 @@ export function InstitutionStudentsPanel({ editStudentId, returnTo }: { editStud
       {temporaryPassword && (
         <div className="rounded-md border border-amber-300 bg-amber-50 p-5 text-amber-950">
           <p className="font-semibold">Student account created. Save this temporary password now; it will not be shown again.</p>
+          <p className="mt-1 text-sm">Share it with the student securely. They must change it when they first sign in.</p>
           <p className="mt-3 break-all rounded bg-white px-3 py-2 font-mono text-lg">{temporaryPassword}</p>
           <button
             className="mt-3 text-sm font-semibold underline"
@@ -148,7 +149,7 @@ export function InstitutionStudentsPanel({ editStudentId, returnTo }: { editStud
 
       {savedName && (
         <div className="rounded-md border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" data-student-saved="" role="status">
-          <p>Saved the details of {savedName}. Certificates you issue from now on use them; certificates already issued keep theirs.</p>
+          <p>Saved the details of {savedName}. Certificates issued from now on use them; certificates already issued keep theirs.</p>
           {returnTo && <Link className="mt-1 inline-block font-semibold underline" href={returnTo}>Continue the correction</Link>}
         </div>
       )}

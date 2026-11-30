@@ -6,12 +6,14 @@
  * session data only: display preferences (such as the sidebar state) are kept elsewhere, in localStorage.
  */
 
-export type UserRole = "institution" | "student" | "employer" | "admin";
+export type UserRole = "institution" | "institution_staff" | "student" | "employer" | "admin";
 
 export interface SessionUser {
   id: string;
   email: string;
   role: UserRole;
+  /** The account still has a temporary password: everything but /change-password redirects there. */
+  mustChangePassword?: boolean;
 }
 
 export interface Session {
@@ -23,7 +25,7 @@ export interface Session {
 const TOKEN_KEY = "credential-ecosystem-token";
 const USER_KEY = "credential-ecosystem-user";
 
-const USER_ROLES: UserRole[] = ["institution", "student", "employer", "admin"];
+const USER_ROLES: UserRole[] = ["institution", "institution_staff", "student", "employer", "admin"];
 
 export function isUserRole(role: unknown): role is UserRole {
   return typeof role === "string" && (USER_ROLES as string[]).includes(role.toLowerCase());
@@ -43,7 +45,7 @@ function userFromToken(token: string): SessionUser | null {
   try {
     const payload = JSON.parse(atob(token.split(".")[1])) as Record<string, unknown>;
     if (typeof payload.email !== "string" || !isUserRole(payload.role)) return null;
-    return { id: String(payload.id ?? payload.sub ?? ""), email: payload.email, role: payload.role.toLowerCase() as UserRole };
+    return { id: String(payload.id ?? payload.sub ?? ""), email: payload.email, role: payload.role.toLowerCase() as UserRole, mustChangePassword: payload.mcp === true };
   } catch {
     return null;
   }
@@ -54,7 +56,7 @@ function parseUser(raw: string | null): SessionUser | null {
   try {
     const value = JSON.parse(raw) as Partial<SessionUser>;
     if (typeof value?.email !== "string" || !isUserRole(value.role)) return null;
-    return { id: String(value.id ?? ""), email: value.email, role: value.role.toLowerCase() as UserRole };
+    return { id: String(value.id ?? ""), email: value.email, role: value.role.toLowerCase() as UserRole, mustChangePassword: value.mustChangePassword === true };
   } catch {
     return null;
   }
@@ -92,6 +94,16 @@ export function saveSession(token: string, user: SessionUser) {
   storage?.setItem(TOKEN_KEY, token);
   storage?.setItem(USER_KEY, JSON.stringify(user));
   notify();
+}
+
+/**
+ * Updates this tab's signed-in user (for example the temporary-password flag), and the token when one is given.
+ * Does nothing when the tab is signed out.
+ */
+export function updateSession(patch: Partial<Pick<SessionUser, "mustChangePassword">>, token?: string) {
+  const session = readSession();
+  if (!session) return;
+  saveSession(token ?? session.token, { ...session.user, ...patch });
 }
 
 /** Signs this tab out. Other tabs keep their own sessions. */

@@ -15,6 +15,24 @@ frontend (`npm run dev`, or `npm run build` then `npm start`), then from this fo
 EDITOR_SWEEP_BASE_URL=http://localhost:3000 npm run test:notifications
 ```
 
+## Institution staff and the forced password change
+
+`staff-forced-password.spec.ts` checks the staff workspace (signing in lands on Students, with a one-item sidebar,
+an Account page and no notification bell; adding and editing students; any institution, student, employer or
+admin page sends staff back to Students), the forced password change for a new staff member and a new student
+(only the change page until it is done, the same checks as the profile form, then the new session token and the
+home page; Log out on that page), a `403 PASSWORD_CHANGE_REQUIRED` answer leading to the change page without
+losing the session, and the owner's Staff page (no staff, an active member with and without a temporary
+password, an inactive member, the one-time password with Copy, edit, deactivate, reactivate refused while another
+is active, reset, the permissions box and the paged activity list).
+
+The mock API applies the server's rule (a restricted token is refused everywhere except the password change), so
+no backend or database is needed:
+
+```bash
+EDITOR_SWEEP_BASE_URL=http://localhost:3000 npm run test:staff
+```
+
 ## Bulk verification, employer reports and the QR scanner
 
 `bulk-reports-scanner.spec.ts` checks the employer sidebar; bulk verification (parsing, duplicates, the

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { login as loginRequest } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { ROLE_HOME } from "@/lib/roleHome";
 
 export function LoginForm() {
   const { login } = useAuth();
@@ -23,11 +24,11 @@ export function LoginForm() {
       const response = await loginRequest(submittedEmail, submittedPassword);
       const data = response.data ?? response;
       const role = (data.user?.role ?? data.role)?.toLowerCase();
+      const home = ROLE_HOME[role as keyof typeof ROLE_HOME];
+      if (!home) throw new Error("Your account role could not be identified.");
       login(response);
-      const destinations = { institution: "/institution/dashboard", student: "/student/dashboard", employer: "/employer/dashboard", admin: "/admin/dashboard" } as const;
-      const destination = destinations[role as keyof typeof destinations];
-      if (!destination) throw new Error("Your account role could not be identified.");
-      router.push(destination);
+      // A temporary password must be replaced before anything else.
+      router.push(data.user?.mustChangePassword === true ? "/change-password" : home);
     } catch (submissionError) {
       setError(submissionError instanceof Error ? submissionError.message : "Invalid credentials");
     } finally { setIsSubmitting(false); }

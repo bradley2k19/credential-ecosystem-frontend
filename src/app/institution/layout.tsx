@@ -1,11 +1,12 @@
 "use client";
 
-import { Award, Bell, Building2, ChartColumn, FilePenLine, GraduationCap, LayoutDashboard, LayoutTemplate, ShieldCheck } from "lucide-react";
+import { Award, Bell, Building2, ChartColumn, FilePenLine, GraduationCap, LayoutDashboard, LayoutTemplate, ShieldCheck, UsersRound } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { AppShell, type ShellNavItem } from "@/components/AppShell";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { useAuth } from "@/context/AuthContext";
+import { useWorkspaceGuard } from "@/lib/useWorkspaceGuard";
 import { InstitutionProfileProvider, useInstitutionProfile } from "@/context/InstitutionProfileContext";
 import { pendingCorrections, unreadNotifications } from "@/lib/liveCounts";
 
@@ -20,18 +21,14 @@ function institutionNavigation(pending: number, unread: number): ShellNavItem[] 
     { label: "Notifications", href: "/institution/notifications", icon: Bell, badge: unread, badgeLabel: "unread" },
     { label: "Verification activity", href: "/institution/verifications", icon: ShieldCheck },
     { label: "Reports", href: "/institution/reports", icon: ChartColumn },
+    { label: "Staff", href: "/institution/staff", icon: UsersRound },
   ];
 }
 
 export default function InstitutionLayout({ children }: { children: ReactNode }) {
-  const { user, isLoading } = useAuth();
-  const router = useRouter();
+  const user = useWorkspaceGuard("institution");
 
-  useEffect(() => {
-    if (!isLoading && (!user || user.role !== "institution")) router.replace("/login");
-  }, [isLoading, router, user]);
-
-  if (isLoading || !user || user.role !== "institution") {
+  if (!user) {
     return <main className="flex min-h-screen items-center justify-center text-slate-600">Checking your institution session...</main>;
   }
 

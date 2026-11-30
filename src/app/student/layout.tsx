@@ -2,21 +2,17 @@
 
 import { Award, Bell, FilePenLine, History, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { AppShell, type ShellNavItem } from "@/components/AppShell";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { useAuth } from "@/context/AuthContext";
+import { useWorkspaceGuard } from "@/lib/useWorkspaceGuard";
 import { unreadNotifications } from "@/lib/liveCounts";
 
 export default function StudentLayout({ children }: { children: ReactNode }) {
-  const { user, isLoading } = useAuth();
-  const router = useRouter();
+  const user = useWorkspaceGuard("student");
 
-  useEffect(() => {
-    if (!isLoading && (!user || user.role !== "student")) router.replace("/login");
-  }, [isLoading, router, user]);
-
-  if (isLoading || !user || user.role !== "student") {
+  if (!user) {
     return <main className="flex min-h-screen items-center justify-center text-slate-600">Checking your student session...</main>;
   }
 

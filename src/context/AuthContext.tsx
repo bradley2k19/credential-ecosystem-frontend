@@ -31,6 +31,7 @@ function userFromResponse(response: LoginResponse): AuthUser {
     id: String(payload.id ?? ""),
     email: String(payload.email ?? ""),
     role: isUserRole(payload.role) ? payload.role.toLowerCase() as UserRole : "student",
+    mustChangePassword: (payload as { mustChangePassword?: unknown }).mustChangePassword === true,
   };
 }
 
