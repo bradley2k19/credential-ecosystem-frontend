@@ -58,10 +58,10 @@ export function LoginForm() {
     <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit}>
       {error && <Alert timer={error.rateLimited} tone="danger"><LeadingSentence text={error.message} /></Alert>}
       <Field id="email" label="Email">
-        {(control) => <Input {...control} autoComplete="username" className="min-h-11 text-body" name="email" onChange={(event) => { setEmail(event.target.value); setWaitSeconds(0); }} required type="email" value={email} />}
+        {(control) => <Input {...control} autoComplete="username" className="min-h-11 text-body!" name="email" onChange={(event) => { setEmail(event.target.value); setWaitSeconds(0); }} required type="email" value={email} />}
       </Field>
       <Field id="password" label="Password">
-        {(control) => <PasswordInput {...control} autoComplete="current-password" className="min-h-11 text-body" name="password" onChange={(event) => setPassword(event.target.value)} required value={password} />}
+        {(control) => <PasswordInput {...control} autoComplete="current-password" className="min-h-11 text-body!" name="password" onChange={(event) => setPassword(event.target.value)} required value={password} />}
       </Field>
       <Button disabled={waitSeconds > 0} fullWidth loading={isSubmitting} loadingText="Signing in…" size="lg" type="submit" variant="primary">Sign in</Button>
     </form>

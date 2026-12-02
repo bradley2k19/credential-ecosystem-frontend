@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { NoAnswer, VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
 import { ApiError, verifyCertificate, type CertificateVerificationResult } from "@/lib/api";
-import { validateCertificateUid } from "@/lib/verification";
+import { normaliseCertificateUid, validateCertificateUid } from "@/lib/verification";
 
 type VerificationState =
   | { status: "loading" }
@@ -32,7 +32,7 @@ function verifyOnce(certificateUid: string, method: "qr" | "manual_id", attempt:
 export function PublicVerification({ certificateUid, method }: { certificateUid: string; method: "qr" | "manual_id" }) {
   const [state, setState] = useState<VerificationState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
-  const uid = certificateUid.trim();
+  const uid = normaliseCertificateUid(certificateUid);
   const invalidReason = validateCertificateUid(uid);
 
   useEffect(() => {
@@ -62,7 +62,7 @@ export function PublicVerification({ certificateUid, method }: { certificateUid:
     return (
       <NoAnswer heading="h1" icon={Unlink} title="This link has no valid certificate ID">
         <p className="text-[15px]/[22px] text-neutral-700">Nothing was checked, so <strong className="font-semibold">this tells you nothing about any certificate.</strong> Scan the QR code again, or enter the ID printed on the certificate.</p>
-        <div className="w-full text-left"><PublicVerifyForm stacked /></div>
+        <div className="w-full text-left"><PublicVerifyForm /></div>
       </NoAnswer>
     );
   }
@@ -81,7 +81,7 @@ export function PublicVerification({ certificateUid, method }: { certificateUid:
           )}
           <VerificationResult
             actions={state.result.result === "not_found" ? (
-              <PublicVerifyForm initialUid={uid} onSameUid={handleRetry} stacked />
+              <PublicVerifyForm initialUid={uid} onSameUid={handleRetry} />
             ) : state.result.result === "pending-chain" ? (
               <>
                 <Button fullWidth icon={<RotateCw aria-hidden="true" className="size-[18px]" />} onClick={handleRetry} size="lg" variant="primary">Check again</Button>

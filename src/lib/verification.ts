@@ -5,6 +5,18 @@ export function isCertificateUid(value: string) {
   return uuidPattern.test(value);
 }
 
+/**
+ * An entered ID as the server stores it. IDs are lower case and looked up exactly, so one typed in capitals from paper
+ * would otherwise be answered "not found".
+ */
+export function normaliseCertificateUid(uid: string) {
+  return uid.trim().toLowerCase();
+}
+
+/** The public result page of an entered ID, and of a scanned one: that check is recorded as a QR scan. */
+export const resultPath = (uid: string) => `/verify/${encodeURIComponent(normaliseCertificateUid(uid))}`;
+export const scannedResultPath = (uid: string) => `${resultPath(uid)}?m=qr`;
+
 /** Returns an error message for a certificate ID that can't be valid, or "" when it looks right. */
 export function validateCertificateUid(uid: string) {
   if (!uid) return "Enter a certificate ID to verify.";
