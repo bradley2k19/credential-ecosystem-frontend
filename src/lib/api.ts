@@ -705,8 +705,8 @@ export async function downloadInstitutionCertificatesCsv(filters: CertificateExp
   return response.blob();
 }
 
-export function getEmployerVerificationHistory(page = 1, limit = 20) {
-  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+export function getEmployerVerificationHistory(page = 1, limit = 20, filters: EmployerReportFilters = {}) {
+  const query = new URLSearchParams({ page: String(page), limit: String(limit), ...Object.fromEntries(reportQuery(filters)) });
   return request<EmployerVerificationHistoryResponse>(`/api/employers/verifications?${query}`, { method: "GET" }, true);
 }
 

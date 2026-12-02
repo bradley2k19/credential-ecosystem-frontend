@@ -1,9 +1,8 @@
+import type { Metadata } from "next";
 import { EmployerReports } from "@/components/EmployerReports";
 
+export const metadata: Metadata = { title: "Reports" };
+
 export default function EmployerReportsPage() {
-  return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
-      <EmployerReports />
-    </section>
-  );
+  return <EmployerReports />;
 }

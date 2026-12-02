@@ -1,3 +1,5 @@
+import { normaliseCertificateUid } from "@/lib/verification";
+
 /** The most IDs one bulk run accepts (10 requests of 10). */
 export const BULK_MAX_IDS = 100;
 
@@ -19,7 +21,7 @@ export interface ParsedIds {
 /**
  * Reads certificate IDs from pasted text or a .txt/.csv file: one or more per line, separated by spaces, commas,
  * semicolons or tabs, optionally quoted, or inside verification links. Other words (headers, names, dates) are
- * ignored. Trimmed and de-duplicated, keeping the first.
+ * ignored. Trimmed, put in lower case (as the server stores them) and de-duplicated, keeping the first.
  */
 export function parseCertificateIds(text: string): ParsedIds {
   const found: string[] = [];
@@ -28,7 +30,7 @@ export function parseCertificateIds(text: string): ParsedIds {
     const value = raw.replace(/^["']+|["']+$/g, "").trim();
     if (!value) continue;
     const ids = value.match(idShape);
-    if (ids) found.push(...ids);
+    if (ids) found.push(...ids.map(normaliseCertificateUid));
     else if (attemptedId.test(value) && value.includes("-")) malformed.push(value);
   }
   const ids = [...new Set(found)];

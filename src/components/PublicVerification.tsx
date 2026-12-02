@@ -1,10 +1,11 @@
 "use client";
 
-import { LoaderCircle, RotateCw, Unlink } from "lucide-react";
+import { RotateCw, Unlink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PublicVerifyForm } from "@/components/PublicVerifyForm";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { VerificationChecking } from "@/components/VerificationChecking";
 import { NoAnswer, VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
 import { ApiError, verifyCertificate, type CertificateVerificationResult } from "@/lib/api";
 import { normaliseCertificateUid, validateCertificateUid } from "@/lib/verification";
@@ -71,7 +72,7 @@ export function PublicVerification({ certificateUid, method }: { certificateUid:
     // One live region for the whole check, so the verdict is read out when it replaces "Checking".
     <div aria-live="polite">
       {state.status === "loading" ? (
-        <Checking />
+        <VerificationChecking heading="h1" />
       ) : state.status === "error" ? (
         <VerificationRequestError checkedUid={uid} heading="h1" message={state.message} onRetry={handleRetry} rateLimited={state.rateLimited} retryAfterSeconds={state.retryAfterSeconds} />
       ) : (
@@ -100,17 +101,6 @@ export function PublicVerification({ certificateUid, method }: { certificateUid:
           )}
         </div>
       )}
-    </div>
-  );
-}
-
-/** While the answer is not known: neutral colours only, never a verdict's. */
-function Checking() {
-  return (
-    <div className="mx-auto flex min-h-72 w-full max-w-lg flex-col items-center justify-center gap-3 rounded-xl border border-neutral-100 bg-white p-6 text-center" role="status">
-      <LoaderCircle aria-hidden="true" className="size-9 animate-spin text-brand-700" />
-      <h1 className="text-h3">Checking the certificate…</h1>
-      <p className="max-w-72 text-body-sm text-neutral-700">Comparing it with its public record. This usually takes a second or two.</p>
     </div>
   );
 }

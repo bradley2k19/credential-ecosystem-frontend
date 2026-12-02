@@ -1,24 +1,35 @@
 "use client";
 
-import { QrCode } from "lucide-react";
+import { Image as ImageIcon, RotateCw, ScanLine } from "lucide-react";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { QrScannerDialog } from "@/components/QrScannerDialog";
+import { QrPhotoButton } from "@/components/QrPhotoButton";
+import { QrScanButton } from "@/components/public/QrScanButton";
+import { Alert } from "@/components/ui/Alert";
+import { Button, buttonStyles } from "@/components/ui/Button";
+import { Card, PageHeader } from "@/components/ui/Card";
+import { Field, Input } from "@/components/ui/Field";
+import { VerificationChecking } from "@/components/VerificationChecking";
 import { VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
 import { ApiError, verifyCertificate, type CertificateVerificationResult } from "@/lib/api";
-import { validateCertificateUid } from "@/lib/verification";
+import { certificateIdInput } from "@/lib/useCertificateIdForm";
+import { normaliseCertificateUid, validateCertificateUid } from "@/lib/verification";
 
-export function EmployerVerifyPanel() {
-  const [certificateUid, setCertificateUid] = useState("");
-  const [checkedUid, setCheckedUid] = useState("");
-  const [result, setResult] = useState<CertificateVerificationResult | null>(null);
+type Method = "qr" | "manual_id";
+
+/** Checks one certificate in place: every check is recorded for this employer. */
+export function EmployerVerifyPanel({ initialUid = "" }: { initialUid?: string }) {
+  const [certificateUid, setCertificateUid] = useState(initialUid);
+  const [outcome, setOutcome] = useState<{ result: CertificateVerificationResult; uid: string; method: Method; checkedAt: number } | null>(null);
   const [validationError, setValidationError] = useState("");
-  const [requestError, setRequestError] = useState<{ message: string; rateLimited: boolean; retryAfterSeconds: number | null; uid: string; method: "qr" | "manual_id" } | null>(null);
+  const [photoProblem, setPhotoProblem] = useState("");
+  const [requestError, setRequestError] = useState<{ message: string; rateLimited: boolean; retryAfterSeconds: number | null; uid: string; method: Method } | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
-  const [isScanning, setIsScanning] = useState(false);
 
   function clearOutcome() {
-    setResult(null);
+    setOutcome(null);
     setValidationError("");
+    setPhotoProblem("");
     setRequestError(null);
   }
 
@@ -30,31 +41,31 @@ export function EmployerVerifyPanel() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const uid = certificateUid.trim();
+    const uid = normaliseCertificateUid(certificateUid);
     clearOutcome();
 
     const invalidReason = validateCertificateUid(uid);
     if (invalidReason) {
       setValidationError(invalidReason);
+      document.getElementById("certificate-uid")?.focus();
       return;
     }
     await runVerification(uid, "manual_id");
   }
 
   /** A scanned code is verified in place, recorded as a QR scan. */
-  function handleScan(uid: string) {
-    setIsScanning(false);
+  function handleScan(scannedUid: string) {
+    const uid = normaliseCertificateUid(scannedUid);
     setCertificateUid(uid);
     clearOutcome();
     void runVerification(uid, "qr");
   }
 
-  async function runVerification(uid: string, method: "qr" | "manual_id") {
+  async function runVerification(uid: string, method: Method) {
     setIsVerifying(true);
     try {
-      const response = await verifyCertificate(uid, method);
-      setCheckedUid(uid);
-      setResult(response);
+      const result = await verifyCertificate(uid, method);
+      setOutcome({ result, uid, method, checkedAt: Date.now() });
     } catch (verificationError) {
       setRequestError({
         message: verificationError instanceof Error ? verificationError.message : "Verification could not be completed.",
@@ -69,55 +80,56 @@ export function EmployerVerifyPanel() {
     }
   }
 
+  function checkAgain(uid: string, method: Method) {
+    clearOutcome();
+    void runVerification(uid, method);
+  }
+
+  const scanIcon = <ScanLine aria-hidden="true" className="size-[18px]" />;
   return (
-    <section className="space-y-6">
-      <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Certificate verification</p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-950">Verify a certificate</h1>
-        <p className="mt-2 text-slate-600">Enter the certificate ID printed on the certificate, or scan its QR code, to check its details and current status.</p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader description={<>Check one certificate by its ID or QR code. For many at once, use <Link className="text-link rounded-sm" href="/employer/bulk">Bulk verify</Link>.</>} title="Verify a certificate" />
 
-      <form className="space-y-2" noValidate onSubmit={handleSubmit}>
-        <label className="block text-sm font-medium text-slate-700" htmlFor="certificate-uid">Certificate ID</label>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <input
-            aria-describedby={validationError ? "certificate-uid-error" : undefined}
-            aria-invalid={validationError ? true : undefined}
-            autoComplete="off"
-            className={`min-w-0 flex-1 rounded-md border bg-white px-4 py-3 font-mono text-base text-slate-950 outline-none focus:ring-2 ${validationError ? "border-red-500 focus:border-red-600 focus:ring-red-100" : "border-slate-300 focus:border-teal-600 focus:ring-teal-100"}`}
-            id="certificate-uid"
-            onChange={(event) => handleChange(event.target.value)}
-            placeholder="e.g. 3f2b8c1e-5a6d-4e7f-9a0b-1c2d3e4f5a6b"
-            spellCheck={false}
-            value={certificateUid}
-          />
-          <button className="rounded-md bg-teal-700 px-6 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={isVerifying} type="submit">
-            {isVerifying ? "Verifying..." : "Verify"}
-          </button>
-          <button
-            className="inline-flex items-center justify-center gap-2 rounded-md border border-teal-700 px-5 py-3 text-sm font-semibold text-teal-800 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={isVerifying}
-            onClick={() => setIsScanning(true)}
-            type="button"
-          >
-            <QrCode aria-hidden="true" className="h-4 w-4" />
-            Scan QR code
-          </button>
-        </div>
-        {validationError && <p className="text-sm text-red-700" id="certificate-uid-error" role="alert">{validationError}</p>}
-      </form>
+      <Card as="div" className="p-4 md:p-5">
+        <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
+          {/* On phones the camera is the quickest way, so it comes first. */}
+          <QrScanButton className={`${buttonStyles({ size: "lg", variant: "primary" })} md:hidden`} disabled={isVerifying} onScan={handleScan}>{scanIcon}Scan the QR code</QrScanButton>
+          <Field error={validationError} id="certificate-uid" label="Certificate ID">
+            {(control) => (
+              <div className="flex flex-wrap gap-2.5">
+                <Input {...control} {...certificateIdInput} className="min-h-12 flex-1 basis-80 text-body! max-md:basis-40" mono onChange={(event) => handleChange(event.target.value)} placeholder="3f2b8c1e-5a6d-4e7f-9a0b-1c2d3e4f5a6b" value={certificateUid} />
+                <Button className="max-md:border-neutral-200! max-md:bg-white! max-md:text-neutral-900!" loading={isVerifying} loadingText="Verifying…" size="lg" type="submit" variant="primary">Verify</Button>
+                <span aria-hidden="true" className="mx-1 w-px bg-neutral-100 max-xl:hidden" />
+                <QrScanButton className={`${buttonStyles({ size: "lg" })} max-md:hidden`} disabled={isVerifying} onScan={handleScan}>{scanIcon}Scan the QR code</QrScanButton>
+                <QrPhotoButton className={`${buttonStyles({ size: "lg" })} max-md:hidden`} disabled={isVerifying} onProblem={setPhotoProblem} onScan={handleScan}><ImageIcon aria-hidden="true" className="size-[18px]" />Upload a photo</QrPhotoButton>
+              </div>
+            )}
+          </Field>
+          {photoProblem && <Alert live="alert" tone="warning">{photoProblem}</Alert>}
+        </form>
+      </Card>
 
+      {isVerifying && <VerificationChecking />}
       {requestError && (
         <VerificationRequestError
           checkedUid={requestError.uid}
           message={requestError.message}
-          onRetry={() => { clearOutcome(); void runVerification(requestError.uid, requestError.method); }}
+          onRetry={() => checkAgain(requestError.uid, requestError.method)}
           rateLimited={requestError.rateLimited}
           retryAfterSeconds={requestError.retryAfterSeconds}
         />
       )}
-      {result && <VerificationResult checkedUid={checkedUid} result={result} />}
-      {isScanning && <QrScannerDialog onClose={() => setIsScanning(false)} onScan={handleScan} />}
-    </section>
+      {outcome && (
+        <div className="relative flex flex-col gap-4">
+          <VerificationResult
+            actions={outcome.result.result === "pending-chain" && <Button className="self-start max-md:w-full" icon={<RotateCw aria-hidden="true" className="size-[18px]" />} onClick={() => checkAgain(outcome.uid, outcome.method)} size="lg">Check again</Button>}
+            checkedAt={outcome.checkedAt}
+            checkedUid={outcome.uid}
+            result={outcome.result}
+          />
+          <Link className="text-link self-start rounded-sm text-body-sm font-semibold md:absolute md:top-0 md:right-0" href="/employer/history">Saved to your history</Link>
+        </div>
+      )}
+    </div>
   );
 }

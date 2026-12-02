@@ -38,6 +38,14 @@ export const formatDate = (value: DateInput) => format(formatters.calendarLong, 
 /** A calendar date for tables: "14 Jul 2026". */
 export const formatDateShort = (value: DateInput) => format(formatters.calendarShort, value);
 
+const dayMonthFormatter = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** A calendar date without its year, for the axis of a chart: "14 Jul". */
+export function formatDayMonth(value: DateInput) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Unknown date" : dayMonthFormatter.format(date).replace(/\bSept\b/, "Sep");
+}
+
 /** The day something happened, in full: "2 December 2026". */
 export const formatDay = (value: DateInput) => format(formatters.momentLong, value);
 

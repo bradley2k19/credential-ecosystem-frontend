@@ -6,10 +6,9 @@ import { Card, PageHeader } from "@/components/ui/Card";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState } from "@/components/ui/states";
-import { StatusPill } from "@/components/ui/StatusPill";
+import { VerdictPill } from "@/components/VerdictPill";
 import { getStudentVerificationHistory, type StudentVerificationRecord } from "@/lib/api";
 import { formatCount, formatDayShort, formatTime, initialsOf } from "@/lib/format";
-import { verdictOf } from "@/lib/verification";
 
 const PAGE_SIZE = 20;
 
@@ -31,10 +30,7 @@ const columns: Column<StudentVerificationRecord>[] = [
   { id: "certificate", header: "Certificate", className: "md:align-middle max-md:pl-11", cell: (record) => <span className="wrap-anywhere text-neutral-700">{record.certificate?.certificateType ?? "Certificate"}</span> },
   {
     id: "result", header: "Result they saw", className: "md:align-middle max-md:pl-11",
-    cell: (record) => {
-      const verdict = verdictOf(record.result);
-      return verdict ? <StatusPill label={verdict === "pending-chain" ? "Not yet confirmed" : undefined} set="verdict" value={verdict} /> : record.result;
-    },
+    cell: (record) => <VerdictPill result={record.result} />,
   },
   { id: "method", header: "How", className: "md:align-middle max-md:pl-11", cell: (record) => <span className="text-neutral-700">{record.method === "QR" ? "Scanned the QR code" : "Entered the ID"}</span> },
 ];

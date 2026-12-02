@@ -38,7 +38,7 @@ interface ModalProps {
 }
 
 /** A centred dialog. Closing is always the parent's decision, through `onClose`. */
-export function Dialog({ title, description, isBusy = false, onClose, footer, children, testId, size = "md" }: ModalProps & { size?: "sm" | "md" | "lg" }) {
+export function Dialog({ title, description, isBusy = false, onClose, footer, children, testId, size = "md" }: ModalProps & { size?: "sm" | "md" | "lg" | "xl" }) {
   const titleId = useId();
   const ref = useModalDialog();
   return (
@@ -46,7 +46,7 @@ export function Dialog({ title, description, isBusy = false, onClose, footer, ch
       aria-labelledby={titleId}
       className={clsx(
         "m-auto max-h-[92dvh] w-[calc(100%-2rem)] overflow-hidden rounded-xl bg-white text-neutral-900 shadow-lg backdrop:bg-scrim open:flex open:flex-col",
-        { sm: "max-w-[480px]", md: "max-w-[560px]", lg: "max-w-3xl" }[size],
+        { sm: "max-w-[480px]", md: "max-w-[560px]", lg: "max-w-3xl", xl: "max-w-5xl" }[size],
       )}
       data-testid={testId}
       onCancel={(event) => { event.preventDefault(); if (!isBusy) onClose(); }}

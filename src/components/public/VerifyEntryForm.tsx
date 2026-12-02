@@ -3,7 +3,8 @@
 import { clsx } from "clsx";
 import { ArrowRight, Image as ImageIcon, ScanLine } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, type ChangeEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { QrPhotoButton } from "@/components/QrPhotoButton";
 import { QrScanButton } from "@/components/public/QrScanButton";
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
@@ -22,27 +23,6 @@ export function VerifyEntryForm() {
   const router = useRouter();
   const form = useCertificateIdForm();
   const [photoProblem, setPhotoProblem] = useState("");
-  const [isReadingPhoto, setIsReadingPhoto] = useState(false);
-
-  async function handlePhoto(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    // Allows choosing the same photo again.
-    event.target.value = "";
-    if (!file) return;
-    setPhotoProblem("");
-    setIsReadingPhoto(true);
-    try {
-      // Read on this device; the photo is never uploaded.
-      const { readCertificatePhoto } = await import("@/lib/qrScanner");
-      const { certificateUid, refusal } = await readCertificatePhoto(file);
-      if (certificateUid) router.push(scannedResultPath(certificateUid));
-      else setPhotoProblem(refusal ?? "");
-    } catch {
-      setPhotoProblem("The photo reader couldn't be loaded. Check your connection and try again.");
-    } finally {
-      setIsReadingPhoto(false);
-    }
-  }
 
   return (
     <form className="flex flex-col gap-4 rounded-xl border-t-4 border-brass bg-white p-5 shadow-md md:gap-5 md:p-8" noValidate onSubmit={form.onSubmit}>
@@ -65,11 +45,7 @@ export function VerifyEntryForm() {
         <Divider>or</Divider>
         <div className="grid grid-cols-2 gap-3">
           <QrScanButton className={buttonStyles({ size: "xl" })}><ScanLine aria-hidden="true" className="size-5" />Scan the QR code</QrScanButton>
-          <label className={clsx(buttonStyles({ size: "xl" }), "relative cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2", isReadingPhoto && "pointer-events-none opacity-60")}>
-            <ImageIcon aria-hidden="true" className="size-5" />
-            {isReadingPhoto ? "Reading the photo…" : "Upload a photo of it"}
-            <input accept="image/*" className="sr-only" disabled={isReadingPhoto} onChange={handlePhoto} type="file" />
-          </label>
+          <QrPhotoButton className={buttonStyles({ size: "xl" })} onProblem={setPhotoProblem} onScan={(uid) => router.push(scannedResultPath(uid))}><ImageIcon aria-hidden="true" className="size-5" />Upload a photo of it</QrPhotoButton>
         </div>
         {photoProblem && <p className="rounded-lg border border-warning-100 bg-warning-50 px-3.5 py-3 text-body-sm text-warning-900" role="alert">{photoProblem}</p>}
       </div>
