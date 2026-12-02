@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>States</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;family=Source+Code+Pro:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#283A9C}a:hover{color:#1F2E7A}
+.serif{font-family:'Source Serif 4',Georgia,serif;font-weight:600}
+.mono{font-family:'Source Code Pro',monospace}
+.caps{font-size:12px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase}
+.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;font-size:15px;color:#363E4D;text-decoration:none;min-height:40px;box-sizing:border-box}
+.card{background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:16px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.ok{background:#EBF7EF;color:#116B39;border-color:#CDEBD7}
+.bad{background:#FDEEEC;color:#A3231F;border-color:#F9D3CE}
+.wait{background:#FFF5E5;color:#8F4E00;border-color:#FEE6BF}
+.br{background:#EEF1FC;color:#283A9C;border-color:#DCE2F8}
+.neu{background:#F2F4F7;color:#363E4D;border-color:#E6E9EF}
+.btn{font-family:inherit;font-size:15px;font-weight:600;border-radius:6px;padding:10px 16px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;cursor:pointer;text-decoration:none}
+.b1{background:#283A9C;color:#FFFFFF}
+.b2{background:#FFFFFF;color:#141A26;border-color:#D3D8E1}
+th{font-size:12px;font-weight:600;color:#4C5566;text-align:left;padding:10px 16px;background:#F8F9FB;border-bottom:1px solid #E6E9EF;white-space:nowrap}
+td{font-size:15px;line-height:21px;padding:13px 16px;border-bottom:1px solid #F2F4F7;vertical-align:top}
+.i{font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid #B3BBC8;border-radius:6px;min-height:44px;box-sizing:border-box;width:100%}
+.grp{font-size:11px;line-height:16px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#6A7385;padding:16px 12px 6px}
+.l{font-size:14px;font-weight:600}
+.h{font-size:13px;line-height:18px;color:#4C5566}
+.f{display:flex;flex-direction:column;gap:6px}
+.chip{font-family:inherit;font-size:14px;border-radius:999px;padding:6px 12px;border:1px solid #D3D8E1;background:#FFFFFF;color:#363E4D;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.chip[aria-pressed="true"]{background:#182358;color:#FFFFFF;border-color:#182358}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.link{font-family:inherit;font-size:14px;font-weight:600;color:#283A9C;background:none;border:none;padding:6px 8px;cursor:pointer;border-radius:6px;white-space:nowrap}.sec{font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#4C5566;margin:0}
+.box{background:#FFFFFF;border:1px solid #E6E9EF;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.sk{background:#E6E9EF;border-radius:4px;display:block}
+.cap{font-size:13px;line-height:19px;color:#4C5566;margin:0}
+</style>
+</helmet>
+<div style="width:1440px;height:1760px;box-sizing:border-box;padding:64px 80px;background:#F8F9FB;font-family:'Source Sans 3',system-ui,sans-serif;color:#141A26;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><h1 class="serif" style="margin:0;font-size:30px;line-height:38px">Loading, empty, error and success states</h1><span class="cap">Every list and page has all four</span></div>
+
+  <p class="sec">Loading · skeletons the same size as the content, so nothing jumps</p>
+  <div style="display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:20px">
+    <div class="card" aria-busy="true" aria-label="Loading students" style="overflow:hidden"><div style="padding:14px 16px;border-bottom:1px solid #E6E9EF;display:flex;gap:12px"><span class="sk" style="height:40px;width:340px;border-radius:6px"></span></div>
+      <div style="display:grid;grid-template-columns:2fr 1.2fr 1.6fr 0.8fr 60px;gap:16px;padding:10px 16px;background:#F8F9FB;border-bottom:1px solid #E6E9EF;font-size:12px;font-weight:600;color:#4C5566"><span>Name</span><span>Student number</span><span>Programme</span><span>Year</span><span></span></div><div style="display:grid;grid-template-columns:2fr 1.2fr 1.6fr 0.8fr 60px;gap:16px;padding:14px 16px;border-bottom:1px solid #F2F4F7;align-items:center"><span class="sk" style="height:12px;width:98%"></span><span class="sk" style="height:12px;width:70%"></span><span class="sk" style="height:12px;width:88%"></span><span class="sk" style="height:12px;width:60%"></span><span class="sk" style="height:12px;width:40px"></span></div><div style="display:grid;grid-template-columns:2fr 1.2fr 1.6fr 0.8fr 60px;gap:16px;padding:14px 16px;border-bottom:1px solid #F2F4F7;align-items:center"><span class="sk" style="height:12px;width:82%"></span><span class="sk" style="height:12px;width:70%"></span><span class="sk" style="height:12px;width:72%"></span><span class="sk" style="height:12px;width:60%"></span><span class="sk" style="height:12px;width:40px"></span></div><div style="display:grid;grid-template-columns:2fr 1.2fr 1.6fr 0.8fr 60px;gap:16px;padding:14px 16px;border-bottom:1px solid #F2F4F7;align-items:center"><span class="sk" style="height:12px;width:90%"></span><span class="sk" style="height:12px;width:70%"></span><span class="sk" style="height:12px;width:80%"></span><span class="sk" style="height:12px;width:60%"></span><span class="sk" style="height:12px;width:40px"></span></div><div style="display:grid;grid-template-columns:2fr 1.2fr 1.6fr 0.8fr 60px;gap:16px;padding:14px 16px;border-bottom:1px solid #F2F4F7;align-items:center"><span class="sk" style="height:12px;width:72%"></span><span class="sk" style="height:12px;width:70%"></span><span class="sk" style="height:12px;width:62%"></span><span class="sk" style="height:12px;width:60%"></span><span class="sk" style="height:12px;width:40px"></span></div><div style="display:grid;grid-template-columns:2fr 1.2fr 1.6fr 0.8fr 60px;gap:16px;padding:14px 16px;border-bottom:1px solid #F2F4F7;align-items:center"><span class="sk" style="height:12px;width:98%"></span><span class="sk" style="height:12px;width:70%"></span><span class="sk" style="height:12px;width:88%"></span><span class="sk" style="height:12px;width:60%"></span><span class="sk" style="height:12px;width:40px"></span></div></div>
+    <div class="card" aria-busy="true" aria-label="Loading certificates" style="overflow:hidden"><div style="background:#E6E9EF;height:150px"></div><div style="padding:16px;display:flex;flex-direction:column;gap:10px"><span class="sk" style="height:10px;width:40%"></span><span class="sk" style="height:18px;width:80%"></span><span class="sk" style="height:12px;width:60%"></span><span style="display:flex;gap:6px"><span class="sk" style="height:20px;width:60px;border-radius:999px"></span><span class="sk" style="height:20px;width:110px;border-radius:999px"></span></span></div></div>
+    <div class="card" role="status" style="padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;justify-content:center">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.22-8.56"></path></svg>
+      <b style="font-size:17px">Checking the certificate…</b><span style="font-size:14px;line-height:21px;color:#363E4D">Comparing it with its public record. This usually takes a second or two.</span>
+      <span class="cap">Neutral colours only: no verdict colour until the answer is known.</span></div>
+  </div>
+
+  <p class="sec">Empty · say why it is empty and offer the next step</p>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+    <div class="card"><div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 16px"><svg width="72" height="56" viewBox="0 0 72 56" aria-hidden="true"><rect x="4" y="8" width="64" height="42" rx="6" fill="#EEF1FC" stroke="#B9C4F0"></rect><circle cx="26" cy="26" r="7" fill="#B9C4F0"></circle><path d="M14 42c2-7 7-10 12-10s10 3 12 10" fill="#B9C4F0"></path><path d="M44 22h16M44 30h12" stroke="#8C9BE3" stroke-width="3" stroke-linecap="round"></path></svg><b style="font-size:17px">No students yet</b><span style="font-size:15px;line-height:22px;color:#363E4D;max-width:340px">Add your students so you can issue their certificates. Each one gets a temporary password for you to share.</span><button class="btn b1">Add student</button></div></div>
+    <div class="card"><div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 16px"><svg width="72" height="56" viewBox="0 0 72 56" aria-hidden="true"><rect x="10" y="6" width="52" height="44" rx="4" fill="#F6F1E6" stroke="#E3D9C4"></rect><rect x="16" y="12" width="40" height="32" rx="2" fill="none" stroke="#D9C49B"></rect><path d="M24 22h24M28 30h16" stroke="#D9C49B" stroke-width="3" stroke-linecap="round"></path></svg><b style="font-size:17px">No certificates issued yet</b><span style="font-size:15px;line-height:22px;color:#363E4D;max-width:340px">Your first certificate will appear here, with its status on the public record.</span><a href="#" class="btn b2">Check your wallet is ready</a></div></div>
+    <div class="card"><div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 16px"><svg width="72" height="56" viewBox="0 0 72 56" aria-hidden="true"><path d="M8 30l10-20h36l10 20v16a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#EEF1FC" stroke="#B9C4F0"></path><path d="M8 30h16l4 6h16l4-6h16" fill="none" stroke="#8C9BE3" stroke-width="2"></path></svg><b style="font-size:17px">No corrections waiting</b><span style="font-size:15px;line-height:22px;color:#363E4D;max-width:340px">When a student asks for a correction it will appear here, and you will get a notification.</span></div></div>
+    <div class="card"><div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 16px"><svg width="72" height="56" viewBox="0 0 72 56" aria-hidden="true"><path d="M14 18v-6a4 4 0 0 1 4-4h6M48 8h6a4 4 0 0 1 4 4v6M58 38v6a4 4 0 0 1-4 4h-6M24 48h-6a4 4 0 0 1-4-4v-6" fill="none" stroke="#8C9BE3" stroke-width="3" stroke-linecap="round"></path><path d="M22 28h28" stroke="#B9C4F0" stroke-width="3" stroke-linecap="round"></path></svg><b style="font-size:17px">No checks yet</b><span style="font-size:15px;line-height:22px;color:#363E4D;max-width:340px">Certificates you verify are kept here with their result and the time you checked.</span><a href="#" class="btn b1">Verify a certificate</a></div></div>
+    <div class="card"><div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 16px"><svg width="72" height="56" viewBox="0 0 72 56" aria-hidden="true"><path d="M22 36c3-3 4-6 4-14a10 10 0 0 1 20 0c0 8 1 11 4 14z" fill="#EEF1FC" stroke="#B9C4F0" stroke-width="2"></path><path d="M32 42a4 4 0 0 0 8 0" fill="none" stroke="#8C9BE3" stroke-width="2"></path><path d="M54 14l4-4M56 22h6" stroke="#9FD6B2" stroke-width="3" stroke-linecap="round"></path></svg><b style="font-size:17px">You are all caught up</b><span style="font-size:15px;line-height:22px;color:#363E4D;max-width:340px">New notifications will appear here.</span><button class="link">Show read notifications</button></div></div>
+    <div class="card"><div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:28px 16px"><svg width="72" height="56" viewBox="0 0 72 56" aria-hidden="true"><circle cx="32" cy="26" r="14" fill="#EEF1FC" stroke="#8C9BE3" stroke-width="3"></circle><path d="m43 37 10 10" stroke="#8C9BE3" stroke-width="3" stroke-linecap="round"></path></svg><b style="font-size:17px">No students match “Ramdhin”</b><span style="font-size:15px;line-height:22px;color:#363E4D;max-width:340px">Check the spelling, or search by student number instead.</span><button class="btn b2">Clear search</button></div></div>
+  </div>
+
+  <p class="sec">Error · explain, keep what the person did, offer a retry</p>
+  <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:20px">
+    <div class="card" style="overflow:hidden"><div style="padding:14px 16px;border-bottom:1px solid #E6E9EF"><b style="font-size:17px">Students</b></div>
+      <div role="alert" style="margin:24px;border:2px dashed #B3BBC8;border-radius:10px;padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px">
+        <span style="width:44px;height:44px;border-radius:10px;border:2px solid #4C5566;box-sizing:border-box;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"></path><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"></path><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"></path></svg></span>
+        <b style="font-size:17px">We could not load your students</b><span style="font-size:15px;color:#363E4D">The server did not answer. This is usually temporary.</span><button class="btn b1">Try again</button></div></div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px"><b style="font-size:15px">Inline field error, mapped from the server</b>
+        <div class="f"><label class="l" for="se">Login email</label><input id="se" class="i" value="aisha.r@student.example.ac.mu" aria-invalid="true" aria-describedby="se-e" style="border:2px solid #A3231F"><span id="se-e" style="font-size:14px;color:#A3231F">Another student already uses this email.</span></div></div>
+      <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:10px"><b style="font-size:15px">Signed out</b>
+        <div role="alert" style="display:flex;gap:10px;padding:12px 14px;border-radius:8px;background:#FFF5E5;border:1px solid #FEE6BF;font-size:14px;line-height:21px;color:#5C3200"><svg style="flex:none;margin-top:2px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8F4E00" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><span>Your session has ended. Sign in again to continue.</span></div></div>
+    </div>
+  </div>
+
+  <p class="sec">Success · confirm on the page where it happened</p>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+    <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px"><b style="font-size:15px">After saving a form</b>
+      <div role="status" style="display:flex;gap:10px;padding:12px 14px;border-radius:8px;background:#EBF7EF;border:1px solid #CDEBD7;font-size:14px;line-height:21px;color:#0B4425"><svg style="flex:none;margin-top:2px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#116B39" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span><b>Details saved.</b> New certificates will use them. Certificates already issued are unchanged.</span></div></div>
+    <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px"><b style="font-size:15px">After an action in a table</b>
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;align-items:center;padding:12px 14px;border-radius:8px;background:#F5FBF7;border:1px solid #CDEBD7;font-size:14px"><b>Jean-Luc Moutou · MSc</b><span class="pill ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Confirmed</span><span style="color:#116B39">Recorded just now</span></div>
+      <p class="cap">The row is briefly highlighted and its status updates in place, so the person sees exactly what changed.</p></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1760}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

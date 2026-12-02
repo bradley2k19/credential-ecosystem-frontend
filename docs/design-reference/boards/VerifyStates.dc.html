@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Verification result states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;family=Source+Code+Pro:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#283A9C}a:hover{color:#1F2E7A}
+.col{width:390px;display:flex;flex-direction:column;gap:14px;flex:none}
+.tag{font-size:13px;line-height:20px;font-weight:600;color:#4C5566;letter-spacing:0.02em}
+.phone{width:390px;background:#F8F9FB;border:1px solid #D3D8E1;border-radius:28px;overflow:hidden;box-shadow:0 12px 32px rgba(20,26,38,0.10)}
+.top{height:56px;background:#FFFFFF;border-bottom:1px solid #E6E9EF;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.brand{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:#141A26}
+.mark{width:28px;height:28px;border-radius:7px;background:#283A9C;display:flex;align-items:center;justify-content:center}
+.body{padding:20px 16px 28px;display:flex;flex-direction:column;gap:16px}
+.idline{font-size:12px;line-height:16px;color:#4C5566;display:flex;flex-direction:column;gap:4px}
+.mono{font-family:'Source Code Pro',monospace}
+.idv{font-family:'Source Code Pro',monospace;font-size:13px;color:#141A26;word-break:break-all}
+.res{background:#FFFFFF;border:1px solid #E6E9EF;border-radius:12px;overflow:hidden}
+.band{padding:18px 16px;display:flex;gap:14px;align-items:flex-start}
+.disc{width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex:none}
+.ttl{margin:0;font-size:20px;line-height:28px;font-weight:600}
+.exp{margin:4px 0 0;font-size:15px;line-height:22px;color:#363E4D}
+.next{padding:12px 16px;font-size:14px;line-height:20px;color:#141A26;border-top:1px solid #E6E9EF;display:flex;gap:8px}
+.kv{margin:0;padding:14px 16px;display:grid;grid-template-columns:110px minmax(0,1fr);row-gap:10px;column-gap:12px;font-size:14px;line-height:20px;border-top:1px solid #E6E9EF}
+.kv dt{color:#4C5566}
+.kv dd{margin:0;color:#141A26;font-weight:600;overflow-wrap:anywhere}
+.btn{font-family:inherit;font-size:16px;line-height:22px;font-weight:600;border-radius:8px;padding:12px 16px;border:1px solid transparent;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;box-sizing:border-box;cursor:pointer}
+.b1{background:#283A9C;color:#FFFFFF}
+.b2{background:#FFFFFF;color:#141A26;border-color:#D3D8E1}
+.paperwrap{background:#E6E9EF;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.ptool{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#363E4D}
+.enl{font-family:inherit;font-size:13px;font-weight:600;color:#283A9C;background:#FFFFFF;border:1px solid #D3D8E1;border-radius:6px;padding:6px 10px;display:flex;gap:6px;align-items:center;min-height:36px;cursor:pointer}
+.paper{position:relative;background:#FFFDF7;aspect-ratio:1.414/1;box-shadow:0 1px 3px rgba(20,26,38,0.18);overflow:hidden}
+.note{font-size:13px;line-height:19px;color:#363E4D;background:#FFFFFF;border:1px solid #E6E9EF;border-radius:8px;padding:12px}
+.cap{font-size:11px;color:#6A7385}
+</style>
+</helmet>
+<div style="width:3126px;height:1640px;box-sizing:border-box;padding:48px;background:#EEF0F4;font-family:'Source Sans 3',system-ui,sans-serif;color:#141A26;display:flex;gap:50px;align-items:flex-start">
+
+<!-- 1 VALID -->
+<div class="col">
+  <span class="tag">1 · VALID (verdict)</span>
+  <div class="phone">
+    <div class="top"><span class="brand"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span style="font-family:'Source Serif 4',Georgia,serif;font-size:15px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#182358;white-space:nowrap">Testamur</span></span><a href="#" style="font-size:14px;font-weight:600">Sign in</a></div>
+    <main class="body">
+      <div class="idline">Certificate ID checked<span class="idv">CERT-7F3A2C91-4B0E-4D6A-A8E5-91C2</span></div>
+      <section class="res" aria-labelledby="v1">
+        <div class="band" style="background:#EBF7EF">
+          <span class="disc" style="background:#116B39"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
+          <div><h1 id="v1" class="ttl" style="font-family:'Source Serif 4',Georgia,serif;color:#0B4425">Valid certificate</h1><p class="exp">It matches its public blockchain record, has not been changed and has not been revoked.</p></div>
+        </div>
+        <dl class="kv">
+          <dt>Student</dt><dd>Maria-Fernanda Albuquerque Santos-Villareal de la Cruz</dd>
+          <dt>Certificate</dt><dd>Bachelor of Science (Honours)</dd>
+          <dt>Programme</dt><dd>Software Engineering</dd>
+          <dt>Institution</dt><dd>Example University</dd>
+          <dt>Issued</dt><dd>14 July 2026</dd>
+        </dl>
+        <div class="next"><b>Next:</b> compare these details with the copy you were given.</div>
+      </section>
+      <div class="paperwrap">
+        <div class="ptool"><span>As issued, in the institution’s design</span><button class="enl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>Enlarge</button></div>
+        <div class="paper">
+          <div style="position:absolute;inset:7px;border:2px solid #7A1F3D;outline:1px solid #7A1F3D;outline-offset:-5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font-family:Georgia,serif;color:#2B1B12;padding:8px">
+            <span style="width:18px;height:18px;border-radius:999px;border:1.5px solid #7A1F3D"></span>
+            <span style="font-size:11px;letter-spacing:0.08em;color:#7A1F3D">EXAMPLE UNIVERSITY</span>
+            <span style="font-size:6px">This is to certify that</span>
+            <span style="font-size:9px;font-style:italic">Maria-Fernanda Albuquerque Santos-Villareal de la Cruz</span>
+            <span style="font-size:6px">has been awarded the degree of</span>
+            <span style="font-size:9px;font-weight:bold">Bachelor of Science (Honours)</span>
+            <span style="font-size:6px">in Software Engineering</span>
+            <div style="display:flex;gap:30px;margin-top:6px"><span style="width:52px;border-top:1px solid #2B1B12"></span><span style="width:52px;border-top:1px solid #2B1B12"></span></div>
+          </div>
+          <div style="position:absolute;right:16px;bottom:14px;width:26px;height:26px;background:repeating-linear-gradient(90deg,#2B1B12 0 3px,#FFFDF7 3px 5px)"></div>
+        </div>
+      </div>
+      <p class="note">This is how the certificate was issued. Only the verification result above is authoritative. If you were given a printed or digital copy, compare it with this one.</p>
+      <button class="btn b2">Check another certificate</button>
+    </main>
+  </div>
+</div>
+
+<!-- 2 REVOKED -->
+<div class="col">
+  <span class="tag">2 · REVOKED (verdict)</span>
+  <div class="phone">
+    <div class="top"><span class="brand"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span style="font-family:'Source Serif 4',Georgia,serif;font-size:15px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#182358;white-space:nowrap">Testamur</span></span><a href="#" style="font-size:14px;font-weight:600">Sign in</a></div>
+    <main class="body">
+      <div class="idline">Certificate ID checked<span class="idv">CERT-2B81D0E4-77C1-4F93-9A2D-03BE</span></div>
+      <section class="res" aria-labelledby="v2" style="border-color:#F2A8A0">
+        <div class="band" style="background:#FDEEEC">
+          <span class="disc" style="background:#A3231F"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg></span>
+          <div><h1 id="v2" class="ttl" style="font-family:'Source Serif 4',Georgia,serif;color:#6B1210">Revoked certificate</h1><p class="exp">The issuer withdrew this certificate on 3 September 2026. It is no longer a valid qualification.</p></div>
+        </div>
+        <div style="padding:14px 16px;border-top:1px solid #F9D3CE;display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:14px;line-height:20px"><span style="color:#4C5566">Reason given by the issuer</span><br><b>Issued with the wrong programme name.</b></div>
+          <div style="display:flex;gap:8px;font-size:14px;line-height:20px;color:#116B39"><svg style="flex:none;margin-top:2px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#116B39" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Revocation confirmed on the blockchain.</span></div>
+        </div>
+        <dl class="kv">
+          <dt>Student</dt><dd>Aisha Ramdin</dd>
+          <dt>Certificate</dt><dd>Diploma</dd>
+          <dt>Programme</dt><dd>Computer Science</dd>
+          <dt>Institution</dt><dd>Example University</dd>
+          <dt>Issued</dt><dd>14 July 2026</dd>
+        </dl>
+        <div class="next"><b>Next:</b> do not accept it. Ask the holder for their current certificate.</div>
+      </section>
+      <div class="paperwrap">
+        <div class="ptool"><span>As issued, in the institution’s design</span><button class="enl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>Enlarge</button></div>
+        <div style="position:relative">
+          <div class="paper" style="opacity:0.55">
+            <div style="position:absolute;inset:7px;border:2px solid #1F4E79;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font-family:Georgia,serif;color:#1B2430;padding:8px">
+              <span style="font-size:11px;letter-spacing:0.08em;color:#1F4E79">EXAMPLE UNIVERSITY</span>
+              <span style="font-size:6px">This is to certify that</span>
+              <span style="font-size:10px;font-style:italic">Aisha Ramdin</span>
+              <span style="font-size:6px">has been awarded the</span>
+              <span style="font-size:9px;font-weight:bold">Diploma in Computer Science</span>
+            </div>
+          </div>
+          <div aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none">
+            <span style="transform:rotate(-24deg);font-size:44px;font-weight:600;letter-spacing:0.12em;color:#A3231F;border:4px solid #A3231F;padding:2px 16px;border-radius:6px;background:rgba(255,255,255,0.7)">REVOKED</span>
+          </div>
+        </div>
+      </div>
+      <p class="note">This is how the certificate was issued. Only the verification result above is authoritative. If you were given a printed or digital copy, compare it with this one.</p>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:16px;color:#4C5566"><b style="color:#141A26">Other blockchain lines for this state</b><span>· Recorded by the issuer; blockchain confirmation is pending.</span><span>· The issuer’s records and the blockchain disagree; treat it as revoked.</span></div>
+    </main>
+  </div>
+</div>
+
+<!-- 3 TAMPERED -->
+<div class="col">
+  <span class="tag">3 · TAMPERED (verdict, most severe)</span>
+  <div class="phone">
+    <div class="top"><span class="brand"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span style="font-family:'Source Serif 4',Georgia,serif;font-size:15px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#182358;white-space:nowrap">Testamur</span></span><a href="#" style="font-size:14px;font-weight:600">Sign in</a></div>
+    <main class="body">
+      <section class="res" aria-labelledby="v3" style="border:2px solid #6B1210">
+        <div class="band" style="background:#6B1210;padding:22px 16px">
+          <span class="disc" style="background:#FFFFFF;border-radius:10px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6B1210" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86"></polygon><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg></span>
+          <div><h1 id="v3" class="ttl" style="font-family:'Source Serif 4',Georgia,serif;color:#FFFFFF;font-size:22px">Do not trust this certificate</h1><p class="exp" style="color:#F9D3CE">The stored certificate no longer matches the fingerprint recorded on the blockchain when it was issued.</p></div>
+        </div>
+        <div role="alert" style="padding:16px;background:#FDEEEC;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:20px;color:#6B1210">
+          <b>Data integrity warning</b>
+          <span>Its contents may have been altered after issue. We are not showing its details so that altered information cannot be mistaken for the real certificate.</span>
+        </div>
+        <div style="padding:14px 16px;border-top:1px solid #F9D3CE" class="idline">Certificate ID checked<span class="idv">CERT-91AC0F37-2E55-4B18-B0C4-6D7A</span></div>
+        <div class="next" style="border-top-color:#F9D3CE"><b>Next:</b> contact the institution using details you find yourself, not ones on the certificate.</div>
+      </section>
+      <div style="border:1px dashed #B3BBC8;border-radius:10px;padding:18px;text-align:center;font-size:13px;line-height:19px;color:#4C5566">No certificate image is shown for this result.</div>
+      <button class="btn b2">Check another certificate</button>
+    </main>
+  </div>
+</div>
+
+<!-- 4 PENDING -->
+<div class="col">
+  <span class="tag">4 · PENDING-CHAIN (verdict)</span>
+  <div class="phone">
+    <div class="top"><span class="brand"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span style="font-family:'Source Serif 4',Georgia,serif;font-size:15px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#182358;white-space:nowrap">Testamur</span></span><a href="#" style="font-size:14px;font-weight:600">Sign in</a></div>
+    <main class="body">
+      <div class="idline">Certificate ID checked<span class="idv">CERT-5D02B7A8-11F0-4C6E-8E33-A4F9</span></div>
+      <section class="res" aria-labelledby="v4" style="border-color:#FDCB80">
+        <div class="band" style="background:#FFF5E5">
+          <span class="disc" style="background:#8F4E00"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
+          <div><h1 id="v4" class="ttl" style="font-family:'Source Serif 4',Georgia,serif;color:#5C3200">Not yet confirmed</h1><p class="exp">This certificate exists, but its public blockchain record is still being confirmed. This usually takes a few minutes.</p></div>
+        </div>
+        <dl class="kv">
+          <dt>Student</dt><dd>Jean-Luc Moutou</dd>
+          <dt>Certificate</dt><dd>Master of Science</dd>
+          <dt>Programme</dt><dd>Data Science</dd>
+          <dt>Institution</dt><dd>Example University</dd>
+          <dt>Issued</dt><dd>1 December 2026</dd>
+        </dl>
+        <div class="next"><b>Next:</b> do not rely on it yet. Check again later.</div>
+      </section>
+      <button class="btn b1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>Check again</button>
+      <div style="border:1px dashed #B3BBC8;border-radius:10px;padding:18px;text-align:center;font-size:13px;line-height:19px;color:#4C5566">The certificate image appears once confirmation is complete.</div>
+    </main>
+  </div>
+</div>
+
+<!-- 5 NOT FOUND -->
+<div class="col">
+  <span class="tag">5 · NOT FOUND (verdict)</span>
+  <div class="phone">
+    <div class="top"><span class="brand"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span style="font-family:'Source Serif 4',Georgia,serif;font-size:15px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#182358;white-space:nowrap">Testamur</span></span><a href="#" style="font-size:14px;font-weight:600">Sign in</a></div>
+    <main class="body">
+      <section class="res" aria-labelledby="v5">
+        <div class="band" style="background:#F2F4F7">
+          <span class="disc" style="background:#4C5566"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path><path d="m13.5 8.5-5 5"></path><path d="m8.5 8.5 5 5"></path></svg></span>
+          <div><h1 id="v5" class="ttl" style="font-family:'Source Serif 4',Georgia,serif;color:#141A26">No certificate with this ID</h1><p class="exp">No certificate on this platform has the ID you entered.</p></div>
+        </div>
+        <div style="padding:14px 16px;border-top:1px solid #E6E9EF" class="idline">Certificate ID checked<span class="idv">CERT-7F3A2C91-4B0E-4D6A-A8E5-91C3</span></div>
+        <div class="next"><b>Next:</b> check the ID for typing mistakes, or scan the QR code instead.</div>
+      </section>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label for="nf-id" style="font-size:14px;font-weight:600">Certificate ID</label>
+        <input id="nf-id" class="mono" value="CERT-7F3A2C91-4B0E-4D6A-A8E5-91C3" style="font-size:15px;padding:12px;border:1px solid #B3BBC8;border-radius:8px;min-height:48px;box-sizing:border-box;width:100%">
+      </div>
+      <button class="btn b1">Verify</button>
+      <button class="btn b2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><path d="M7 12h10"></path></svg>Scan QR code</button>
+    </main>
+  </div>
+</div>
+
+<!-- 6 COULD NOT COMPLETE -->
+<div class="col">
+  <span class="tag">6 · CHECK NOT COMPLETED (not a verdict)</span>
+  <div class="phone">
+    <div class="top"><span class="brand"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span style="font-family:'Source Serif 4',Georgia,serif;font-size:15px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#182358;white-space:nowrap">Testamur</span></span><a href="#" style="font-size:14px;font-weight:600">Sign in</a></div>
+    <main class="body">
+      <section aria-labelledby="v6" style="border:2px dashed #B3BBC8;border-radius:12px;background:#FFFFFF;padding:24px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px">
+        <span style="width:52px;height:52px;border-radius:12px;border:2px solid #4C5566;box-sizing:border-box;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"></path><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"></path><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"></path></svg></span>
+        <h1 id="v6" class="ttl" style="font-family:'Source Serif 4',Georgia,serif;color:#141A26">The check did not finish</h1>
+        <p style="margin:0;font-size:15px;line-height:22px;color:#363E4D">A network or server problem interrupted it. <b>This tells you nothing about the certificate</b>, good or bad.</p>
+        <div class="idline" style="align-items:center">ID you entered<span class="idv">CERT-7F3A2C91-4B0E-4D6A-A8E5-91C2</span></div>
+        <button class="btn b1" style="margin-top:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>Try the check again</button>
+        <span style="font-size:13px;line-height:19px;color:#4C5566">If it keeps happening, check your connection or try again in a few minutes.</span>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 7 RATE LIMITED -->
+<div class="col">
+  <span class="tag">7 · RATE LIMITED (not a verdict)</span>
+  <div class="phone">
+    <div class="top"><span class="brand"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span style="font-family:'Source Serif 4',Georgia,serif;font-size:15px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#182358;white-space:nowrap">Testamur</span></span><a href="#" style="font-size:14px;font-weight:600">Sign in</a></div>
+    <main class="body">
+      <section aria-labelledby="v7" style="border:2px dashed #B3BBC8;border-radius:12px;background:#FFFFFF;padding:24px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px">
+        <span style="width:52px;height:52px;border-radius:12px;border:2px solid #4C5566;box-sizing:border-box;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4"></path><path d="m12 14 3-3"></path><circle cx="12" cy="14" r="8"></circle></svg></span>
+        <h1 id="v7" class="ttl" style="font-family:'Source Serif 4',Georgia,serif;color:#141A26">Please wait before checking again</h1>
+        <p style="margin:0;font-size:15px;line-height:22px;color:#363E4D">There have been a lot of checks from this connection in a short time. <b>This tells you nothing about the certificate.</b></p>
+        <div style="background:#F2F4F7;border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:2px;width:100%;box-sizing:border-box">
+          <span style="font-size:13px;color:#4C5566">You can check again in about</span>
+          <span style="font-size:28px;line-height:36px;font-weight:600">4 minutes</span>
+          <span style="font-size:13px;color:#4C5566">from 14:36 MUT</span>
+        </div>
+        <button class="btn b1" disabled style="background:#DCE2F8;color:#363E4D;cursor:not-allowed">Check again at 14:36</button>
+        <span style="font-size:13px;line-height:19px;color:#4C5566">We will not retry on our own.</span>
+      </section>
+    </main>
+  </div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3126,"height":1640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

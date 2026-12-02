@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { installRenderProbe } from "./renderProbe";
+import { installMockApi, mockState, signInAs } from "./support/mockApi";
 
 /**
  * Template editor sweep: opens the editor from a starter and changes every control in all nine settings sections
@@ -182,8 +183,14 @@ async function runSweep(page: Page, testInfo: TestInfo, scenario: { nameLength: 
   page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text().slice(0, 300)); });
   page.on("pageerror", (error) => pageErrors.push(String(error).slice(0, 300)));
   await page.addInitScript(installRenderProbe);
-  await provideThreeSignatories(page);
-  await signIn(page);
+  if (process.env.EDITOR_SWEEP_MOCK) {
+    // No backend or account: the shared in-browser mock API, which already has three signatories.
+    await installMockApi(page, mockState());
+    await signInAs(page, "institution");
+  } else {
+    await provideThreeSignatories(page);
+    await signIn(page);
+  }
 
   await page.goto(`/institution/templates/new?starter=${STARTER}`);
   const editor = page.getByTestId("template-editor");

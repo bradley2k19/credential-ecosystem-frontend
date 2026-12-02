@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;family=Source+Code+Pro:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#283A9C}a:hover{color:#1F2E7A}
+.serif{font-family:'Source Serif 4',Georgia,serif;font-weight:600}
+.mono{font-family:'Source Code Pro',monospace}
+.caps{font-size:12px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase}
+.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;font-size:15px;color:#363E4D;text-decoration:none;min-height:40px;box-sizing:border-box}
+.card{background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:16px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.ok{background:#EBF7EF;color:#116B39;border-color:#CDEBD7}
+.bad{background:#FDEEEC;color:#A3231F;border-color:#F9D3CE}
+.wait{background:#FFF5E5;color:#8F4E00;border-color:#FEE6BF}
+.br{background:#EEF1FC;color:#283A9C;border-color:#DCE2F8}
+.neu{background:#F2F4F7;color:#363E4D;border-color:#E6E9EF}
+.btn{font-family:inherit;font-size:15px;font-weight:600;border-radius:6px;padding:10px 16px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;cursor:pointer;text-decoration:none}
+.b1{background:#283A9C;color:#FFFFFF}
+.b2{background:#FFFFFF;color:#141A26;border-color:#D3D8E1}
+th{font-size:12px;font-weight:600;color:#4C5566;text-align:left;padding:10px 16px;background:#F8F9FB;border-bottom:1px solid #E6E9EF;white-space:nowrap}
+td{font-size:15px;line-height:21px;padding:13px 16px;border-bottom:1px solid #F2F4F7;vertical-align:top}
+.i{font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid #B3BBC8;border-radius:6px;min-height:44px;box-sizing:border-box;width:100%}
+</style>
+</helmet>
+<div style="width:100%;min-height:900px;background:#F8F9FB;font-family:'Source Sans 3',system-ui,sans-serif;color:#141A26;display:flex;flex-wrap:wrap">
+  <aside aria-label="Student navigation" style="flex:1 1 240px;max-width:240px;background:#FFFFFF;border-right:1px solid #E6E9EF;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+    <span style="display:flex;align-items:center;gap:10px;padding:4px 6px 8px"><svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span style="font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:15px;letter-spacing:0.18em;text-transform:uppercase;color:#182358;white-space:nowrap">Testamur</span></span>
+    <nav class="nav" style="display:flex;flex-direction:column;gap:2px"><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="m9 15 2 2 4-4"></path></svg><span style="flex:1">My certificates</span></a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><span style="flex:1">Verification history</span></a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path></svg><span style="flex:1">Corrections</span></a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg><span style="flex:1">Notifications</span></a><a href="#" aria-current="page" style="background:#EEF1FC;color:#1F2E7A;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg><span style="flex:1">Profile</span></a></nav>
+  </aside>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <header style="height:60px;background:#FFFFFF;border-bottom:1px solid #E6E9EF;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 24px">
+      <button aria-label="Notifications" style="position:relative;width:40px;height:40px;border:none;background:none;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#363E4D" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg></button>
+      <span style="font-size:14px;color:#363E4D;margin:0 8px">aisha.r@student.example.ac.mu</span>
+      <button style="font-family:inherit;font-size:14px;font-weight:600;color:#363E4D;background:none;border:1px solid #D3D8E1;border-radius:6px;padding:7px 12px;cursor:pointer">Sign out</button>
+    </header>
+    <main style="padding:32px 32px 56px;max-width:1180px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:24px"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div style="display:flex;flex-direction:column;gap:6px"><h1 class="serif" style="margin:0;font-size:32px;line-height:40px">Profile</h1><p style="margin:0;font-size:16px;line-height:24px;color:#4C5566">Your details, notifications and password.</p></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+  <section class="card" aria-labelledby="yd" style="flex:1.3 1 440px;min-width:0;padding:24px;display:flex;flex-direction:column;gap:16px">
+    <h2 id="yd" style="margin:0;font-size:18px">Your details</h2>
+    <dl style="margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);row-gap:12px;column-gap:16px;font-size:15px;line-height:22px">
+      <dt style="color:#4C5566">Full name</dt><dd style="margin:0;font-weight:600">Aisha Ramdin</dd>
+      <dt style="color:#4C5566">Student number</dt><dd class="mono" style="margin:0;font-size:14px">EU-2023-0188</dd>
+      <dt style="color:#4C5566">Programme</dt><dd style="margin:0;font-weight:600">Computer Science</dd>
+      <dt style="color:#4C5566">Enrolment year</dt><dd style="margin:0;font-weight:600">2023</dd>
+      <dt style="color:#4C5566">Date of birth</dt><dd style="margin:0;font-weight:600">4 March 2004</dd>
+      <dt style="color:#4C5566">Sign-in email</dt><dd style="margin:0">aisha.r@student.example.ac.mu</dd>
+      <dt style="color:#4C5566">Institution</dt><dd style="margin:0;font-weight:600">Example University</dd>
+    </dl>
+    <p style="margin:0;font-size:14px;line-height:21px;color:#4C5566;background:#F8F9FB;border-radius:8px;padding:12px 14px">Example University manages these details because they appear on your certificates. If something is wrong, <a href="#">request a correction</a>.</p>
+  </section>
+  <div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:24px">
+    <section class="card" aria-labelledby="nt" style="padding:24px;display:flex;flex-direction:column;gap:12px">
+      <h2 id="nt" style="margin:0;font-size:18px">Notifications</h2>
+      <button role="switch" aria-checked="true" style="display:flex;align-items:center;justify-content:space-between;gap:16px;background:none;border:none;padding:0;font-family:inherit;text-align:left;cursor:pointer;min-height:44px">
+        <span style="font-size:15px;line-height:22px;color:#141A26">Notify me when my certificates are verified</span>
+        <span style="width:44px;height:26px;border-radius:999px;background:#283A9C;position:relative;flex:none"><span style="position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:999px;background:#FFFFFF"></span></span>
+      </button>
+    </section>
+    <section class="card" aria-labelledby="pw" style="padding:24px;display:flex;flex-direction:column;gap:16px">
+      <h2 id="pw" style="margin:0;font-size:18px">Change password</h2>
+      <div style="display:flex;flex-direction:column;gap:6px"><label for="cur" style="font-size:15px;font-weight:600">Current password</label><input class="i" id="cur" type="password" autocomplete="current-password"></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><label for="new" style="font-size:15px;font-weight:600">New password</label><input class="i" id="new" type="password" autocomplete="new-password"><span style="font-size:13px;color:#4C5566">At least 12 characters.</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><label for="cf" style="font-size:15px;font-weight:600">Confirm new password</label><input class="i" id="cf" type="password" autocomplete="new-password"></div>
+      <button class="btn b2" style="align-self:flex-start">Update password</button>
+    </section>
+  </div>
+</div></main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

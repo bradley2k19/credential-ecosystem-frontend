@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Student area on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;family=Source+Code+Pro:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#283A9C}
+.serif{font-family:'Source Serif 4',Georgia,serif;font-weight:600}
+.mono{font-family:'Source Code Pro',monospace}
+.col{width:390px;display:flex;flex-direction:column;gap:14px;flex:none}
+.tag{font-size:13px;font-weight:600;color:#4C5566;letter-spacing:0.02em}
+.phone{width:390px;background:#F8F9FB;border:1px solid #D3D8E1;border-radius:28px;overflow:hidden;box-shadow:0 12px 32px rgba(20,26,38,0.10);display:flex;flex-direction:column;position:relative}
+.top{height:56px;background:#FFFFFF;border-bottom:1px solid #E6E9EF;display:flex;align-items:center;justify-content:space-between;padding:0 6px;flex:none}
+.ib{width:44px;height:44px;border:none;background:none;display:flex;align-items:center;justify-content:center;border-radius:8px;position:relative;cursor:pointer}
+.body{padding:20px 16px 28px;display:flex;flex-direction:column;gap:16px}
+.h1{margin:0;font-size:28px;line-height:35px}
+.sub{margin:0;font-size:15px;line-height:22px;color:#4C5566}
+.card{background:#FFFFFF;border:1px solid #E6E9EF;border-radius:12px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:16px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.ok{background:#EBF7EF;color:#116B39;border-color:#CDEBD7}
+.bad{background:#FDEEEC;color:#A3231F;border-color:#F9D3CE}
+.wait{background:#FFF5E5;color:#8F4E00;border-color:#FEE6BF}
+.br{background:#EEF1FC;color:#283A9C;border-color:#DCE2F8}
+.neu{background:#F2F4F7;color:#363E4D;border-color:#E6E9EF}
+.btn{font-family:inherit;font-size:16px;font-weight:600;border-radius:8px;padding:12px 16px;min-height:48px;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;cursor:pointer;text-decoration:none}
+.b1{background:#283A9C;color:#FFFFFF}
+.b2{background:#FFFFFF;color:#141A26;border-color:#D3D8E1}
+.kv{margin:0;display:grid;grid-template-columns:118px minmax(0,1fr);row-gap:10px;column-gap:12px;font-size:15px;line-height:21px}
+.kv dt{color:#4C5566}
+.kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.back{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:600;text-decoration:none;min-height:44px}
+</style>
+</helmet>
+<div style="width:3126px;height:1760px;box-sizing:border-box;padding:48px;background:#EEF0F4;font-family:'Source Sans 3',system-ui,sans-serif;color:#141A26;display:flex;gap:50px;align-items:flex-start">
+
+<!-- 1 DASHBOARD -->
+<div class="col">
+  <span class="tag">MY CERTIFICATES /student/dashboard</span>
+  <div class="phone">
+    <div class="top">
+      <button class="ib" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></svg></button>
+      <span style="display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span class="serif" style="font-size:14px;letter-spacing:0.18em;text-transform:uppercase;color:#182358">Testamur</span></span>
+      <button class="ib" aria-label="Notifications, 1 unread"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg><span style="position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:999px;background:#A3231F;border:2px solid #FFFFFF"></span></button>
+    </div>
+    <main class="body">
+      <div style="display:flex;flex-direction:column;gap:4px"><h1 class="serif h1">My certificates</h1><p class="sub">Issued to Aisha Ramdin by Example University</p></div>
+      <a href="#" class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:#141A26">
+        <span style="font-size:13px;color:#4C5566">Example University</span>
+        <span class="serif" style="font-size:19px;line-height:25px">Bachelor of Science (Honours)</span>
+        <span style="font-size:15px;color:#363E4D">Computer Science · issued 14 Jul 2026</span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><span class="pill ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Active</span><span class="pill ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>On public record</span></span>
+      </a>
+      <a href="#" class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:#141A26">
+        <span style="font-size:13px;color:#4C5566">Example University</span>
+        <span class="serif" style="font-size:19px;line-height:25px">Certificate in Data Analytics</span>
+        <span style="font-size:15px;color:#363E4D">Short course · issued 1 Dec 2026</span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><span class="pill ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Active</span><span class="pill wait"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>Being recorded</span></span>
+      </a>
+      <a href="#" class="card" style="padding:16px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:#141A26;background:#FBFBFC">
+        <span style="font-size:13px;color:#4C5566">Example University</span>
+        <span class="serif" style="font-size:19px;line-height:25px;color:#4C5566">Diploma</span>
+        <span style="font-size:15px;color:#4C5566">Computer Science · issued 14 Jul 2026</span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><span class="pill bad"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg>Revoked</span><span class="pill br">Replaced</span></span>
+      </a>
+      <p class="sub" style="font-size:14px">On public record means anyone can check it. New certificates take a few minutes to be recorded.</p>
+    </main>
+  </div>
+</div>
+
+<!-- 2 DETAIL -->
+<div class="col">
+  <span class="tag">CERTIFICATE /student/certificates/[id]</span>
+  <div class="phone">
+    <div class="top">
+      <button class="ib" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></svg></button>
+      <span style="display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span class="serif" style="font-size:14px;letter-spacing:0.18em;text-transform:uppercase;color:#182358">Testamur</span></span>
+      <button class="ib" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg></button>
+    </div>
+    <main class="body">
+      <a href="#" class="back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>My certificates</a>
+      <div style="display:flex;flex-direction:column;gap:8px"><h1 class="serif h1" style="font-size:26px;line-height:33px">Bachelor of Science (Honours)</h1><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Active</span><span class="pill ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>On public record</span></span></div>
+      <div style="background:#E6E9EF;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px">
+        <div style="position:relative;background:#FFFDF7;aspect-ratio:1.414/1;box-shadow:0 1px 3px rgba(20,26,38,0.18)">
+          <div style="position:absolute;inset:7px;border:2px solid #7A1F3D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;font-family:Georgia,serif;color:#2B1B12;padding:8px">
+            <span style="width:16px;height:16px;border-radius:999px;border:1.5px solid #7A1F3D"></span>
+            <span style="font-size:11px;letter-spacing:0.08em;color:#7A1F3D">EXAMPLE UNIVERSITY</span>
+            <span style="font-size:6px">This is to certify that</span>
+            <span style="font-size:11px;font-style:italic">Aisha Ramdin</span>
+            <span style="font-size:6px">has been awarded the degree of</span>
+            <span style="font-size:9px;font-weight:bold">Bachelor of Science (Honours)</span>
+          </div>
+          <div style="position:absolute;right:16px;bottom:14px;width:24px;height:24px;background:repeating-linear-gradient(90deg,#2B1B12 0 3px,#FFFDF7 3px 5px)"></div>
+        </div>
+        <button style="align-self:flex-end;font-family:inherit;font-size:14px;font-weight:600;color:#283A9C;background:#FFFFFF;border:1px solid #D3D8E1;border-radius:6px;padding:8px 12px;min-height:40px;display:flex;gap:6px;align-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>Enlarge</button>
+      </div>
+      <button class="btn b1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>Download PDF</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn b2" style="font-size:15px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.59 13.51 6.83 3.98"></path><path d="m15.41 6.51-6.82 3.98"></path></svg>Share</button>
+        <button class="btn b2" style="font-size:15px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>Copy link</button>
+      </div>
+      <div class="card" style="padding:16px;display:flex;gap:14px;align-items:center">
+        <div aria-label="QR code for this certificate" role="img" style="width:84px;height:84px;flex:none;background:repeating-linear-gradient(90deg,#141A26 0 4px,#FFFFFF 4px 7px)"></div>
+        <div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font-size:13px;color:#4C5566">Certificate ID</span><span class="mono" style="font-size:13px;overflow-wrap:anywhere">CERT-7F3A2C91-4B0E-4D6A-A8E5-91C2</span><span style="font-size:13px;color:#4C5566">Employers scan this to check it.</span></div>
+      </div>
+      <dl class="kv card" style="padding:16px">
+        <dt>Programme</dt><dd>Computer Science</dd>
+        <dt>Classification</dt><dd>First Class Honours</dd>
+        <dt>Issued</dt><dd>14 July 2026</dd>
+        <dt>Graduated</dt><dd>2 August 2026</dd>
+      </dl>
+      <a href="#" class="card" style="padding:14px 16px;display:flex;align-items:center;gap:12px;text-decoration:none;color:#141A26"><span style="flex:1"><b style="font-size:15px">Something wrong?</b><br><span style="font-size:14px;color:#4C5566">Request a correction from Example University</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a>
+    </main>
+  </div>
+</div>
+
+<!-- 3 REVOKED -->
+<div class="col">
+  <span class="tag">CERTIFICATE · REVOKED AND REPLACED</span>
+  <div class="phone">
+    <div class="top">
+      <button class="ib" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></svg></button>
+      <span style="display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span class="serif" style="font-size:14px;letter-spacing:0.18em;text-transform:uppercase;color:#182358">Testamur</span></span>
+      <button class="ib" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg></button>
+    </div>
+    <main class="body">
+      <a href="#" class="back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>My certificates</a>
+      <div style="display:flex;flex-direction:column;gap:8px"><h1 class="serif h1" style="font-size:26px;line-height:33px">Diploma</h1><span style="display:flex;gap:6px"><span class="pill bad"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg>Revoked</span></span></div>
+      <div role="note" style="border:1px solid #F9D3CE;background:#FDEEEC;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:22px;color:#6B1210">
+        <b>Revoked on 3 September 2026</b>
+        <span>Reason from Example University: “Issued with the wrong programme name.”</span>
+        <span>Anyone who checks it now sees that it is revoked.</span>
+      </div>
+      <a href="#" class="card" style="padding:14px 16px;display:flex;align-items:center;gap:12px;text-decoration:none;color:#141A26;border-color:#B9C4F0;background:#EEF1FC"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="m9 15 2 2 4-4"></path></svg><span style="flex:1"><b style="font-size:15px">A corrected certificate replaces this one</b><br><span style="font-size:14px;color:#363E4D">Bachelor of Science (Honours) · 14 Sep 2026</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a>
+      <div style="position:relative;background:#E6E9EF;border-radius:10px;padding:10px">
+        <div style="position:relative;background:#FFFDF7;aspect-ratio:1.414/1;opacity:0.55"><div style="position:absolute;inset:7px;border:2px solid #7A1F3D"></div></div>
+        <div aria-hidden="true" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="transform:rotate(-24deg);font-size:38px;font-weight:600;letter-spacing:0.12em;color:#A3231F;border:4px solid #A3231F;padding:2px 14px;border-radius:6px;background:rgba(255,255,255,0.7)">REVOKED</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="btn" disabled aria-describedby="dl-why" style="background:#F2F4F7;color:#6A7385;border-color:#E6E9EF;cursor:not-allowed">Download PDF</button>
+        <span id="dl-why" style="font-size:14px;line-height:20px;color:#4C5566">Revoked certificates cannot be downloaded, so an invalid copy cannot circulate.</span>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 4 HISTORY -->
+<div class="col">
+  <span class="tag">VERIFICATION HISTORY /student/history</span>
+  <div class="phone">
+    <div class="top">
+      <button class="ib" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></svg></button>
+      <span style="display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span class="serif" style="font-size:14px;letter-spacing:0.18em;text-transform:uppercase;color:#182358">Testamur</span></span>
+      <button class="ib" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg></button>
+    </div>
+    <main class="body">
+      <div style="display:flex;flex-direction:column;gap:4px"><h1 class="serif h1">Verification history</h1><p class="sub">Who checked your certificates, and when.</p></div>
+      <sc-for list="{{history}}" as="g" hint-placeholder-count="2">
+        <section style="display:flex;flex-direction:column;gap:8px">
+          <h2 style="margin:0;font-size:13px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#4C5566">{{g.day}}</h2>
+          <ul class="card" style="list-style:none;margin:0;padding:0 16px">
+            <sc-for list="{{g.items}}" as="h" hint-placeholder-count="2">
+              <li style="padding:14px 0;border-bottom:1px solid #F2F4F7;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px">
+                <span style="width:36px;height:36px;border-radius:999px;background:{{h.bg}};color:{{h.fg}};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">{{h.ini}}</span>
+                <span style="display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:21px"><b>{{h.who}}</b><span style="color:#363E4D">{{h.what}}</span><span style="font-size:13px;color:#4C5566">{{h.when}}</span></span>
+              </li>
+            </sc-for>
+          </ul>
+        </section>
+      </sc-for>
+      <button class="btn b2">Show older checks</button>
+    </main>
+  </div>
+</div>
+
+<!-- 5 CORRECTIONS -->
+<div class="col">
+  <span class="tag">CORRECTIONS /student/corrections</span>
+  <div class="phone">
+    <div class="top">
+      <button class="ib" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></svg></button>
+      <span style="display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span class="serif" style="font-size:14px;letter-spacing:0.18em;text-transform:uppercase;color:#182358">Testamur</span></span>
+      <button class="ib" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg></button>
+    </div>
+    <main class="body">
+      <div style="display:flex;flex-direction:column;gap:4px"><h1 class="serif h1">Corrections</h1><p class="sub">Requests you have sent to your institution.</p></div>
+      <article class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="font-size:16px;line-height:22px">Diploma: programme name</b><span class="pill ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Completed</span></div>
+        <ol aria-label="Progress" style="list-style:none;margin:0;padding:0;display:flex;gap:4px"><li style="flex:1;height:4px;border-radius:2px;background:#18884A"></li><li style="flex:1;height:4px;border-radius:2px;background:#18884A"></li><li style="flex:1;height:4px;border-radius:2px;background:#18884A"></li><li style="flex:1;height:4px;border-radius:2px;background:#18884A"></li></ol>
+        <span style="font-size:14px;line-height:20px;color:#363E4D">Sent 30 Aug 2026 · completed 14 Sep 2026</span>
+        <div style="background:#F8F9FB;border-radius:8px;padding:10px 12px;font-size:14px;line-height:20px"><span style="color:#4C5566">Note from Example University</span><br>“Reissued under the correct programme. The original is revoked.”</div>
+        <a href="#" style="font-size:15px;font-weight:600">View the replacement certificate</a>
+      </article>
+      <article class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="font-size:16px;line-height:22px">BSc (Hons): graduation date</b><span class="pill br"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>Approved, awaiting reissue</span></div>
+        <ol aria-label="Progress" style="list-style:none;margin:0;padding:0;display:flex;gap:4px"><li style="flex:1;height:4px;border-radius:2px;background:#283A9C"></li><li style="flex:1;height:4px;border-radius:2px;background:#283A9C"></li><li style="flex:1;height:4px;border-radius:2px;background:#E6E9EF"></li><li style="flex:1;height:4px;border-radius:2px;background:#E6E9EF"></li></ol>
+        <span style="font-size:14px;line-height:20px;color:#363E4D">Sent 28 Nov 2026 · approved 1 Dec 2026</span>
+        <span style="font-size:14px;line-height:20px;color:#4C5566">The registry will issue a corrected certificate. You will get a notification.</span>
+      </article>
+      <article class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="font-size:16px;line-height:22px">Short course: name spelling</b><span class="pill bad"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>Rejected</span></div>
+        <div style="background:#F8F9FB;border-radius:8px;padding:10px 12px;font-size:14px;line-height:20px"><span style="color:#4C5566">Note from Example University</span><br>“Your name matches your national ID card. Contact the registry if this has changed.”</div>
+      </article>
+    </main>
+  </div>
+</div>
+
+<!-- 6 REQUEST SHEET -->
+<div class="col">
+  <span class="tag">REQUEST A CORRECTION (SHEET)</span>
+  <div class="phone" style="background:#141A26">
+    <div aria-hidden="true" style="height:430px;background:rgba(20,26,38,0.55)"></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="rq" style="background:#FFFFFF;border-radius:16px 16px 0 0;padding:8px 16px 24px;display:flex;flex-direction:column;gap:16px">
+      <span aria-hidden="true" style="width:40px;height:4px;border-radius:2px;background:#D3D8E1;align-self:center;margin-bottom:4px"></span>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h2 id="rq" class="serif" style="margin:0;font-size:22px;line-height:29px">Request a correction</h2><button class="ib" aria-label="Close" style="margin:-8px -8px 0 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
+      <p style="margin:0;font-size:15px;line-height:22px;color:#363E4D">For <b>Bachelor of Science (Honours)</b>. Example University will review it and reply here.</p>
+      
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label for="det" style="font-size:15px;font-weight:600">What needs correcting?</label>
+        <span style="font-size:13px;line-height:18px;color:#4C5566">Say what is wrong and what it should say.</span>
+        <textarea id="det" rows="3" style="font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid #B3BBC8;border-radius:8px;resize:vertical">My surname is spelt Ramdin, not Ramdhin.</textarea>
+        <span style="font-size:13px;color:#4C5566;align-self:flex-end">41 / 1,000</span>
+      </div>
+      <button class="btn b1">Send request</button>
+    </div>
+  </div>
+</div>
+
+<!-- 7 PROFILE -->
+<div class="col">
+  <span class="tag">PROFILE /student/profile</span>
+  <div class="phone">
+    <div class="top">
+      <button class="ib" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></svg></button>
+      <span style="display:flex;align-items:center;gap:8px"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span class="serif" style="font-size:14px;letter-spacing:0.18em;text-transform:uppercase;color:#182358">Testamur</span></span>
+      <button class="ib" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg></button>
+    </div>
+    <main class="body">
+      <h1 class="serif h1">Profile</h1>
+      <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px" aria-labelledby="yd">
+        <h2 id="yd" style="margin:0;font-size:17px">Your details</h2>
+        <dl class="kv"><dt>Name</dt><dd>Aisha Ramdin</dd><dt>Student no.</dt><dd class="mono" style="font-weight:400;font-size:14px">EU-2023-0188</dd><dt>Programme</dt><dd>Computer Science</dd><dt>Enrolled</dt><dd>2023</dd><dt>Sign-in email</dt><dd style="font-weight:400">aisha.r@student.example.ac.mu</dd></dl>
+        <p style="margin:0;font-size:14px;line-height:20px;color:#4C5566">Example University manages these details, because they appear on your certificates. To change one, <a href="#">request a correction</a>.</p>
+      </section>
+      <section class="card" style="padding:16px" aria-label="Notifications">
+        <button role="switch" aria-checked="true" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;background:none;border:none;padding:0;font-family:inherit;text-align:left;cursor:pointer;min-height:44px">
+          <span style="font-size:16px;line-height:22px;color:#141A26">Notify me when my certificates are verified</span>
+          <span style="width:44px;height:26px;border-radius:999px;background:#283A9C;position:relative;flex:none"><span style="position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:999px;background:#FFFFFF"></span></span>
+        </button>
+      </section>
+      <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:14px" aria-labelledby="pw">
+        <h2 id="pw" style="margin:0;font-size:17px">Change password</h2>
+        <div style="display:flex;flex-direction:column;gap:6px"><label for="cur" style="font-size:15px;font-weight:600">Current password</label><input id="cur" type="password" style="font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid #B3BBC8;border-radius:8px;min-height:48px;box-sizing:border-box"></div>
+        <div style="display:flex;flex-direction:column;gap:6px"><label for="new" style="font-size:15px;font-weight:600">New password</label><input id="new" type="password" style="font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid #B3BBC8;border-radius:8px;min-height:48px;box-sizing:border-box"><span style="font-size:13px;color:#4C5566">At least 12 characters.</span></div>
+        <button class="btn b2">Update password</button>
+      </section>
+      <button class="btn b2" style="color:#363E4D">Sign out</button>
+    </main>
+  </div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3126,"height":1760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var co = { bg: '#EEF1FC', fg: '#283A9C' }, an = { bg: '#F2F4F7', fg: '#4C5566' };
+    var it = function (ini, who, what, when, c) { return { ini: ini, who: who, what: what, when: when, bg: c.bg, fg: c.fg }; };
+    return {
+      history: [
+        { day: 'Today', items: [
+          it('IS', 'Island Software Ltd', 'Bachelor of Science (Honours) · Valid', '14:32 MUT · typed the ID', co),
+          it('?', 'Anonymous', 'Bachelor of Science (Honours) · Valid', '09:05 MUT · scanned the QR code', an)
+        ]},
+        { day: '28 Nov 2026', items: [
+          it('MC', 'Mauritius Commercial Group', 'Bachelor of Science (Honours) · Valid', '16:48 MUT · typed the ID', co),
+          it('?', 'Anonymous', 'Diploma · Revoked', '11:20 MUT · scanned the QR code', an)
+        ]}
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

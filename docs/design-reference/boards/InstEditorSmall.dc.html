@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Template editor on a small screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;family=Source+Code+Pro:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#283A9C}a:hover{color:#1F2E7A}
+.serif{font-family:'Source Serif 4',Georgia,serif;font-weight:600}
+.mono{font-family:'Source Code Pro',monospace}
+.caps{font-size:12px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase}
+.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;font-size:15px;color:#363E4D;text-decoration:none;min-height:40px;box-sizing:border-box}
+.card{background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:16px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.ok{background:#EBF7EF;color:#116B39;border-color:#CDEBD7}
+.bad{background:#FDEEEC;color:#A3231F;border-color:#F9D3CE}
+.wait{background:#FFF5E5;color:#8F4E00;border-color:#FEE6BF}
+.br{background:#EEF1FC;color:#283A9C;border-color:#DCE2F8}
+.neu{background:#F2F4F7;color:#363E4D;border-color:#E6E9EF}
+.btn{font-family:inherit;font-size:15px;font-weight:600;border-radius:6px;padding:10px 16px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;cursor:pointer;text-decoration:none}
+.b1{background:#283A9C;color:#FFFFFF}
+.b2{background:#FFFFFF;color:#141A26;border-color:#D3D8E1}
+th{font-size:12px;font-weight:600;color:#4C5566;text-align:left;padding:10px 16px;background:#F8F9FB;border-bottom:1px solid #E6E9EF;white-space:nowrap}
+td{font-size:15px;line-height:21px;padding:13px 16px;border-bottom:1px solid #F2F4F7;vertical-align:top}
+.i{font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid #B3BBC8;border-radius:6px;min-height:44px;box-sizing:border-box;width:100%}
+.grp{font-size:11px;line-height:16px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#6A7385;padding:16px 12px 6px}
+.l{font-size:14px;font-weight:600}
+.h{font-size:13px;line-height:18px;color:#4C5566}
+.f{display:flex;flex-direction:column;gap:6px}
+.chip{font-family:inherit;font-size:14px;border-radius:999px;padding:6px 12px;border:1px solid #D3D8E1;background:#FFFFFF;color:#363E4D;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.chip[aria-pressed="true"]{background:#182358;color:#FFFFFF;border-color:#182358}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.link{font-family:inherit;font-size:14px;font-weight:600;color:#283A9C;background:none;border:none;padding:6px 8px;cursor:pointer;border-radius:6px;white-space:nowrap}
+</style>
+</helmet>
+<div style="width:768px;height:600px;background:#F8F9FB;font-family:'Source Sans 3',system-ui,sans-serif;color:#141A26;display:flex;align-items:center;justify-content:center;padding:32px;box-sizing:border-box">
+  <div style="max-width:420px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px">
+    <svg width="64" height="48" viewBox="0 0 64 48" aria-hidden="true"><rect x="2" y="2" width="60" height="38" rx="4" fill="#EEF1FC" stroke="#8C9BE3" stroke-width="2"></rect><path d="M22 46h20" stroke="#8C9BE3" stroke-width="2" stroke-linecap="round"></path><rect x="10" y="10" width="16" height="22" rx="2" fill="#B9C4F0"></rect><rect x="30" y="10" width="24" height="22" rx="2" fill="#FFFFFF" stroke="#B9C4F0"></rect></svg>
+    <h1 class="serif" style="margin:0;font-size:26px;line-height:33px">Please use a larger screen to edit templates</h1>
+    <p style="margin:0;font-size:16px;line-height:24px;color:#363E4D">The editor needs at least 1024 pixels of width to show the settings and the certificate side by side. Your templates are safe; you can still view them and download sample PDFs.</p>
+    <a href="#" class="btn b2">Back to templates</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":768,"height":600}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

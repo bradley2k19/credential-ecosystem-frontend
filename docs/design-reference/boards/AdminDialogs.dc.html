@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Admin: confirmation dialogs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;family=Source+Code+Pro:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#283A9C}a:hover{color:#1F2E7A}
+.serif{font-family:'Source Serif 4',Georgia,serif;font-weight:600}
+.mono{font-family:'Source Code Pro',monospace}
+.caps{font-size:12px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase}
+.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;font-size:15px;color:#363E4D;text-decoration:none;min-height:40px;box-sizing:border-box}
+.card{background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:16px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.ok{background:#EBF7EF;color:#116B39;border-color:#CDEBD7}
+.bad{background:#FDEEEC;color:#A3231F;border-color:#F9D3CE}
+.wait{background:#FFF5E5;color:#8F4E00;border-color:#FEE6BF}
+.br{background:#EEF1FC;color:#283A9C;border-color:#DCE2F8}
+.neu{background:#F2F4F7;color:#363E4D;border-color:#E6E9EF}
+.btn{font-family:inherit;font-size:15px;font-weight:600;border-radius:6px;padding:10px 16px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;cursor:pointer;text-decoration:none}
+.b1{background:#283A9C;color:#FFFFFF}
+.b2{background:#FFFFFF;color:#141A26;border-color:#D3D8E1}
+th{font-size:12px;font-weight:600;color:#4C5566;text-align:left;padding:10px 16px;background:#F8F9FB;border-bottom:1px solid #E6E9EF;white-space:nowrap}
+td{font-size:15px;line-height:21px;padding:13px 16px;border-bottom:1px solid #F2F4F7;vertical-align:top}
+.i{font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid #B3BBC8;border-radius:6px;min-height:44px;box-sizing:border-box;width:100%}
+.grp{font-size:11px;line-height:16px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#6A7385;padding:16px 12px 6px}
+.l{font-size:14px;font-weight:600}
+.h{font-size:13px;line-height:18px;color:#4C5566}
+.f{display:flex;flex-direction:column;gap:6px}
+.chip{font-family:inherit;font-size:14px;border-radius:999px;padding:6px 12px;border:1px solid #D3D8E1;background:#FFFFFF;color:#363E4D;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.chip[aria-pressed="true"]{background:#182358;color:#FFFFFF;border-color:#182358}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.link{font-family:inherit;font-size:14px;font-weight:600;color:#283A9C;background:none;border:none;padding:6px 8px;cursor:pointer;border-radius:6px;white-space:nowrap}
+</style>
+</helmet>
+<div style="width:1500px;height:740px;box-sizing:border-box;padding:48px;background:#EEF0F4;font-family:'Source Sans 3',system-ui,sans-serif;color:#141A26;display:flex;flex-direction:column;gap:18px">
+  <div style="display:flex;gap:40px"><span style="width:440px;font-size:13px;font-weight:600;color:#4C5566">VERIFY AN INSTITUTION</span><span style="width:440px;font-size:13px;font-weight:600;color:#4C5566">GRANT ISSUER ACCESS · SUBMITTED, STILL PENDING</span><span style="width:440px;font-size:13px;font-weight:600;color:#4C5566">REVOKE ISSUER ACCESS</span></div>
+  <div style="display:flex;gap:40px;align-items:stretch"><div role="dialog" aria-modal="true" style="width:440px;background:#FFFFFF;border-radius:14px;box-shadow:0 24px 48px rgba(0,0,0,0.3);overflow:hidden;flex:none;display:flex;flex-direction:column">
+  <div style="padding:22px 22px 10px;display:flex;gap:14px"><span style="width:40px;height:40px;border-radius:999px;background:#EEF1FC;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M10 6h4"></path><path d="M10 10h4"></path></svg></span><div style="display:flex;flex-direction:column;gap:4px"><h2 class="serif" style="margin:0;font-size:21px;line-height:28px">Verify Port Louis Business School?</h2><p style="margin:0;font-size:15px;line-height:22px;color:#363E4D">Registration number BRN C10023456, registered 1 Dec 2026.</p></div></div>
+  <div style="padding:6px 22px 18px;display:flex;flex-direction:column;gap:12px;flex:1"><ul style="margin:0;padding-left:18px;font-size:14px;line-height:22px;color:#363E4D"><li><b>Will happen:</b> the institution is marked as verified and can then be approved to issue.</li><li><b>Will not happen:</b> it cannot issue yet. Granting issuer access is a separate step.</li></ul><span class="h">Check the registration number against the official register before you continue.</span></div>
+  <div style="padding:14px 18px;border-top:1px solid #E6E9EF;background:#F8F9FB;display:flex;justify-content:flex-end;gap:10px"><button class="btn b2">Cancel</button><button class="btn b1">Verify institution</button></div>
+</div><div role="dialog" aria-modal="true" style="width:440px;background:#FFFFFF;border-radius:14px;box-shadow:0 24px 48px rgba(0,0,0,0.3);overflow:hidden;flex:none;display:flex;flex-direction:column">
+  <div style="padding:22px 22px 10px;display:flex;gap:14px"><span style="width:40px;height:40px;border-radius:999px;background:#EEF1FC;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></span><div style="display:flex;flex-direction:column;gap:4px"><h2 class="serif" style="margin:0;font-size:21px;line-height:28px">Grant issuer access</h2><p style="margin:0;font-size:15px;line-height:22px;color:#363E4D">Island Polytechnic · wallet 0x31c0…9A07</p></div></div>
+  <div style="padding:6px 22px 18px;display:flex;flex-direction:column;gap:12px;flex:1"><ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15px"><li style="display:flex;gap:10px;align-items:center"><span style="width:22px;height:22px;border-radius:999px;background:#116B39;display:flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>Approved in your wallet</li><li aria-current="step" style="display:flex;gap:10px;align-items:center"><span style="width:22px;height:22px;border-radius:999px;border:3px solid #C26A00;box-sizing:border-box"></span><b>Submitted, still pending</b></li><li style="display:flex;gap:10px;align-items:center;color:#4C5566"><span style="width:22px;height:22px;border-radius:999px;border:2px solid #D3D8E1;box-sizing:border-box"></span>Confirmed on the blockchain</li></ol><div role="status" style="font-size:14px;line-height:21px;color:#5C3200;background:#FFF5E5;border:1px solid #FEE6BF;border-radius:8px;padding:12px">The network has not confirmed it after 2 minutes. This is usually temporary. You can close this; the table will update when it confirms.</div><a href="#" style="font-size:14px;font-family:'Source Code Pro',monospace">0x9d2a…51fe on Polygon Amoy ↗</a></div>
+  <div style="padding:14px 18px;border-top:1px solid #E6E9EF;background:#F8F9FB;display:flex;justify-content:flex-end;gap:10px"><button class="btn b2">Close</button><button class="btn b1">Refresh status</button></div>
+</div><div role="dialog" aria-modal="true" style="width:440px;background:#FFFFFF;border-radius:14px;box-shadow:0 24px 48px rgba(0,0,0,0.3);overflow:hidden;flex:none;display:flex;flex-direction:column">
+  <div style="padding:22px 22px 10px;display:flex;gap:14px"><span style="width:40px;height:40px;border-radius:999px;background:#FDEEEC;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3231F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg></span><div style="display:flex;flex-direction:column;gap:4px"><h2 class="serif" style="margin:0;font-size:21px;line-height:28px">Revoke issuer access?</h2><p style="margin:0;font-size:15px;line-height:22px;color:#363E4D">Example University · wallet 0x8a4F…e21B</p></div></div>
+  <div style="padding:6px 22px 18px;display:flex;flex-direction:column;gap:12px;flex:1"><ul style="margin:0;padding-left:18px;font-size:14px;line-height:22px;color:#363E4D"><li><b>Will happen:</b> the institution can no longer issue or revoke certificates from this wallet, straight away.</li><li><b>Will not happen:</b> its 1,284 issued certificates stay valid and verifiable.</li></ul><span class="h">You will approve this in your wallet. It is recorded on the blockchain and in the audit log.</span></div>
+  <div style="padding:14px 18px;border-top:1px solid #E6E9EF;background:#F8F9FB;display:flex;justify-content:flex-end;gap:10px"><button class="btn b2">Cancel</button><button class="btn" style="background:#A3231F;color:#FFFFFF">Revoke issuer access</button></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1500,"height":740}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

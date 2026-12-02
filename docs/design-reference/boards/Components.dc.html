@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Core components</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;family=Source+Code+Pro:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#283A9C}a:hover{color:#1F2E7A}
+.btn{font-family:inherit;font-size:14px;line-height:20px;font-weight:600;border-radius:6px;padding:9px 16px;border:1px solid transparent;display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:40px;box-sizing:border-box}
+.btn-primary{background:#283A9C;color:#FFFFFF}
+.btn-secondary{background:#FFFFFF;color:#141A26;border-color:#D3D8E1;box-shadow:0 1px 2px rgba(20,26,38,0.05)}
+.btn-ghost{background:transparent;color:#283A9C}
+.btn-danger{background:#A3231F;color:#FFFFFF}
+.btn-link{background:none;border:none;padding:0;min-height:auto;color:#283A9C;text-decoration:underline;text-underline-offset:3px}
+.lbl{font-size:14px;line-height:20px;font-weight:600;color:#141A26}
+.hint{font-size:12px;line-height:16px;color:#4C5566}
+.inp{font-family:inherit;font-size:14px;line-height:20px;padding:9px 12px;border:1px solid #B3BBC8;border-radius:6px;background:#FFFFFF;color:#141A26;width:100%;box-sizing:border-box;min-height:40px}
+.card{background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px;box-shadow:0 1px 2px rgba(20,26,38,0.04)}
+.sec{font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#4C5566;margin:0}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:16px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.mono{font-family:'Source Code Pro',monospace}
+</style>
+</helmet>
+<div style="width:1440px;height:2360px;box-sizing:border-box;padding:64px 80px;background:#F8F9FB;font-family:'Source Sans 3',system-ui,sans-serif;color:#141A26;display:flex;flex-direction:column;gap:40px">
+
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <h1 style="font-family:'Source Serif 4',Georgia,serif;margin:0;font-size:28px;line-height:36px;font-weight:600">Core components</h1>
+    <span class="hint">src/components/ui · shadcn-style, Radix primitives, cva variants</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px">
+    <!-- Buttons -->
+    <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:18px">
+      <p class="sec">Button</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <button class="btn btn-primary">Issue certificate</button>
+        <button class="btn btn-secondary">Preview</button>
+        <button class="btn btn-ghost">Cancel</button>
+        <button class="btn btn-danger">Revoke certificate</button>
+        <button class="btn btn-link">View transaction</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <button class="btn btn-primary" style="background:#1F2E7A">Hover</button>
+        <button class="btn btn-primary" style="box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #3346B8">Focus</button>
+        <button class="btn btn-primary" style="background:#DCE2F8;color:#4C5566;cursor:not-allowed" disabled>Disabled</button>
+        <button class="btn btn-primary" aria-busy="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.22-8.56"></path></svg>
+          Saving…
+        </button>
+        <button class="btn btn-secondary" aria-label="More actions" style="padding:9px;width:40px;justify-content:center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#141A26" aria-hidden="true"><circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg>
+        </button>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="btn btn-secondary" style="min-height:32px;padding:5px 12px;font-size:13px">Small 32</button>
+        <button class="btn btn-secondary">Medium 40</button>
+        <button class="btn btn-secondary" style="min-height:48px;padding:13px 20px;font-size:16px">Large 48 (touch)</button>
+      </div>
+    </div>
+
+    <!-- Fields -->
+    <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:18px">
+      <p class="sec">Field, Input, Select</p>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label class="lbl" for="c-name">Full name</label>
+          <input class="inp" id="c-name" value="Maria-Fernanda Albuquerque Santos-Villareal de la Cruz">
+          <span class="hint">As it should appear on certificates</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label class="lbl" for="c-num">Student number</label>
+          <input class="inp" id="c-num" value="2021" style="border-color:#3346B8;box-shadow:0 0 0 3px #DCE2F8">
+          <span class="hint">Focus</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label class="lbl" for="c-mail">Login email</label>
+          <input class="inp" id="c-mail" value="maria@example" aria-invalid="true" aria-describedby="c-mail-err" style="border-color:#A3231F">
+          <span id="c-mail-err" style="font-size:12px;line-height:16px;color:#A3231F;display:flex;gap:6px;align-items:center">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A3231F" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
+            Enter a valid email address, like name@example.ac.mu
+          </span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label class="lbl" for="c-prog">Programme</label>
+          <div style="position:relative">
+            <select class="inp" id="c-prog" style="appearance:none;padding-right:36px"><option>Software Engineering</option></select>
+            <svg style="position:absolute;right:12px;top:11px;pointer-events:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          </div>
+          <span class="hint">Select</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label class="lbl" for="c-reg">Registration number</label>
+          <input class="inp" id="c-reg" value="MQA-2019-0412" disabled style="background:#F2F4F7;color:#4C5566;border-color:#E6E9EF">
+          <span class="hint">Read-only, set at registration</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label class="lbl" for="c-col">Brand colour</label>
+          <div style="display:flex;gap:8px">
+            <span style="width:40px;height:40px;border-radius:6px;border:1px solid #B3BBC8;background:#7A1F3D;flex:none"></span>
+            <input class="inp mono" id="c-col" value="#7A1F3D">
+          </div>
+          <span class="hint">ColorField: picker plus hex</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="card" style="padding:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="sec">Checkbox and radio</p>
+      <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:20px;position:relative">
+        <span style="width:18px;height:18px;border-radius:4px;background:#283A9C;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+        I confirm that I am authorised to use this signature on certificates issued by this institution
+      </label>
+      <label style="display:flex;gap:10px;align-items:center;font-size:14px"><span style="width:18px;height:18px;border-radius:999px;border:5px solid #283A9C;box-sizing:border-box;flex:none"></span>Manual entry</label>
+      <label style="display:flex;gap:10px;align-items:center;font-size:14px"><span style="width:18px;height:18px;border-radius:999px;border:1.5px solid #6A7385;box-sizing:border-box;flex:none"></span>QR code</label>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="sec">Segmented control</p>
+      <div role="radiogroup" aria-label="Sample name length" style="display:inline-flex;background:#F2F4F7;border-radius:8px;padding:3px;gap:2px;align-self:flex-start">
+        <button class="btn" role="radio" aria-checked="true" style="min-height:32px;padding:5px 12px;font-size:13px;background:#FFFFFF;color:#141A26;box-shadow:0 1px 2px rgba(20,26,38,0.12)">Short</button>
+        <button class="btn" role="radio" aria-checked="false" style="min-height:32px;padding:5px 12px;font-size:13px;background:transparent;color:#4C5566;font-weight:400">Long</button>
+        <button class="btn" role="radio" aria-checked="false" style="min-height:32px;padding:5px 12px;font-size:13px;background:transparent;color:#4C5566;font-weight:400">Very long</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="sec">Switch</p>
+      <button role="switch" aria-checked="true" style="display:flex;align-items:center;gap:12px;background:none;border:none;padding:0;font-family:inherit;font-size:14px;line-height:20px;color:#141A26;text-align:left;cursor:pointer">
+        <span style="width:40px;height:24px;border-radius:999px;background:#283A9C;position:relative;flex:none"><span style="position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:999px;background:#FFFFFF"></span></span>
+        Notify me when my certificates are verified
+      </button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="sec">Slider</p>
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span class="lbl">Title size</span><span class="mono" style="font-size:13px;color:#4C5566">44 px</span></div>
+      <div style="height:20px;position:relative"><div style="position:absolute;top:8px;left:0;right:0;height:4px;border-radius:2px;background:#E6E9EF"></div><div style="position:absolute;top:8px;left:0;width:62%;height:4px;border-radius:2px;background:#283A9C"></div><div style="position:absolute;top:0;left:calc(62% - 10px);width:20px;height:20px;border-radius:999px;background:#FFFFFF;border:2px solid #283A9C;box-sizing:border-box"></div></div>
+    </div>
+  </div>
+
+  <!-- Status pills -->
+  <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><p class="sec">StatusPill: every set uses tone + icon + word</p><span class="hint">“Check not completed” never gets a pill</span></div>
+    <sc-for list="{{sets}}" as="s" hint-placeholder-count="8">
+      <div style="display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:center;padding:6px 0;border-top:1px solid #F2F4F7">
+        <span style="font-size:13px;color:#4C5566">{{s.name}}</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{s.items}}" as="b" hint-placeholder-count="4">
+            <span class="pill" style="background:{{b.bg}};color:{{b.fg}};border-color:{{b.bd}}">
+              <sc-if value="{{b.i_check}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+              <sc-if value="{{b.i_clock}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></sc-if>
+              <sc-if value="{{b.i_ban}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg></sc-if>
+              <sc-if value="{{b.i_oct}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86"></polygon><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg></sc-if>
+              <sc-if value="{{b.i_x}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></sc-if>
+              <sc-if value="{{b.i_minus}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-dasharray="4 3"></circle></svg></sc-if>
+              <sc-if value="{{b.i_search}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></sc-if>
+              <sc-if value="{{b.i_star}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"></path></svg></sc-if>
+              <sc-if value="{{b.i_box}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></svg></sc-if>
+              <sc-if value="{{b.i_key}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4"></path><path d="M12 17h.01"></path><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path></svg></sc-if>
+              {{b.label}}
+            </span>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px">
+    <!-- Secret reveal -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="sec">SecretReveal (one-time password)</p>
+      <section aria-labelledby="sr-t" style="background:#FFFFFF;border:1px solid #D3D8E1;border-radius:10px;overflow:hidden">
+        <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid #E6E9EF">
+          <h3 id="sr-t" style="margin:0;font-size:15px;line-height:22px;font-weight:600;min-width:0;overflow-wrap:anywhere">Sign-in details for Maria-Fernanda Albuquerque Santos-Villareal de la Cruz</h3>
+          <span style="font-size:12px;line-height:16px;color:#4C5566;white-space:nowrap">Shown once</span>
+        </div>
+        <dl style="margin:0;padding:4px 18px">
+          <div style="display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed #D3D8E1">
+            <dt style="font-size:13px;color:#4C5566">Login email</dt>
+            <dd style="margin:0;font-size:14px;overflow-wrap:anywhere">m.albuquerque@student.example.ac.mu</dd>
+            <button class="btn btn-ghost" style="min-height:32px;padding:5px 10px;font-size:13px">Copy</button>
+          </div>
+          <div style="display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0">
+            <dt style="font-size:13px;color:#4C5566">Temporary password</dt>
+            <dd style="margin:0" class="mono"><span style="font-size:20px;line-height:28px;letter-spacing:0.12em;color:#141A26">vK7q 29Tm pL4x</span></dd>
+            <button class="btn btn-ghost" style="min-height:32px;padding:5px 10px;font-size:13px;color:#116B39"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#116B39" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Copied</button>
+          </div>
+        </dl>
+        <div style="padding:12px 18px;background:#F8F9FB;border-top:1px solid #E6E9EF;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+          <p style="margin:0;font-size:13px;line-height:19px;color:#363E4D;flex:1 1 260px">Share this securely. They must change it when they first sign in. It will not be shown again.</p>
+          <button class="btn btn-secondary">I have copied it</button>
+        </div>
+      </section>
+      <span class="hint">Neutral, not alarming: a plain slip with both details the student needs. The password is grouped in fours and avoids look-alike characters (0/O, 1/l/I). The panel closes only through “I have copied it”, never on its own.</span>
+    </div>
+
+    <!-- Stepper -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="sec">Stepper: issue on chain (failure + recovery)</p>
+      <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+        <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0">
+          <li style="display:flex;gap:12px;padding-bottom:14px">
+            <span style="width:24px;height:24px;border-radius:999px;background:#116B39;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <div style="display:flex;flex-direction:column"><b style="font-size:14px;line-height:24px">Certificate saved</b><span class="hint">Stored in the registry · 14:32 MUT</span></div>
+          </li>
+          <li style="display:flex;gap:12px;padding-bottom:14px">
+            <span style="width:24px;height:24px;border-radius:999px;background:#116B39;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <div style="display:flex;flex-direction:column"><b style="font-size:14px;line-height:24px">Approved in your wallet</b><span class="hint">You signed the record with MetaMask</span></div>
+          </li>
+          <li style="display:flex;gap:12px;padding-bottom:14px">
+            <span style="width:24px;height:24px;border-radius:999px;background:#A3231F;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span>
+            <div style="display:flex;flex-direction:column"><b style="font-size:14px;line-height:24px;color:#A3231F">Network confirmation timed out</b><span class="hint">No reply after 2 minutes. The certificate is saved; only the public record is missing.</span></div>
+          </li>
+          <li style="display:flex;gap:12px">
+            <span style="width:24px;height:24px;border-radius:999px;border:2px solid #D3D8E1;box-sizing:border-box;flex:none"></span>
+            <div style="display:flex;flex-direction:column"><b style="font-size:14px;line-height:24px;color:#4C5566">Recorded on the public blockchain</b></div>
+          </li>
+        </ol>
+        <div style="display:flex;gap:10px"><button class="btn btn-primary">Retry on-chain step</button><button class="btn btn-ghost">Check again</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+    <!-- Alerts -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="sec">Alert</p>
+      <div role="status" style="display:flex;gap:10px;padding:12px 14px;border-radius:8px;background:#EEF1FC;border:1px solid #DCE2F8;font-size:14px;line-height:20px;color:#182358"><svg style="flex:none;margin-top:1px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>Changes affect only certificates you issue from now on.</div>
+      <div role="status" style="display:flex;gap:10px;padding:12px 14px;border-radius:8px;background:#FFF5E5;border:1px solid #FEE6BF;font-size:14px;line-height:20px;color:#5C3200"><svg style="flex:none;margin-top:1px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8F4E00" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>Your wallet is on Ethereum. Switch to Polygon Amoy to issue.</div>
+      <div role="alert" style="display:flex;gap:10px;padding:12px 14px;border-radius:8px;background:#FDEEEC;border:1px solid #F9D3CE;font-size:14px;line-height:20px;color:#6B1210"><svg style="flex:none;margin-top:1px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3231F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>Too many attempts. Please try again in about 12 minutes.</div>
+    </div>
+    <!-- ShortId, KV -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="sec">ShortId, CopyButton, KeyValueList</p>
+      <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="mono" title="CERT-7F3A2C91-4B0E-4D6A-A8E5-91C2" style="font-size:13px;background:#F2F4F7;border-radius:4px;padding:3px 8px">CERT-7F3A…91C2</span>
+          <button class="btn btn-ghost" aria-label="Copy certificate ID" style="min-height:32px;padding:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button>
+          <span style="font-size:12px;color:#116B39;display:flex;gap:4px;align-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#116B39" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Copied</span>
+        </div>
+        <dl style="margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);row-gap:8px;font-size:14px;line-height:20px">
+          <dt style="color:#4C5566">Student</dt><dd style="margin:0;font-weight:600">Aisha Ramdin</dd>
+          <dt style="color:#4C5566">Certificate</dt><dd style="margin:0">Bachelor of Science (Honours)</dd>
+          <dt style="color:#4C5566">Issued</dt><dd style="margin:0">14 July 2026</dd>
+        </dl>
+      </div>
+    </div>
+    <!-- Stat + empty + skeleton -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="sec">StatCard, Skeleton, EmptyState</p>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:4px"><span class="hint">Certificates issued</span><span style="font-size:28px;line-height:36px;font-weight:600">1,284</span><span style="font-size:12px;color:#116B39">1,271 confirmed on chain</span></div>
+        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px" aria-busy="true"><span style="height:12px;width:60%;background:#E6E9EF;border-radius:4px"></span><span style="height:28px;width:45%;background:#E6E9EF;border-radius:4px"></span><span style="height:10px;width:80%;background:#F2F4F7;border-radius:4px"></span></div>
+      </div>
+      <div class="card" style="padding:20px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+        <svg width="56" height="44" viewBox="0 0 56 44" fill="none" aria-hidden="true"><rect x="6" y="4" width="44" height="34" rx="4" fill="#EEF1FC" stroke="#B9C4F0"></rect><path d="M14 14h20M14 21h28M14 28h14" stroke="#8C9BE3" stroke-width="2" stroke-linecap="round"></path></svg>
+        <b style="font-size:14px">No corrections waiting</b>
+        <span class="hint">When a student asks for a correction it will appear here.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm dialog + wallet -->
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="sec">ConfirmDialog (irreversible)</p>
+      <div style="background:#141A26;background:rgba(20,26,38,0.45);border-radius:12px;padding:28px;display:flex;justify-content:center">
+        <div role="dialog" aria-modal="true" aria-labelledby="rv-t" style="background:#FFFFFF;border-radius:14px;box-shadow:0 12px 32px rgba(20,26,38,0.2);width:100%;max-width:480px;padding:24px;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <span style="width:36px;height:36px;border-radius:999px;background:#FDEEEC;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3231F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg></span>
+            <div style="display:flex;flex-direction:column;gap:4px"><h3 id="rv-t" style="margin:0;font-size:18px;line-height:26px">Revoke this certificate?</h3><span style="font-size:14px;line-height:20px;color:#363E4D">Bachelor of Science (Honours) for Aisha Ramdin</span></div>
+          </div>
+          <ul style="margin:0;padding-left:18px;font-size:14px;line-height:22px;color:#363E4D">
+            <li><b>Will happen:</b> anyone who verifies it will see “Revoked” and your reason, straight away.</li>
+            <li><b>Will not happen:</b> the certificate is not deleted. Revoking cannot be undone.</li>
+          </ul>
+          <div style="display:flex;flex-direction:column;gap:6px"><label class="lbl" for="rv-r">Reason (shown to verifiers)</label><textarea class="inp" id="rv-r" rows="2" style="resize:vertical">Issued with the wrong programme name.</textarea></div>
+          <div style="display:flex;justify-content:flex-end;gap:10px"><button class="btn btn-secondary">Keep certificate</button><button class="btn btn-danger">Revoke certificate</button></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <p class="sec">WalletStatus: six states, each with a way forward</p>
+      <div class="card" style="padding:4px 20px">
+        <sc-for list="{{wallet}}" as="w" hint-placeholder-count="6">
+          <div style="display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #F2F4F7">
+            <span style="width:10px;height:10px;border-radius:{{w.shape}};background:{{w.dot}}"></span>
+            <div style="display:flex;flex-direction:column;min-width:0"><b style="font-size:14px;line-height:20px">{{w.title}}</b><span class="hint">{{w.body}}</span></div>
+            <span style="font-size:13px;font-weight:600;color:#283A9C;white-space:nowrap">{{w.action}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2360}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var T = {
+      ok: ['#EBF7EF','#116B39','#CDEBD7'], bad: ['#FDEEEC','#A3231F','#F9D3CE'], sev: ['#6B1210','#FFFFFF','#6B1210'],
+      wait: ['#FFF5E5','#8F4E00','#FEE6BF'], neu: ['#F2F4F7','#363E4D','#E6E9EF'], br: ['#EEF1FC','#283A9C','#DCE2F8']
+    };
+    var p = function (label, tone, icon) {
+      var t = T[tone]; var o = { label: label, bg: t[0], fg: t[1], bd: t[2] }; o['i_' + icon] = true; return o;
+    };
+    return {
+      sets: [
+        { name: 'Certificate status', items: [p('Active','ok','check'), p('Revoked','bad','ban')] },
+        { name: 'On-chain state', items: [p('Confirmed','ok','check'), p('Pending','wait','clock'), p('Failed','bad','x'), p('Missing','neu','minus')] },
+        { name: 'Verification verdict', items: [p('Valid','ok','check'), p('Revoked','bad','ban'), p('Tampered','sev','oct'), p('Pending-chain','wait','clock'), p('Not found','neu','search')] },
+        { name: 'Correction stage', items: [p('Pending','wait','clock'), p('Rejected','bad','x'), p('Approved, awaiting reissue','br','clock'), p('Replacement issued','br','check'), p('Completed','ok','check')] },
+        { name: 'Institution', items: [p('Verified','ok','check'), p('Awaiting verification','wait','clock')] },
+        { name: 'Issuer status', items: [p('Approved','ok','check'), p('Not approved','bad','x'), p('Unknown','neu','minus'), p('No wallet','neu','minus')] },
+        { name: 'Template', items: [p('Default','br','star'), p('Archived','neu','box')] },
+        { name: 'Staff', items: [p('Active','ok','check'), p('Inactive','neu','minus'), p('Has not changed the temporary password yet','wait','key')] }
+      ],
+      wallet: [
+        { title: 'No wallet extension found', body: 'You need MetaMask in this browser to issue certificates.', action: 'Install MetaMask', dot: '#6A7385', shape: '2px' },
+        { title: 'Wallet not connected', body: 'MetaMask is installed but this site cannot see your account.', action: 'Connect wallet', dot: '#6A7385', shape: '2px' },
+        { title: 'Wrong network', body: 'Connected to Ethereum. Certificates are recorded on Polygon Amoy.', action: 'Switch network', dot: '#C26A00', shape: '0' },
+        { title: 'Different account selected', body: 'Linked 0x8a4F…e21B · Connected 0x31c0…9A07. Switch accounts in MetaMask.', action: 'How to fix', dot: '#C26A00', shape: '0' },
+        { title: 'Waiting for platform approval', body: 'Your wallet is linked. An administrator must approve it before you can issue.', action: '', dot: '#C26A00', shape: '0' },
+        { title: 'Approved to issue', body: '0x8a4F…e21B on Polygon Amoy', action: 'View on explorer', dot: '#18884A', shape: '999px' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

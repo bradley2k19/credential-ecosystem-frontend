@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;family=Source+Code+Pro:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#283A9C}a:hover{color:#1F2E7A}
+.serif{font-family:'Source Serif 4',Georgia,serif;font-weight:600}
+.mono{font-family:'Source Code Pro',monospace}
+.caps{font-size:12px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase}
+.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;font-size:15px;color:#363E4D;text-decoration:none;min-height:40px;box-sizing:border-box}
+.card{background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:16px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.ok{background:#EBF7EF;color:#116B39;border-color:#CDEBD7}
+.bad{background:#FDEEEC;color:#A3231F;border-color:#F9D3CE}
+.wait{background:#FFF5E5;color:#8F4E00;border-color:#FEE6BF}
+.br{background:#EEF1FC;color:#283A9C;border-color:#DCE2F8}
+.neu{background:#F2F4F7;color:#363E4D;border-color:#E6E9EF}
+.btn{font-family:inherit;font-size:15px;font-weight:600;border-radius:6px;padding:10px 16px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;cursor:pointer;text-decoration:none}
+.b1{background:#283A9C;color:#FFFFFF}
+.b2{background:#FFFFFF;color:#141A26;border-color:#D3D8E1}
+th{font-size:12px;font-weight:600;color:#4C5566;text-align:left;padding:10px 16px;background:#F8F9FB;border-bottom:1px solid #E6E9EF;white-space:nowrap}
+td{font-size:15px;line-height:21px;padding:13px 16px;border-bottom:1px solid #F2F4F7;vertical-align:top}
+.i{font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid #B3BBC8;border-radius:6px;min-height:44px;box-sizing:border-box;width:100%}
+.grp{font-size:11px;line-height:16px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#6A7385;padding:16px 12px 6px}
+.l{font-size:14px;font-weight:600}
+.h{font-size:13px;line-height:18px;color:#4C5566}
+.f{display:flex;flex-direction:column;gap:6px}
+.chip{font-family:inherit;font-size:14px;border-radius:999px;padding:6px 12px;border:1px solid #D3D8E1;background:#FFFFFF;color:#363E4D;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.chip[aria-pressed="true"]{background:#182358;color:#FFFFFF;border-color:#182358}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.link{font-family:inherit;font-size:14px;font-weight:600;color:#283A9C;background:none;border:none;padding:6px 8px;cursor:pointer;border-radius:6px;white-space:nowrap}
+</style>
+</helmet>
+<div style="width:100%;min-height:1760px;background:#F8F9FB;font-family:'Source Sans 3',system-ui,sans-serif;color:#141A26;display:flex;flex-wrap:wrap">
+  <aside aria-label="Institution navigation" style="flex:1 1 248px;max-width:248px;background:#FFFFFF;border-right:1px solid #E6E9EF;display:flex;flex-direction:column;padding:16px 12px;box-sizing:border-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 4px 12px"><span style="display:flex;align-items:center;gap:10px"><svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span style="font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:15px;letter-spacing:0.18em;text-transform:uppercase;color:#182358;white-space:nowrap">Testamur</span></span>
+      <button aria-label="Collapse sidebar" style="width:32px;height:32px;border:none;background:none;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18"></path></svg></button></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #E6E9EF;border-radius:8px;margin:4px 0 8px"><span style="width:32px;height:32px;border-radius:6px;background:#7A1F3D;color:#FFFFFF;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none">EU</span><span style="display:flex;flex-direction:column;min-width:0"><b style="font-size:13px;line-height:18px">Example University</b><span style="font-size:12px;line-height:16px;color:#116B39">Verified institution</span></span></div>
+    <nav class="nav" style="display:flex;flex-direction:column"><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg><span style="flex:1">Overview</span></a><span class="grp">Issue</span><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="m9 15 2 2 4-4"></path></svg><span style="flex:1">Certificates</span></a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1"></rect><rect x="3" y="14" width="9" height="7" rx="1"></rect><rect x="16" y="14" width="5" height="7" rx="1"></rect></svg><span style="flex:1">Templates</span></a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path></svg><span style="flex:1">Corrections</span><span style="font-size:12px;font-weight:600;background:#FFF5E5;color:#8F4E00;border-radius:999px;padding:0 8px;line-height:20px">3</span></a><span class="grp">People</span><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span style="flex:1">Students</span></a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg><span style="flex:1">Staff</span></a><span class="grp">Insights</span><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"></path></svg><span style="flex:1">Verification activity</span></a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg><span style="flex:1">Reports</span></a><span class="grp">Settings</span><a href="#" aria-current="page" style="background:#EEF1FC;color:#1F2E7A;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4"></path><path d="M10 10h4"></path><path d="M10 14h4"></path></svg><span style="flex:1">Profile</span></a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg><span style="flex:1">Notifications</span></a></nav>
+  </aside>
+  <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+    <header style="height:60px;background:#FFFFFF;border-bottom:1px solid #E6E9EF;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 24px">
+      <button aria-label="Notifications, 2 unread" style="position:relative;width:40px;height:40px;border:none;background:none;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#363E4D" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg><span style="position:absolute;top:6px;right:5px;min-width:16px;height:16px;border-radius:999px;background:#A3231F;color:#FFFFFF;font-size:10px;font-weight:600;line-height:16px;text-align:center;border:2px solid #FFFFFF">2</span></button>
+      <span style="width:1px;height:24px;background:#E6E9EF;margin:0 4px"></span>
+      <span style="font-size:14px;color:#363E4D">registry@example.ac.mu</span>
+      <button style="font-family:inherit;font-size:14px;font-weight:600;color:#363E4D;background:none;border:1px solid #D3D8E1;border-radius:6px;padding:7px 12px;cursor:pointer;margin-left:8px">Sign out</button>
+    </header>
+    <main style="padding:32px 32px 56px;max-width:1240px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:24px"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div style="display:flex;flex-direction:column;gap:6px"><h1 class="serif" style="margin:0;font-size:32px;line-height:40px">Profile</h1><p style="margin:0;font-size:16px;line-height:24px;color:#4C5566">How your institution appears on certificates and to verifiers.</p></div></div>
+<div role="note" style="display:flex;gap:10px;padding:12px 14px;border-radius:8px;background:#EEF1FC;border:1px solid #DCE2F8;font-size:15px;line-height:22px;color:#182358"><svg style="flex:none;margin-top:3px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>Changes affect only certificates you issue from now on. Certificates already issued keep the details they were issued with.</div>
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+  <div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px">
+    <section class="card" aria-labelledby="dt" style="padding:24px;display:flex;flex-direction:column;gap:16px">
+      <h2 id="dt" style="margin:0;font-size:18px">Details</h2>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+        <div class="f"><span class="l" style="display:flex;gap:6px;align-items:center">Institution name <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span><span style="font-size:16px;padding:10px 0">Example University</span></div>
+        <div class="f"><span class="l" style="display:flex;gap:6px;align-items:center">Registration number <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span><span style="font-size:15px;padding:10px 0;font-family:'Source Code Pro',monospace">MQA-2019-0412</span></div>
+      </div>
+      <p class="h" style="margin:-8px 0 0">Name and registration number were checked by a platform administrator, so only they can change them.</p>
+      <div class="f"><label class="l" for="ad">Address</label><textarea id="ad" class="i" rows="2" style="resize:vertical">La Tour Koenig, Pointe-aux-Sables, Mauritius</textarea></div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+        <div class="f"><label class="l" for="ce">Contact email</label><input id="ce" type="email" class="i" value="registrar@example.ac.mu" style=""><span class="h">Shown to employers on verification pages.</span></div>
+        <div class="f"><label class="l" for="bc">Brand colour</label><div style="display:flex;gap:8px"><input type="color" aria-label="Pick brand colour" value="#7A1F3D" style="width:44px;height:44px;padding:0;border:1px solid #B3BBC8;border-radius:6px;background:#7A1F3D;flex:none"><input id="bc" class="i" value="#7A1F3D" style="font-family:'Source Code Pro',monospace"></div><span class="h">Used as the starting colour in new templates.</span></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end"><button class="btn b1">Save details</button></div>
+    </section>
+
+    <section class="card" aria-labelledby="ls" style="padding:24px;display:flex;flex-direction:column;gap:16px">
+      <h2 id="ls" style="margin:0;font-size:18px">Logo and seal</h2>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+        <div style="display:flex;flex-direction:column;gap:10px"><span class="l">Logo</span>
+          <div style="height:150px;border:1px solid #D3D8E1;border-radius:8px;display:flex;align-items:center;justify-content:center;background-color:#FFFFFF;background-image:linear-gradient(45deg,#E6E9EF 25%,transparent 25%),linear-gradient(-45deg,#E6E9EF 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#E6E9EF 75%),linear-gradient(-45deg,transparent 75%,#E6E9EF 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0"><svg width="120" height="80" viewBox="0 0 120 80" aria-label="Current logo" role="img"><circle cx="40" cy="40" r="28" fill="none" stroke="#7A1F3D" stroke-width="4"></circle><path d="M40 22v36M26 34h28" stroke="#7A1F3D" stroke-width="4"></path><text x="76" y="36" font-family="Georgia" font-size="13" fill="#7A1F3D">EXAMPLE</text><text x="76" y="52" font-family="Georgia" font-size="13" fill="#7A1F3D">UNIV.</text></svg></div>
+          <span class="h">PNG or SVG with a transparent background. The squares show transparent areas.</span>
+          <div style="display:flex;gap:8px;position:relative"><label class="btn b2" style="position:relative;min-height:40px">Replace<input type="file" accept="image/png,image/svg+xml" style="position:absolute;width:1px;height:1px;opacity:0;left:0;top:0"></label><button class="btn" style="min-height:40px;color:#A3231F;background:none">Remove</button></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px"><span class="l">Seal</span>
+          <div style="height:150px;border:2px dashed #B3BBC8;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#F8F9FB;text-align:center;padding:12px;box-sizing:border-box"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m17 8-5-5-5 5"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg><span style="font-size:14px;color:#363E4D"><b>Upload your seal</b><br>or drop an image here</span></div>
+          <span class="h">Missing. Most certificate designs show the seal near the signatures.</span>
+          <div style="position:relative"><label class="btn b2" style="position:relative;min-height:40px">Choose image<input type="file" accept="image/png,image/svg+xml" style="position:absolute;width:1px;height:1px;opacity:0;left:0;top:0"></label></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="sg" style="padding:24px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="sg" style="margin:0;font-size:18px">Signatories</h2><button class="btn b2" style="min-height:40px">Add signatory</button></div>
+      <p class="h" style="margin:0">Drag to change the order they appear on certificates.</p>
+      <ul style="list-style:none;margin:0;padding:0"><li style="display:grid;grid-template-columns:24px 170px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid #F2F4F7">
+  <button aria-label="Reorder Dr Anjali Ramsurrun. Use arrow keys to move." style="width:24px;height:32px;border:none;background:none;cursor:grab;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6A7385" aria-hidden="true"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></svg></button>
+  <div style="height:52px;border:1px solid #E6E9EF;border-radius:6px;display:flex;align-items:center;justify-content:center;background-color:#FFFFFF;background-image:linear-gradient(45deg,#E6E9EF 25%,transparent 25%),linear-gradient(-45deg,#E6E9EF 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#E6E9EF 75%),linear-gradient(-45deg,transparent 75%,#E6E9EF 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0"><svg width="150" height="44" viewBox="0 0 150 44" aria-hidden="true"><path d="M6 30c10-22 18-24 20-12s-6 18 2 10 12-20 18-12-2 16 6 10 10-14 16-8 4 10 12 4 14-10 22-6 18 2 30-2" fill="none" stroke="#1B2430" stroke-width="2" stroke-linecap="round"></path></svg></div>
+  <div style="display:flex;flex-direction:column"><b style="font-size:15px">Dr Anjali Ramsurrun</b><span class="h">Registrar · appears first</span></div>
+  <div style="display:flex;gap:2px"><button class="link">Edit</button><button class="link">Replace signature</button><button class="link" style="color:#4C5566">Archive</button></div>
+</li><li style="display:grid;grid-template-columns:24px 170px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid #F2F4F7">
+  <button aria-label="Reorder Prof. Michel Laval. Use arrow keys to move." style="width:24px;height:32px;border:none;background:none;cursor:grab;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6A7385" aria-hidden="true"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></svg></button>
+  <div style="height:52px;border:1px solid #E6E9EF;border-radius:6px;display:flex;align-items:center;justify-content:center;background-color:#FFFFFF;background-image:linear-gradient(45deg,#E6E9EF 25%,transparent 25%),linear-gradient(-45deg,#E6E9EF 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#E6E9EF 75%),linear-gradient(-45deg,transparent 75%,#E6E9EF 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0"><svg width="150" height="44" viewBox="0 0 150 44" aria-hidden="true"><path d="M8 26c6-16 26-20 22-4s-14 14 4 6 20-22 26-10-8 12 6 8 22-16 30-8 8 8 20 2 16-6 22-4" fill="none" stroke="#1B2430" stroke-width="2" stroke-linecap="round"></path></svg></div>
+  <div style="display:flex;flex-direction:column"><b style="font-size:15px">Prof. Michel Laval</b><span class="h">Vice-Chancellor</span></div>
+  <div style="display:flex;gap:2px"><button class="link">Edit</button><button class="link">Replace signature</button><button class="link" style="color:#4C5566">Archive</button></div>
+</li></ul>
+      <form aria-labelledby="ns" style="border:1px solid #DCE2F8;background:#F8F9FE;border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px">
+        <h3 id="ns" style="margin:0;font-size:16px">New signatory</h3>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px"><div class="f"><label class="l" for="sn">Full name</label><input id="sn" type="text" class="i" value="Dr Kavish Teeluck" style=""></div><div class="f"><label class="l" for="st">Title</label><input id="st" type="text" class="i" value="Dean of Engineering" style=""></div></div>
+        <div class="f"><span class="l">Signature image</span><div style="display:flex;gap:12px;align-items:center"><div style="width:170px;height:52px;border:1px solid #E6E9EF;border-radius:6px;display:flex;align-items:center;justify-content:center;background-color:#FFFFFF;background-image:linear-gradient(45deg,#E6E9EF 25%,transparent 25%),linear-gradient(-45deg,#E6E9EF 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#E6E9EF 75%),linear-gradient(-45deg,transparent 75%,#E6E9EF 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0"><svg width="150" height="44" viewBox="0 0 150 44" aria-hidden="true"><path d="M8 26c6-16 26-20 22-4s-14 14 4 6 20-22 26-10-8 12 6 8 22-16 30-8 8 8 20 2 16-6 22-4" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round"></path></svg></div><span class="h">signature-teeluck.png · 24 KB</span></div></div>
+        <label style="display:flex;gap:10px;font-size:15px;line-height:22px;position:relative;align-items:flex-start"><span style="width:20px;height:20px;border-radius:4px;border:2px solid #A3231F;box-sizing:border-box;flex:none;margin-top:1px;background:#FFFFFF"></span><span>I confirm that I am authorised to use this signature on certificates issued by this institution<span style="display:block;font-size:14px;color:#A3231F;margin-top:2px">Tick this box to add the signatory.</span></span></label>
+        <div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="btn b2">Cancel</button><button class="btn b1">Add signatory</button></div>
+      </form>
+    </section>
+  </div>
+  <aside class="card" aria-labelledby="cm" style="flex:1 1 260px;max-width:320px;padding:22px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 id="cm" style="margin:0;font-size:17px">Completeness</h2><b>5 of 6</b></div>
+    <div role="progressbar" aria-valuenow="5" aria-valuemin="0" aria-valuemax="6" aria-label="Profile completeness" style="height:8px;border-radius:999px;background:#E6E9EF;overflow:hidden"><div style="width:83%;height:8px;background:#283A9C"></div></div>
+    <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px"><li style="display:flex;gap:10px;font-size:14px;line-height:20px;color:#363E4D"><svg style="flex:none;margin-top:2px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#116B39" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Address</li><li style="display:flex;gap:10px;font-size:14px;line-height:20px;color:#363E4D"><svg style="flex:none;margin-top:2px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#116B39" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Contact email</li><li style="display:flex;gap:10px;font-size:14px;line-height:20px;color:#363E4D"><svg style="flex:none;margin-top:2px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#116B39" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Brand colour</li><li style="display:flex;gap:10px;font-size:14px;line-height:20px;color:#363E4D"><svg style="flex:none;margin-top:2px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#116B39" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Logo</li><li style="display:flex;gap:10px;font-size:14px;line-height:20px"><span style="width:16px;height:16px;border-radius:999px;border:2px solid #B3BBC8;box-sizing:border-box;flex:none;margin-top:2px"></span><b>Seal</b></li><li style="display:flex;gap:10px;font-size:14px;line-height:20px;color:#363E4D"><svg style="flex:none;margin-top:2px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#116B39" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>At least one signatory</li></ul>
+  </aside>
+</div></main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1760}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
