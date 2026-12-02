@@ -36,7 +36,7 @@ export function StudentCertificates() {
       ) : error ? null : certificates.length === 0 ? (
         <p className="mt-6 rounded-md bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200">No certificates have been issued to you yet.</p>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-md border border-slate-200 bg-white">
+        <div className="relative mt-6 overflow-x-auto rounded-md border border-slate-200 bg-white">
           <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-600">
               <tr>

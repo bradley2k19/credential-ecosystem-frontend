@@ -249,10 +249,10 @@ test.describe("bulk verification", () => {
     const dialog = page.getByTestId("full-verification-dialog");
     await expect(dialog.getByRole("heading", { name: "Full verification" })).toBeVisible();
     await expect(dialog.getByRole("status")).toContainText(`Verifying ${ids[0]}`);
-    await expect(dialog.getByText("Certificate verified")).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: "Valid certificate" })).toBeVisible();
     await expect(dialog.getByRole("status")).toHaveCount(0);
     await expect(dialog.getByText(`Certificate ID checked: ${ids[0]}`)).toBeVisible();
-    await expect(dialog.getByText("Certificate as issued by Example University")).toBeVisible();
+    await expect(dialog.getByText("As issued, in Example University’s certificate design")).toBeVisible();
     await expect(dialog.locator("[data-certificate-page]")).toBeVisible();
     await expect(dialog.locator("[data-certificate-unavailable]")).toHaveCount(0);
     await expect(dialog.getByText("Opening this records a verification in your organisation's history.")).toBeVisible();
@@ -271,8 +271,8 @@ test.describe("bulk verification", () => {
     // Revoked: the revocation and the certificate; Escape closes it.
     state.verifyDelayMs = 0;
     await rows.nth(1).getByRole("button", { name: /Full verification/ }).click();
-    await expect(dialog.getByText("Certificate revoked")).toBeVisible();
-    await expect(dialog.getByText("Revocation reason: Issued in error")).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: "Revoked certificate" })).toBeVisible();
+    await expect(dialog.getByText("Reason given by the issuer: Issued in error")).toBeVisible();
     await expect(dialog.locator("[data-certificate-page]")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
@@ -304,7 +304,7 @@ test.describe("bulk verification", () => {
     await page.getByRole("button", { name: "Verify all 1" }).click();
     await page.getByRole("button", { name: /Full verification/ }).click();
     const dialog = page.getByTestId("full-verification-dialog");
-    await expect(dialog.getByRole("alert")).toContainText("Verification could not be completed");
+    await expect(dialog.getByRole("alert")).toContainText("The check did not finish");
     await expect(dialog.getByRole("alert")).toContainText("Certificate verification is temporarily unavailable");
     await dialog.getByRole("button", { name: "Close", exact: true }).click();
     await expect(dialog).toHaveCount(0);
@@ -564,7 +564,7 @@ test.describe("QR scanner", () => {
     await expect(dialog).toHaveCount(0);
     expect(await cameraState(page), "the camera stops on accept").toEqual({ streams: 1, live: 0 });
     await expect(page.getByLabel("Certificate ID")).toHaveValue(SCANNED_UID);
-    await expect(page.getByText("Certificate verified")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Valid certificate" })).toBeVisible();
     const verifyCalls = callsTo(state, "GET", `/api/verify/${SCANNED_UID}`);
     expect(verifyCalls).toHaveLength(1);
     expect(verifyCalls[0].search).toBe("?method=qr");
@@ -614,7 +614,7 @@ test.describe("QR scanner", () => {
 
     await photo.setInputFiles({ name: "certificate.png", mimeType: "image/png", buffer: await qrPng(SCANNED_UID) });
     await page.waitForURL(`**/verify/${SCANNED_UID}?m=qr`);
-    await expect(page.getByText("Certificate verified")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Valid certificate" })).toBeVisible();
     expect(callsTo(state, "GET", `/api/verify/${SCANNED_UID}`)[0].search).toBe("?method=qr");
   });
 

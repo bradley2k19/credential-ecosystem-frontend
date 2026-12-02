@@ -25,6 +25,7 @@ export function Alert({ tone = "info", live, timer = false, action, className, c
   children: ReactNode;
   [data: `data-${string}`]: string | undefined;
 }) {
+  "use no memo"; // Its children are new on every render, so the compiler's cache would never hit; it only costs bytes.
   const { box, icon, Icon } = tones[tone];
   const announce = live ?? (tone === "danger" ? "alert" : tone === "success" ? "status" : "off");
   const ShownIcon = timer ? Timer : Icon;

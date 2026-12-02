@@ -3,7 +3,8 @@
 import { clsx } from "clsx";
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
-import { Button, IconButton } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 
 /**
  * Opens a native modal dialog for as long as the component is mounted: the browser keeps focus inside it and makes the

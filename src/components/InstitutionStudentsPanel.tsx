@@ -10,8 +10,8 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Card, PageHeader } from "@/components/ui/Card";
 import { DataTable, type Column } from "@/components/ui/DataTable";
-import { SearchInput } from "@/components/ui/Field";
 import { Pagination } from "@/components/ui/Pagination";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { SecretReveal } from "@/components/ui/SecretReveal";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { getInstitutionStudent, type CreateStudentResponse, type StudentRecord } from "@/lib/api";
@@ -135,7 +135,7 @@ function studentColumns(onEdit: (student: StudentRecord) => void): Column<Studen
       headerHidden: true,
       align: "end",
       className: "max-md:-ml-4 md:py-2!",
-      cell: (student) => <Button onClick={() => onEdit(student)} size="sm" variant="ghost"><span>Edit<span className="sr-only"> {student.fullName}</span></span></Button>,
+      cell: (student) => <Button aria-label={`Edit ${student.fullName}`} onClick={() => onEdit(student)} size="sm" variant="ghost">Edit</Button>,
     },
   ];
 }

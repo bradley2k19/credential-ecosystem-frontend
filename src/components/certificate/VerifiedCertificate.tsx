@@ -3,7 +3,8 @@
 import { Maximize2, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { ScaledCertificate } from "@/components/certificate/ScaledCertificate";
-import { Button, IconButton } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import type { VerificationRender } from "@/lib/api";
 import { certificateFontLoadFamily } from "@/lib/certificateFonts";
 import { designFontIds, normalizeDesign, pageSizeMm, type CertificateRenderData } from "@/lib/certificateDesign";

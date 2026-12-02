@@ -10,11 +10,13 @@
     "test:editor-sweep": "playwright test e2e/template-editor-sweep.spec.ts",
     "test:notifications": "playwright test e2e/notifications-corrections.spec.ts",
     "test:bulk": "playwright test e2e/bulk-reports-scanner.spec.ts",
-    "test:staff": "playwright test e2e/staff-forced-password.spec.ts"
+    "test:staff": "playwright test e2e/staff-forced-password.spec.ts",
+    "test:redesign": "playwright test e2e/redesign.spec.ts",
+    "test:a11y": "playwright test e2e/accessibility.spec.ts",
+    "bundle-size": "node scripts/bundle-size.mjs"
   },
   "dependencies": {
     "@radix-ui/react-popover": "1.3.1",
-    "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "ethers": "^6.17.0",
     "html-to-image": "^1.11.13",

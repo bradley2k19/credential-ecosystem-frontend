@@ -44,7 +44,7 @@
   --warning-700: #8f4e00;
   --warning-900: #5c3200;
 
-  /* Danger: Revoked, Failed. 900 is reserved for Tampered. */
+  /* Danger: Revoked, Failed. As a status background, 900 is only for Tampered. */
   --danger-50: #fdeeec;
   --danger-100: #f9d3ce;
   --danger-200: #f2a8a0;

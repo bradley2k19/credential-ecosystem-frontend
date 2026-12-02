@@ -1,0 +1,403 @@
+import { expect, test, type Page } from "@playwright/test";
+import { installFakeWallet, installMockApi, mockState, OTHER_WALLET, signInAs, UIDS, WALLET, type MockState, type Role } from "./support/mockApi";
+
+/**
+ * Behaviour the redesign must keep or add: verification results that cannot be mistaken for each other (or for a check
+ * that did not finish), the sidebar's order of precedence, the wallet states, and the Students page. Every API call is
+ * answered in the browser; run against any running frontend. The style guide check needs a production build.
+ */
+
+async function open(page: Page, url: string, { role, state = mockState() }: { role?: Role; state?: MockState } = {}) {
+  await installMockApi(page, state);
+  if (role) await signInAs(page, role);
+  await page.goto(url);
+  return state;
+}
+
+const verifyCalls = (state: MockState) => state.calls.filter((call) => call.path.startsWith("/api/verify/"));
+
+test.describe("the style guide", () => {
+  test("/design-system does not exist in a production build", async ({ page }) => {
+    const response = await page.goto("/design-system");
+    const isDevelopment = await page.evaluate(() => Boolean(document.querySelector("nextjs-portal")));
+    test.skip(isDevelopment, "The development server serves the style guide on purpose. Run this against `npm run build && npm start`.");
+    expect(response!.status()).toBe(404);
+    await expect(page.getByText("Testamur design system")).toHaveCount(0);
+  });
+});
+
+test.describe("verification results", () => {
+  const drawing = (page: Page) => page.locator("[data-certificate-page], [data-certificate-skeleton]");
+
+  test("valid: the verdict, the details, the drawing and the authoritative note, without any download", async ({ page }) => {
+    await open(page, `/verify/${UIDS.valid}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Valid certificate" })).toBeVisible();
+    await expect(page.getByText(`Certificate ID checked: ${UIDS.valid}`)).toBeVisible();
+    for (const value of ["EU-2022-0931", "Bachelor of Science (Honours)", "Software Engineering", "First Class Honours", "14 July 2026"]) await expect(page.locator("dd", { hasText: value })).toBeVisible();
+    await expect(page.locator("[data-certificate-page]")).toBeVisible();
+    await expect(page.locator("[data-authoritative-note]")).toHaveText("This is how the certificate was issued. Only the verification result above is authoritative. If you were given a printed or digital copy, compare it with this one.");
+    await expect(page.getByRole("button", { name: /download|print/i })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /download|print/i })).toHaveCount(0);
+
+    // Enlarge opens a dialog; Escape closes it and returns to the button.
+    await page.getByRole("button", { name: "Enlarge" }).click();
+    await expect(page.getByRole("dialog")).toContainText("Certificate as issued by Example University");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Enlarge" })).toBeFocused();
+  });
+
+  for (const [name, uid, line] of [
+    ["confirmed on the blockchain", UIDS.revoked, "Revocation confirmed on the blockchain."],
+    ["not yet on the blockchain", UIDS.revokedPending, "Recorded by the issuer; blockchain confirmation is pending."],
+    ["with records that disagree", UIDS.revokedMismatch, "The issuer’s records and the blockchain disagree; treat it as revoked."],
+  ] as const) {
+    test(`revoked, ${name}: the reason, the blockchain line and the stamp over the drawing`, async ({ page }) => {
+      await open(page, `/verify/${uid}`);
+      await expect(page.getByRole("heading", { level: 1, name: "Revoked certificate" })).toBeVisible();
+      await expect(page.getByText(line)).toBeVisible();
+      await expect(page.getByText(uid === UIDS.revokedMismatch ? "No reason was given." : "Issued with the wrong programme name.")).toBeVisible();
+      await expect(page.locator("[data-certificate-page]")).toBeVisible();
+      // The stamp belongs to the page, never to the certificate's own markup.
+      await expect(page.locator("[data-revoked-stamp]")).toHaveText("REVOKED");
+      await expect(page.locator("[data-certificate-page] [data-revoked-stamp]")).toHaveCount(0);
+    });
+  }
+
+  test("tampered: the warning and the checked ID, never any detail or drawing, even if the server sent them", async ({ page }) => {
+    const state = mockState();
+    await installMockApi(page, state);
+    await page.route(`**/api/verify/${UIDS.tampered}**`, (route) => route.fulfill({
+      json: {
+        result: "tampered",
+        certificate: { certificateUid: UIDS.tampered, studentName: "Altered Name", studentNumber: "X", certificateType: "Altered Degree", programName: "Altered", issueDate: "2026-07-14T00:00:00.000Z", institutionName: "Altered University" },
+        render: { snapshot: { design: {} }, data: {} },
+      },
+      headers: { "access-control-allow-origin": "*" },
+    }));
+    await page.goto(`/verify/${UIDS.tampered}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Do not trust this certificate" })).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "Data integrity warning" })).toContainText("Its contents may have been altered after issue.");
+    await expect(page.getByText(`Certificate ID checked: ${UIDS.tampered}`)).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(drawing(page)).toHaveCount(0);
+    await expect(page.getByText(/Altered (Name|Degree|University)/)).toHaveCount(0);
+    await expect(page.locator("dl")).toHaveCount(0);
+  });
+
+  test("pending: the details without classification, no drawing, and checking again by hand", async ({ page }) => {
+    const state = await open(page, `/verify/${UIDS.pending}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Not yet confirmed" })).toBeVisible();
+    await expect(page.locator("dd", { hasText: "Jean-Luc Moutou" })).toBeVisible();
+    await expect(page.getByText("Classification")).toHaveCount(0);
+    await expect(drawing(page)).toHaveCount(0);
+    await page.getByRole("button", { name: "Check again" }).click();
+    await expect.poll(() => verifyCalls(state).length).toBeGreaterThanOrEqual(2);
+    await expect(page.getByRole("heading", { level: 1, name: "Not yet confirmed" })).toBeVisible();
+  });
+
+  test("not found: another ID can be tried at once, and the old verdict never stays next to the new ID", async ({ page }) => {
+    await open(page, `/verify/${UIDS.notFound}`);
+    await expect(page.getByRole("heading", { level: 1, name: "No certificate with this ID" })).toBeVisible();
+    await expect(drawing(page)).toHaveCount(0);
+
+    // The next answer takes a while: meanwhile the page is checking, not still saying "no certificate".
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    await page.route(`**/api/verify/${UIDS.valid}**`, async (route) => { await held; await route.fallback(); });
+    await page.getByLabel("Certificate ID").fill(UIDS.valid);
+    await page.getByRole("button", { name: "Verify", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Checking the certificate…" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No certificate with this ID" })).toHaveCount(0);
+    release();
+    await expect(page.getByRole("heading", { level: 1, name: "Valid certificate" })).toBeVisible();
+  });
+
+  test("could not complete: not a verdict, says nothing about the certificate, and is retried only by hand", async ({ page }) => {
+    const state = await open(page, `/verify/${UIDS.error}`);
+    const box = page.locator("[data-not-completed]");
+    await expect(box).toContainText("The check did not finish");
+    await expect(box).toContainText("This tells you nothing about the certificate, good or bad.");
+    await expect(page.locator("[data-verdict]")).toHaveCount(0);
+    await expect(box).not.toContainText(/invalid|not found|revoked|fake|genuine/i);
+    const before = verifyCalls(state).length;
+    await page.waitForTimeout(1500);
+    expect(verifyCalls(state)).toHaveLength(before);
+    await box.getByRole("button", { name: "Try the check again" }).click();
+    await expect.poll(() => verifyCalls(state).length).toBe(before + 1);
+    await expect(box).toBeVisible();
+  });
+
+  test("rate limited: shows the wait, never retries by itself, and offers the button once the wait is over", async ({ page }) => {
+    const state = mockState({ rateLimitSeconds: 4 });
+    await open(page, `/verify/${UIDS.rateLimited}`, { state });
+    const box = page.locator("[data-rate-limited]");
+    await expect(box).toContainText("Please wait before checking again");
+    await expect(box).toContainText("This tells you nothing about the certificate.");
+    await expect(box).toContainText("We will not retry on our own.");
+    await expect(page.locator("[data-verdict]")).toHaveCount(0);
+    await expect(box.getByRole("button", { name: /^Check again at \d\d:\d\d$/ })).toBeDisabled();
+    const before = verifyCalls(state).length;
+    await expect(box.getByRole("button", { name: "Check again", exact: true })).toBeEnabled({ timeout: 8000 });
+    expect(verifyCalls(state), "nothing was sent while waiting").toHaveLength(before);
+  });
+
+  test("a link without a valid ID checks nothing and offers the form", async ({ page }) => {
+    const state = await open(page, "/verify/not-a-certificate-id");
+    await expect(page.getByRole("heading", { name: "This link has no valid certificate ID" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Certificate ID" })).toBeVisible();
+    expect(verifyCalls(state)).toHaveLength(0);
+  });
+
+  test("when the certificate cannot be drawn, the verdict stays", async ({ page }) => {
+    await installMockApi(page, mockState());
+    await page.route(`**/api/verify/${UIDS.valid}**`, (route) => route.fulfill({
+      json: {
+        result: "valid",
+        certificate: { certificateUid: UIDS.valid, studentName: "Aisha Ramdin", studentNumber: "EU-2023-0188", certificateType: "Diploma", programName: "Computer Science", issueDate: "2026-07-14T00:00:00.000Z", institutionName: "Example University" },
+        render: { snapshot: null, data: null },
+      },
+      headers: { "access-control-allow-origin": "*" },
+    }));
+    await page.goto(`/verify/${UIDS.valid}`);
+    await expect(page.locator("[data-certificate-unavailable]")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Valid certificate" })).toBeVisible();
+    await expect(page.locator("dd", { hasText: "Aisha Ramdin" })).toBeVisible();
+  });
+});
+
+test.describe("the sidebar", () => {
+  const sidebar = (page: Page) => page.locator("aside[data-sidebar-state]");
+  const saved = (page: Page) => page.evaluate(() => localStorage.getItem("credential-ecosystem-ui:sidebar"));
+
+  test("from 1024 px: expanded at first, and the choice is saved", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await open(page, "/institution/students", { role: "institution" });
+    await expect(sidebar(page)).toHaveAttribute("data-sidebar-state", "expanded");
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await expect(sidebar(page)).toHaveAttribute("data-sidebar-state", "rail");
+    expect(await saved(page)).toBe("collapsed");
+    await page.reload();
+    await expect(sidebar(page)).toHaveAttribute("data-sidebar-state", "rail");
+    // The rail names its icons, by mouse and by keyboard.
+    await sidebar(page).getByRole("link", { name: "Reports" }).hover();
+    await expect(page.locator("[data-shell-tooltip]")).toHaveText("Reports");
+  });
+
+  test("from 768 px: always the rail, whatever is saved; expanding lasts for the page and is not saved", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("credential-ecosystem-ui:sidebar", "expanded"));
+    await page.setViewportSize({ width: 900, height: 800 });
+    await open(page, "/institution/students", { role: "institution" });
+    await expect(sidebar(page)).toHaveAttribute("data-sidebar-state", "rail");
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
+    await expect(sidebar(page)).toHaveAttribute("data-sidebar-state", "expanded");
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
+    expect(await saved(page)).toBe("expanded");
+    await sidebar(page).getByRole("link", { name: "Reports" }).click();
+    await page.waitForURL("**/institution/reports");
+    await expect(sidebar(page)).toHaveAttribute("data-sidebar-state", "rail");
+  });
+
+  test("in the template editor: the rail, and expanding it does not change the saved preference", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, "/institution/templates/new?starter=classic", { role: "institution" });
+    await expect(sidebar(page)).toHaveAttribute("data-sidebar-state", "rail");
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
+    await expect(sidebar(page)).toHaveAttribute("data-sidebar-state", "expanded");
+    expect(await saved(page)).toBeNull();
+    await page.goto("/institution/dashboard");
+    await expect(sidebar(page)).toHaveAttribute("data-sidebar-state", "expanded");
+  });
+
+  test("below 768 px: a drawer that is closed at first, keeps focus, and closes on Escape and after navigation", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await open(page, "/institution/students", { role: "institution" });
+    await expect(sidebar(page)).toBeHidden();
+    const menu = page.getByRole("dialog", { name: "Institution navigation" });
+    await expect(menu).toBeHidden();
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await menu.getByRole("link", { name: "Overview" }).click();
+    await page.waitForURL("**/institution/dashboard");
+    await expect(menu).toBeHidden();
+    expect(await saved(page)).toBeNull();
+  });
+
+  test("signing out from the top bar ends this tab's session", async ({ page }) => {
+    await open(page, "/student/dashboard", { role: "student" });
+    await page.getByRole("banner").getByRole("button", { name: "Sign out" }).click();
+    await page.waitForURL("**/login");
+    expect(await page.evaluate(() => sessionStorage.getItem("credential-ecosystem-token"))).toBeNull();
+  });
+});
+
+test.describe("the wallet card", () => {
+  const card = (page: Page) => page.locator("[data-wallet-state]");
+
+  test("no extension, then not connected, then linked and waiting for approval", async ({ page }) => {
+    await open(page, "/institution/dashboard", { role: "institution", state: mockState({ issuerStatus: { hasWallet: false, isIssuer: false, walletAddress: null } }) });
+    await expect(card(page)).toHaveAttribute("data-wallet-state", "no_extension");
+    await expect(card(page).getByRole("link", { name: /Install MetaMask/ })).toHaveAttribute("href", "https://metamask.io/download/");
+
+    await installFakeWallet(page, { connected: false });
+    await page.reload();
+    await expect(card(page)).toHaveAttribute("data-wallet-state", "not_connected");
+    await card(page).getByRole("button", { name: "Connect wallet" }).click();
+    await expect(card(page)).toHaveAttribute("data-wallet-state", "not_linked");
+    await card(page).getByRole("button", { name: "Link this wallet" }).click();
+    await expect(card(page)).toHaveAttribute("data-wallet-state", "waiting_approval");
+    await expect(card(page)).toContainText("Waiting for platform approval");
+  });
+
+  test("a connected wallet on the wrong network is recognised without asking, and can be switched", async ({ page }) => {
+    await installFakeWallet(page, { chainId: "0x1" });
+    await open(page, "/institution/dashboard", { role: "institution" });
+    await expect(card(page)).toHaveAttribute("data-wallet-state", "wrong_network");
+    await expect(card(page)).toContainText("You are on Ethereum; certificates are recorded on Polygon Amoy.");
+    await card(page).getByRole("button", { name: "Switch network" }).click();
+    await expect(card(page)).toHaveAttribute("data-wallet-state", "ready");
+    await expect(card(page)).toContainText("You can issue certificates");
+  });
+
+  test("another account than the linked one shows both addresses and how to fix it", async ({ page }) => {
+    await installFakeWallet(page, { account: OTHER_WALLET });
+    await open(page, "/institution/dashboard", { role: "institution" });
+    await expect(card(page)).toHaveAttribute("data-wallet-state", "different_account");
+    for (const address of [WALLET, OTHER_WALLET]) await expect(card(page).getByTitle(address).first()).toBeVisible();
+    await expect(card(page)).toContainText("Open MetaMask and choose the account");
+  });
+
+  test("the explanation opens as a popover, and Escape returns to its button", async ({ page }) => {
+    await open(page, "/institution/dashboard", { role: "institution" });
+    const trigger = page.getByRole("button", { name: "What is a wallet?" });
+    await trigger.click();
+    await expect(page.getByRole("dialog", { name: "Wallet" })).toContainText("private signing key");
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  });
+});
+
+test.describe("the Students page", () => {
+  test("pages through every student", async ({ page }) => {
+    const state = await open(page, "/institution/students", { role: "institution" });
+    const rows = page.locator("[data-student-row]");
+    await expect(rows).toHaveCount(20);
+    await expect(page.getByText("Showing 1–20 of 46")).toBeVisible();
+    await page.getByRole("button", { name: "Page 3" }).click();
+    await expect(rows).toHaveCount(6);
+    await expect(page.getByText("Showing 41–46 of 46")).toBeVisible();
+    expect(state.calls.at(-1)!.search).toBe("?page=3&limit=20");
+  });
+
+  test("searches all students by name, number or email, ignoring accents and case", async ({ page }) => {
+    const state = mockState();
+    state.students.push({ id: "student-last", fullName: "Zoé Réunion", studentNumber: "EU-2020-0001", programName: "Law", enrollmentYear: 2020, dateOfBirth: null, user: { email: "zoe@student.example.test" } });
+    await open(page, "/institution/students", { role: "institution", state });
+    const rows = page.locator("[data-student-row]");
+    await expect(rows).toHaveCount(20);
+    // The last student is not on the first page.
+    await page.getByLabel("Search students").fill("reunion zoe");
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText("Zoé Réunion");
+    await page.getByLabel("Search students").fill("2022-0931");
+    await expect(rows).toHaveCount(6);
+    await page.getByLabel("Search students").fill("nobody at all");
+    await expect(page.getByText("No students match “nobody at all”")).toBeVisible();
+    await page.getByRole("button", { name: "Clear search" }).last().click();
+    await expect(rows).toHaveCount(20);
+  });
+
+  test("the add form explains each problem under its field, keeps what was typed, and maps the server's answer", async ({ page }) => {
+    const state = await open(page, "/institution/students", { role: "institution" });
+    await page.getByRole("button", { name: "Add student" }).click();
+    const form = page.getByTestId("student-add-drawer");
+    await form.getByLabel("Full name").fill("Anousha Beeharry");
+    await form.getByLabel("Login email").fill("not-an-email");
+    await form.getByRole("button", { name: "Add student" }).click();
+    await expect(form.getByLabel("Student number")).toBeFocused();
+    await expect(form.getByLabel("Student number")).toHaveAccessibleDescription(/Enter the student number\./);
+    await expect(form.getByLabel("Login email")).toHaveAccessibleDescription(/Enter a valid email address/);
+    expect(state.calls.filter((call) => call.method === "POST")).toHaveLength(0);
+
+    // Closing by mistake loses nothing, and focus returns to the button that opened it.
+    await page.keyboard.press("Escape");
+    await expect(form).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Add student" })).toBeFocused();
+    await page.getByRole("button", { name: "Add student" }).click();
+    await expect(form.getByLabel("Full name")).toHaveValue("Anousha Beeharry");
+
+    await page.route("**/api/institutions/students", (route) => route.request().method() === "POST"
+      ? route.fulfill({ status: 409, json: { error: "This email is already registered, and this student number is already in use at your institution." }, headers: { "access-control-allow-origin": "*" } })
+      : route.fallback());
+    await form.getByLabel("Login email").fill("anousha.b@student.example.test");
+    await form.getByLabel("Student number").fill("EU-2026-0412");
+    await form.getByLabel("Programme").fill("Software Engineering");
+    await form.getByLabel("Enrolment year").fill("2026");
+    await form.getByRole("button", { name: "Add student" }).click();
+    await expect(form.getByLabel("Login email")).toHaveAccessibleDescription(/This email is already registered\./);
+    await expect(form.getByLabel("Student number")).toHaveAccessibleDescription(/already in use at your institution/);
+  });
+
+  test("the sign-in slip: copy gives the exact password, selecting it too, and only the button dismisses it", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await open(page, "/institution/students", { role: "institution" });
+    await page.getByRole("button", { name: "Add student" }).click();
+    const form = page.getByTestId("student-add-drawer");
+    for (const [label, value] of [["Full name", "Anousha Beeharry"], ["Student number", "EU-2026-0413"], ["Login email", "anousha.b@student.example.test"], ["Programme", "Software Engineering"], ["Enrolment year", "2026"]]) await form.getByLabel(label).fill(value);
+    await form.getByRole("button", { name: "Add student" }).click();
+
+    const slip = page.getByTestId("student-temporary-password");
+    const password = "vK7q29TmpL4xWc3Rz8HnQ5bJ_t-9dE2a";
+    await expect(slip).toContainText("Anousha Beeharry was added. Here are their sign-in details.");
+    await expect(slip).toContainText("Share this securely. They must change it when they first sign in. It will not be shown again.");
+    await expect(slip).toBeFocused();
+    const secret = slip.locator("[data-secret]");
+    await expect(secret).toHaveText(password);
+    // Selected by hand: no spaces from the grouping.
+    expect(await secret.evaluate((element) => {
+      const selection = window.getSelection()!;
+      selection.selectAllChildren(element);
+      return selection.toString();
+    })).toBe(password);
+    await slip.getByRole("button", { name: "Copy temporary password" }).click();
+    await expect(slip.getByRole("button", { name: "Copied temporary password" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(password);
+
+    await page.keyboard.press("Escape");
+    await expect(slip).toBeVisible();
+    expect(page.url()).not.toContain(password);
+    await slip.getByRole("button", { name: "I have copied it" }).click();
+    await expect(slip).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByText(password)).toHaveCount(0);
+  });
+});
+
+test.describe("signing in", () => {
+  test("after too many attempts: the wait is shown and the button waits; another account can be tried", async ({ page }) => {
+    const state = mockState({ loginRateLimited: true });
+    await open(page, "/login", { state });
+    await page.getByLabel("Email").fill("registry@example.test");
+    await page.getByLabel("Password", { exact: true }).fill("wrong password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Too many attempts." })).toContainText("Please try again in about 12 minutes.");
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeDisabled();
+    await page.getByLabel("Email").fill("hr@example.test");
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled();
+  });
+
+  test("the password can be shown and hidden", async ({ page }) => {
+    await open(page, "/login");
+    const password = page.getByLabel("Password", { exact: true });
+    await password.fill("correct password");
+    await page.getByRole("button", { name: "Show password" }).click();
+    await expect(password).toHaveAttribute("type", "text");
+    await page.getByRole("button", { name: "Hide password" }).click();
+    await expect(password).toHaveAttribute("type", "password");
+  });
+});

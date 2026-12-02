@@ -239,7 +239,7 @@ test.describe("notifications", () => {
     await openAs(page, STUDENT_USER, state, baseURL!);
     await page.goto("/student/dashboard");
 
-    const bell = page.locator('[data-notification-bell="sidebar"]');
+    const bell = page.locator("[data-notification-bell]");
     await expect(bell).toHaveAttribute("aria-label", "Notifications, 3 unread");
     await expect(bell.locator("[data-unread-badge]")).toHaveText("3");
     // The desktop sidebar (the small-screen drawer holds a second, hidden copy of the navigation).
@@ -297,14 +297,14 @@ test.describe("notifications", () => {
     const state = mockState();
     await openAs(page, STUDENT_USER, state, baseURL!);
     await page.goto("/student/dashboard");
-    const bell = page.locator('[data-notification-bell="sidebar"]');
+    const bell = page.locator("[data-notification-bell]");
     await expect(bell.locator("[data-unread-badge]")).toHaveText("3");
 
     await bell.click();
     const panel = page.locator("[data-notification-panel]");
     await expect(panel.locator("[data-notification-item]")).toHaveCount(10);
     expect(callsTo(state, "GET", "/api/notifications").at(-1)!.search).toContain("limit=10");
-    await expect(panel.getByRole("link", { name: "View all" })).toHaveAttribute("href", "/student/notifications");
+    await expect(panel.getByRole("link", { name: "See all notifications" })).toHaveAttribute("href", "/student/notifications");
     await panel.getByRole("button", { name: "Mark all as read" }).click();
     await expect(bell.locator("[data-unread-badge]")).toHaveCount(0);
     expect(callsTo(state, "POST", "/api/notifications/read-all")).toHaveLength(1);

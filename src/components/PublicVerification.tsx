@@ -3,7 +3,8 @@
 import { LoaderCircle, RotateCw, Unlink } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PublicVerifyForm } from "@/components/PublicVerifyForm";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { NoAnswer, VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
 import { ApiError, verifyCertificate, type CertificateVerificationResult } from "@/lib/api";
 import { validateCertificateUid } from "@/lib/verification";

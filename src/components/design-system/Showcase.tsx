@@ -5,15 +5,21 @@ import { useState, type ReactNode } from "react";
 import { Foundations, Specimen } from "@/components/design-system/Foundations";
 import { VerificationSpecimens, WalletSpecimens } from "@/components/design-system/ProductSpecimens";
 import { Alert } from "@/components/ui/Alert";
-import { Button, ButtonLink, IconButton } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { IconButton } from "@/components/ui/IconButton";
 import { Card, CardHeader, KeyValueList, PageHeader, StatCard } from "@/components/ui/Card";
 import { CopyButton, ShortId } from "@/components/ui/CopyButton";
 import { DataTable } from "@/components/ui/DataTable";
 import { ConfirmDialog, Dialog, Drawer } from "@/components/ui/Dialog";
-import { Field, Input, PasswordInput, SearchInput, Select, Textarea } from "@/components/ui/Field";
+import { Field, Input } from "@/components/ui/Field";
+import { Textarea } from "@/components/ui/Textarea";
 import { Pagination } from "@/components/ui/Pagination";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { ExplainPopover } from "@/components/ui/Popover";
+import { SearchInput } from "@/components/ui/SearchInput";
 import { SecretReveal } from "@/components/ui/SecretReveal";
+import { Select } from "@/components/ui/Select";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { StatusPill, statusSets } from "@/components/ui/StatusPill";
 import { Stepper } from "@/components/ui/Stepper";
@@ -164,7 +170,7 @@ function TableSpecimen() {
             { id: "number", header: "Student number", className: "font-mono text-code whitespace-nowrap", cell: (row) => row.number },
             { id: "programme", header: "Programme", cell: (row) => row.programme },
             { id: "year", header: "Enrolment year", cell: (row) => row.year },
-            { id: "actions", header: "Actions", headerHidden: true, align: "end", className: "md:py-2!", cell: (row) => <Button size="sm" variant="ghost"><span>Edit<span className="sr-only"> {row.name}</span></span></Button> },
+            { id: "actions", header: "Actions", headerHidden: true, align: "end", className: "md:py-2!", cell: (row) => <Button aria-label={`Edit ${row.name}`} size="sm" variant="ghost">Edit</Button> },
           ]}
           highlightedKey="1"
           rowKey={(row) => row.id}

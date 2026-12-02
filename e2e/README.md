@@ -1,5 +1,40 @@
 # Browser tests
 
+## Redesign behaviour
+
+`redesign.spec.ts` checks what the redesign must keep or add: the five verification verdicts and the two states that
+are not verdicts (what each shows and never shows, retrying only by hand, the wait after a rate limit, an old verdict
+never next to a new ID), the sidebar's order of precedence and the phone drawer, the seven wallet states, the Students
+page (paging, search, the add form's messages, the sign-in slip), the sign-in page, and that `/design-system` answers
+404. That last check needs a production build; on a development server it is skipped.
+
+```bash
+EDITOR_SWEEP_BASE_URL=http://localhost:3000 npm run test:redesign
+```
+
+## Accessibility and small screens
+
+`accessibility.spec.ts` runs axe (WCAG 2.2 A and AA) at 375 and 1440 px on the public pages, every verdict, the states
+that are not verdicts, the institution Overview, the Students page with its form and dialog, and the template editor.
+The certificate itself is left out: its colours belong to the institution's design. It also checks that no public,
+student or employer page scrolls sideways at 375 px.
+
+```bash
+EDITOR_SWEEP_BASE_URL=http://localhost:3000 npm run test:a11y
+```
+
+## Screenshots
+
+`screenshots.spec.ts` takes the documentation screenshots into the folder given by `SCREENSHOT_DIR`, and is skipped
+without it. `SCREENSHOT_ONLY` limits it to names matching a pattern, `SCREENSHOT_WIDTHS` to some widths, and
+`SCREENSHOT_DESIGN_SYSTEM=1` adds the style guide (development server only).
+
+```bash
+SCREENSHOT_DIR=docs/screenshots SCREENSHOT_ONLY='^public/verify' npx playwright test e2e/screenshots.spec.ts
+```
+
+These three share one mock of the whole API, `support/mockApi.ts`, with realistic sample content.
+
 ## Notifications, corrections and student editing
 
 `notifications-corrections.spec.ts` checks the notification bell (its count; polling every 2 minutes, paused
@@ -66,6 +101,8 @@ After every change it checks that:
 - no section shows a validation problem,
 - React committed at most 8 times, the editor rendered at most 8 times and the certificate renderer at most
   3 times (counted through a stand-in React DevTools hook, so it works on production builds too).
+
+To run it without a backend or an account, set `EDITOR_SWEEP_MOCK=1`: it then uses the shared in-browser mock API.
 
 Nothing is saved. If the institution has fewer than three active signatories, the sweep adds sample ones to
 the signatory list it reads, in the browser only.

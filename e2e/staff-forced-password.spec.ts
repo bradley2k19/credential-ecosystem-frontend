@@ -138,7 +138,7 @@ async function seedSession(page: Page, token: string, user: Json) {
 async function signIn(page: Page, email: string, password: string) {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
@@ -167,7 +167,8 @@ test.describe("staff workspace", () => {
 
     const sidebar = page.locator("aside");
     await expect(sidebar.getByRole("navigation").getByRole("link")).toHaveText(["Students"]);
-    await expect(sidebar.getByRole("link", { name: "Account" })).toHaveAttribute("href", "/staff/account");
+    const topBar = page.getByRole("banner");
+    await expect(topBar.getByRole("link", { name: "My account" })).toHaveAttribute("href", "/staff/account");
     await expect(page.getByRole("button", { name: /notifications/i })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Students", level: 1 })).toBeVisible();
     await expect(page.getByText("Ada Lovelace")).toBeVisible();
@@ -176,12 +177,13 @@ test.describe("staff workspace", () => {
 
     // Add a student: the temporary password and the forced-change note.
     await page.getByRole("button", { name: "Add student" }).click();
-    await page.getByLabel("Full name").fill("Katherine Johnson");
-    await page.getByLabel("Student number").fill("A-777");
-    await page.getByLabel("Login email").fill("katherine@example.test");
-    await page.getByLabel("Program name").fill("Physics");
-    await page.getByLabel("Enrollment year").fill("2025");
-    await page.getByRole("button", { name: "Create student account" }).click();
+    const addForm = page.getByTestId("student-add-drawer");
+    await addForm.getByLabel("Full name").fill("Katherine Johnson");
+    await addForm.getByLabel("Student number").fill("A-777");
+    await addForm.getByLabel("Login email").fill("katherine@example.test");
+    await addForm.getByLabel("Programme").fill("Physics");
+    await addForm.getByLabel("Enrolment year").fill("2025");
+    await addForm.getByRole("button", { name: "Add student" }).click();
     await expect(page.getByText("TempStudentPass_0123456789abcdefgh")).toBeVisible();
     await expect(page.getByText("They must change it when they first sign in.")).toBeVisible();
 
@@ -196,7 +198,7 @@ test.describe("staff workspace", () => {
     const paths = [...new Set(state.calls.map((call) => `${call.method} ${call.path}`))];
     expect(paths.filter((entry) => !/^(POST \/api\/auth\/login|GET \/api\/institutions\/students|POST \/api\/institutions\/students|PUT \/api\/institutions\/students\/s-1|GET \/api\/institutions\/students\/s-1)$/.test(entry))).toEqual([]);
 
-    await sidebar.getByRole("link", { name: "Account" }).click();
+    await topBar.getByRole("link", { name: "My account" }).click();
     await expect(page.getByRole("heading", { name: "Account" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Change password" })).toBeVisible();
   });
@@ -428,12 +430,13 @@ test.describe("the owner's Staff page", () => {
     await openStaffPage(page, state, baseURL!);
     await page.goto("/institution/students");
     await page.getByRole("button", { name: "Add student" }).click();
-    await page.getByLabel("Full name").fill("Katherine Johnson");
-    await page.getByLabel("Student number").fill("A-777");
-    await page.getByLabel("Login email").fill("katherine@example.test");
-    await page.getByLabel("Program name").fill("Physics");
-    await page.getByLabel("Enrollment year").fill("2025");
-    await page.getByRole("button", { name: "Create student account" }).click();
+    const addForm = page.getByTestId("student-add-drawer");
+    await addForm.getByLabel("Full name").fill("Katherine Johnson");
+    await addForm.getByLabel("Student number").fill("A-777");
+    await addForm.getByLabel("Login email").fill("katherine@example.test");
+    await addForm.getByLabel("Programme").fill("Physics");
+    await addForm.getByLabel("Enrolment year").fill("2025");
+    await addForm.getByRole("button", { name: "Add student" }).click();
     await expect(page.getByText("They must change it when they first sign in.")).toBeVisible();
   });
 });

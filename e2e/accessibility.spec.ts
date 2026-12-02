@@ -1,0 +1,126 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { installFakeWallet, installMockApi, mockState, signInAs, UIDS, type MockState, type Role } from "./support/mockApi";
+
+/**
+ * Automatic accessibility checks (axe, WCAG 2.2 A and AA) and the "no sideways scroll at 375 px" rule. Every API call is
+ * answered in the browser; run against any running frontend. Axe finds only part of the problems: keyboard use and
+ * focus are covered in redesign.spec.ts.
+ */
+
+interface View {
+  name: string;
+  url: string;
+  role?: Role;
+  /** Changes to the signed-in user (a temporary password still in use). */
+  user?: Record<string, unknown>;
+  state?: Partial<MockState>;
+  wallet?: Parameters<typeof installFakeWallet>[1];
+  /** Brings the page into the state to check. */
+  before?: (page: Page) => Promise<void>;
+  /** Parts that are not the interface: the certificate drawn from the institution's own design. */
+  exclude?: string;
+}
+
+const CERTIFICATE = "[data-certificate-page]";
+
+const views: View[] = [
+  // Public pages.
+  { name: "home", url: "/" },
+  { name: "sign in", url: "/login" },
+  {
+    name: "sign in, too many attempts", url: "/login", state: { loginRateLimited: true },
+    before: async (page) => {
+      await page.getByLabel("Email").fill("registry@example.test");
+      await page.getByLabel("Password", { exact: true }).fill("wrong password");
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await page.getByRole("alert").filter({ hasText: "Too many attempts" }).waitFor();
+    },
+  },
+  { name: "register an institution", url: "/register/institution" },
+  { name: "register an employer", url: "/register/employer" },
+  { name: "verify", url: "/verify" },
+  { name: "forced password change", url: "/change-password", role: "student", user: { mustChangePassword: true } },
+  // The five verdicts, and the two states that are not verdicts.
+  { name: "verdict: valid", url: `/verify/${UIDS.valid}`, exclude: CERTIFICATE, before: (page) => page.locator(CERTIFICATE).waitFor() },
+  { name: "verdict: revoked", url: `/verify/${UIDS.revoked}`, exclude: CERTIFICATE, before: (page) => page.locator(CERTIFICATE).waitFor() },
+  { name: "verdict: revoked, records disagree", url: `/verify/${UIDS.revokedMismatch}`, exclude: CERTIFICATE, before: (page) => page.locator(CERTIFICATE).waitFor() },
+  { name: "verdict: tampered", url: `/verify/${UIDS.tampered}`, before: (page) => page.locator("[data-verdict=tampered]").waitFor() },
+  { name: "verdict: pending", url: `/verify/${UIDS.pending}`, before: (page) => page.locator("[data-verdict=pending-chain]").waitFor() },
+  { name: "verdict: not found", url: `/verify/${UIDS.notFound}`, before: (page) => page.locator("[data-verdict=not_found]").waitFor() },
+  { name: "not a verdict: could not complete", url: `/verify/${UIDS.error}`, before: (page) => page.locator("[data-not-completed]").waitFor() },
+  { name: "not a verdict: rate limited", url: `/verify/${UIDS.rateLimited}`, before: (page) => page.locator("[data-rate-limited]").waitFor() },
+  // Institution: the overview, a table page, its forms, and the editor.
+  { name: "institution overview", url: "/institution/dashboard", role: "institution", wallet: {}, before: (page) => page.locator("[data-wallet-state=ready]").waitFor() },
+  { name: "institution overview, wrong network", url: "/institution/dashboard", role: "institution", wallet: { chainId: "0x1" }, before: (page) => page.locator("[data-wallet-state=wrong_network]").waitFor() },
+  { name: "students (table)", url: "/institution/students", role: "institution", before: (page) => page.locator("[data-student-row]").first().waitFor() },
+  {
+    name: "add a student (form with errors)", url: "/institution/students", role: "institution",
+    before: async (page) => {
+      await page.getByRole("button", { name: "Add student" }).click();
+      await page.getByTestId("student-add-drawer").getByRole("button", { name: "Add student" }).click();
+      await page.getByText("Enter the student number.").waitFor();
+    },
+  },
+  {
+    name: "edit a student (dialog)", url: "/institution/students", role: "institution",
+    before: async (page) => {
+      await page.getByRole("button", { name: "Edit Nadia Bhunjun", exact: true }).click();
+      await page.getByTestId("student-edit-dialog").waitFor();
+    },
+  },
+  { name: "template editor", url: "/institution/templates/new?starter=classic", role: "institution", exclude: CERTIFICATE, before: (page) => page.locator("[data-testid=template-editor]").waitFor({ state: "attached" }) },
+  {
+    name: "notification panel", url: "/institution/students", role: "institution",
+    before: async (page) => {
+      await page.getByRole("button", { name: /^Notifications/ }).click();
+      await page.locator("[data-notification-item]").first().waitFor();
+    },
+  },
+];
+
+async function openView(page: Page, view: View) {
+  await installMockApi(page, mockState(view.state));
+  if (view.role) await signInAs(page, view.role, view.user);
+  if (view.wallet) await installFakeWallet(page, view.wallet);
+  await page.goto(view.url);
+  await view.before?.(page);
+}
+
+test.describe("axe, WCAG 2.2 AA", () => {
+  // Colours are checked as they end up, not in the middle of a transition.
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+  for (const width of [375, 1440]) {
+    for (const view of views) {
+      test(`${view.name} at ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await openView(page, view);
+        await page.evaluate(() => document.fonts.ready);
+        const builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]);
+        if (view.exclude) builder.exclude(view.exclude);
+        const { violations } = await builder.analyze();
+        expect(violations.map((violation) => `${violation.id}: ${violation.help}\n  ${violation.nodes.slice(0, 4).map((node) => `${node.target.join(" ")} ${node.failureSummary?.split("\n").slice(1, 3).join(" ")}`).join("\n  ")}`)).toEqual([]);
+      });
+    }
+  }
+});
+
+test.describe("nothing scrolls sideways at 375 px", () => {
+  const pages: { url: string; role?: Role }[] = [
+    ...["/", "/login", "/register/institution", "/register/employer", "/verify", ...Object.values(UIDS).map((uid) => `/verify/${uid}`)].map((url) => ({ url })),
+    ...["/student/dashboard", "/student/certificates/cert-1", "/student/certificates/cert-2", "/student/history", "/student/corrections", "/student/notifications", "/student/profile"].map((url) => ({ url, role: "student" as const })),
+    ...["/employer/dashboard", "/employer/bulk", "/employer/history", "/employer/reports"].map((url) => ({ url, role: "employer" as const })),
+    ...["/institution/dashboard", "/institution/students"].map((url) => ({ url, role: "institution" as const })),
+    { url: "/staff/students", role: "institution_staff" },
+  ];
+  for (const { url, role } of pages) {
+    test(url, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await openView(page, { name: url, url, role });
+      await page.waitForLoadState("networkidle");
+      const { scrollWidth, clientWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
+      expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+    });
+  }
+});

@@ -1,13 +1,11 @@
 "use client";
 
-import { ChevronRight, ScanLine } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { AuthSection } from "@/components/AuthSection";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { Field, Input, PasswordInput } from "@/components/ui/Field";
+import { Field, Input } from "@/components/ui/Field";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { ApiError, login as loginRequest } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { ROLE_HOME } from "@/lib/roleHome";
@@ -18,6 +16,7 @@ interface LoginError {
   rateLimited: boolean;
 }
 
+/** The sign-in form alone: the text and links around it are on the page, so they are not shipped as JavaScript. */
 export function LoginForm() {
   const { login } = useAuth();
   const router = useRouter();
@@ -56,27 +55,16 @@ export function LoginForm() {
   }
 
   return (
-    <AuthSection subtitle="For institutions, students, employers and administrators. You will go to your own area." title="Sign in">
-      <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit}>
-        {error && <Alert timer={error.rateLimited} tone="danger"><LeadingSentence text={error.message} /></Alert>}
-        <Field id="email" label="Email">
-          {(control) => <Input {...control} autoComplete="username" className="min-h-11 text-body" name="email" onChange={(event) => { setEmail(event.target.value); setWaitSeconds(0); }} required type="email" value={email} />}
-        </Field>
-        <Field id="password" label="Password">
-          {(control) => <PasswordInput {...control} autoComplete="current-password" className="min-h-11 text-body" name="password" onChange={(event) => setPassword(event.target.value)} required value={password} />}
-        </Field>
-        <Button disabled={waitSeconds > 0} fullWidth loading={isSubmitting} loadingText="Signing in…" size="lg" type="submit" variant="primary">Sign in</Button>
-        <p className="text-code text-neutral-600">Students and staff: use the details your institution gave you. You will set your own password the first time.</p>
-      </form>
-      <div className="mt-6 flex flex-col gap-3 border-t border-neutral-100 pt-5 text-body-sm">
-        <Link className="flex items-center gap-2.5 rounded-lg border border-neutral-200 bg-white px-3.5 py-3 hover:bg-neutral-25" href="/verify">
-          <ScanLine aria-hidden="true" className="size-5 shrink-0 text-brand-700" />
-          <span className="flex-1"><span className="block font-semibold">Verify a certificate</span><span className="text-neutral-600">No account needed</span></span>
-          <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-neutral-600" />
-        </Link>
-        <p className="text-neutral-600">New here? Register as an <Link className="text-link" href="/register/institution">institution</Link> or an <Link className="text-link" href="/register/employer">employer</Link>.</p>
-      </div>
-    </AuthSection>
+    <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit}>
+      {error && <Alert timer={error.rateLimited} tone="danger"><LeadingSentence text={error.message} /></Alert>}
+      <Field id="email" label="Email">
+        {(control) => <Input {...control} autoComplete="username" className="min-h-11 text-body" name="email" onChange={(event) => { setEmail(event.target.value); setWaitSeconds(0); }} required type="email" value={email} />}
+      </Field>
+      <Field id="password" label="Password">
+        {(control) => <PasswordInput {...control} autoComplete="current-password" className="min-h-11 text-body" name="password" onChange={(event) => setPassword(event.target.value)} required value={password} />}
+      </Field>
+      <Button disabled={waitSeconds > 0} fullWidth loading={isSubmitting} loadingText="Signing in…" size="lg" type="submit" variant="primary">Sign in</Button>
+    </form>
   );
 }
 
