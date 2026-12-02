@@ -99,10 +99,19 @@ const shots: Shot[] = [
 
   // Student.
   { name: "student/dashboard", url: "/student/dashboard", role: "student", key: true },
-  { name: "student/certificate", url: "/student/certificates/cert-1", role: "student" },
+  { name: "student/certificate", url: "/student/certificates/cert-1", role: "student", key: true },
   { name: "student/certificate-revoked", url: "/student/certificates/cert-2", role: "student" },
   { name: "student/history", url: "/student/history", role: "student" },
-  { name: "student/corrections", url: "/student/corrections", role: "student" },
+  { name: "student/certificate-being-recorded", url: "/student/certificates/cert-6", role: "student" },
+  { name: "student/corrections", url: "/student/corrections", role: "student", key: true },
+  {
+    name: "student/correction-request", url: "/student/corrections", role: "student",
+    before: async (page) => {
+      await page.locator("[data-corrections-list]").waitFor();
+      await page.getByRole("button", { name: "Request a correction" }).click();
+      await page.getByLabel("What needs correcting").fill("The programme should read Data Analytics, not Data Science.");
+    },
+  },
   { name: "student/notifications", url: "/student/notifications", role: "student" },
   { name: "student/profile", url: "/student/profile", role: "student" },
 

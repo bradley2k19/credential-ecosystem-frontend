@@ -142,6 +142,31 @@ const corrections: Json[] = [
   correction(5, "Ravi Gopaul", "EU-2024-0349", "2026-11-10T10:00:00.000Z", { status: "REJECTED", stage: "rejected", resolutionNote: "The name matches our records.", resolvedAt: "2026-11-12T10:00:00.000Z" }),
 ];
 
+/** What the student signed in as Aisha Ramdin asked for: one in progress, one finished with its replacement, one rejected. */
+const studentCorrections: Json[] = [
+  correction(11, "Aisha Ramdin", "EU-2023-0188", "2026-11-28T06:00:00.000Z", {
+    requestDetails: "My graduation ceremony was on 2 August 2026, not 30 June. Please correct the graduation date.", status: "APPROVED", stage: "approved_awaiting_reissue",
+    resolutionNote: "Confirmed with the ceremony register. We will reissue the certificate this week.", resolvedAt: "2026-12-01T06:15:00.000Z",
+    certificate: { id: "cert-1", certificateUid: UIDS.valid, certificateType: "Bachelor of Science (Honours)", programName: "Computer Science", status: "ACTIVE" },
+  }),
+  correction(12, "Aisha Ramdin", "EU-2023-0188", "2026-08-30T06:00:00.000Z", {
+    requestDetails: "The programme should be Computer Science, not Computing.", status: "APPROVED", stage: "completed", resolutionNote: "Reissued under the correct programme. The original is revoked.", resolvedAt: "2026-09-03T06:00:00.000Z",
+    certificate: { id: "cert-2", certificateUid: UIDS.revoked, certificateType: "Diploma", programName: "Computer Science", status: "REVOKED" },
+    replacement: { id: "cert-1", certificateUid: UIDS.valid, certificateType: "Bachelor of Science (Honours)" },
+  }),
+  correction(13, "Aisha Ramdin", "EU-2023-0188", "2026-06-02T06:00:00.000Z", {
+    requestDetails: "My surname is spelt Ramdin with two letters n, please change it.", status: "REJECTED", stage: "rejected", resolutionNote: "Your name matches your national identity card.", resolvedAt: "2026-06-04T06:00:00.000Z",
+    certificate: { id: "cert-6", certificateUid: UIDS.pending, certificateType: "Certificate in Data Analytics", programName: "Data Science", status: "ACTIVE" },
+  }),
+];
+
+const studentNotifications: Json[] = [
+  ["Your Bachelor of Science (Honours) certificate was verified: valid, by Island Software Ltd.", "VERIFICATION_REQUEST", "2026-12-02T04:04:00.000Z", false],
+  ["Your correction request was approved. Confirmed with the ceremony register.", "CORRECTION_RESOLVED", "2026-12-01T06:15:00.000Z", false],
+  ["Example University issued you a Certificate in Data Analytics certificate in Data Science.", "CERT_ISSUED", "2026-12-01T05:40:00.000Z", true],
+  ["Your Diploma certificate was revoked. Reason: Issued with the wrong programme name.", "CERT_REVOKED", "2026-09-14T07:02:00.000Z", true],
+].map(([message, type, createdAt, isRead], index) => ({ id: `sn-${index + 1}`, message, type, createdAt, isRead, relatedCertificateId: "cert-1", relatedCorrectionRequestId: type === "CORRECTION_RESOLVED" ? "req-11" : null }));
+
 const notifications: Json[] = [
   ["Aisha Ramdin asked for a correction.", "CORRECTION_REQUEST", "2026-12-02T04:04:00.000Z", false],
   ["Your Master of Science for Jean-Luc Moutou was not recorded on the blockchain.", "CERT_ISSUED", "2026-12-01T12:40:00.000Z", false],
@@ -189,6 +214,10 @@ function defaults() {
     issuerStatus: { hasWallet: true, isIssuer: true, walletAddress: WALLET, isVerified: true } as Json,
     staff: { id: "staff-1", fullName: "Mary Jackson", position: "Registrar assistant", email: "records@example.test", isActive: true, mustChangePassword: true, createdAt: "2026-11-30T09:00:00.000Z" } as Json | null,
     corrections: corrections as Json[],
+    studentCorrections: studentCorrections as Json[],
+    studentCertificates: studentCertificates as Json[],
+    studentVerifications: null as Json[] | null,
+    studentNotifications: studentNotifications.map((item) => ({ ...item })) as Json[],
     certificates: certificates as Json[],
     notifications: notifications.map((item) => ({ ...item })) as Json[],
     studentMustChangePassword: false,
@@ -284,23 +313,30 @@ export async function installMockApi(page: Page, state: MockState) {
     }
 
     // ----- Notifications -----
-    if (path === "/api/notifications/unread-count") return reply({ unreadCount: state.notifications.filter((item) => !item.isRead).length });
-    if (path === "/api/notifications/read-all") { state.notifications.forEach((item) => { item.isRead = true; }); return reply({ updated: 1 }); }
+    const mine = () => (new URL(page.url()).pathname.startsWith("/student") ? state.studentNotifications : state.notifications);
+    if (path === "/api/notifications/unread-count") return reply({ unreadCount: mine().filter((item) => !item.isRead).length });
+    if (path === "/api/notifications/read-all") { mine().forEach((item) => { item.isRead = true; }); return reply({ updated: 1 }); }
     if (path === "/api/notifications") {
-      const list = query.get("unread") === "true" ? state.notifications.filter((item) => !item.isRead) : state.notifications;
-      return paged("notifications", list, { unreadCount: state.notifications.filter((item) => !item.isRead).length });
+      const list = query.get("unread") === "true" ? mine().filter((item) => !item.isRead) : mine();
+      return paged("notifications", list, { unreadCount: mine().filter((item) => !item.isRead).length });
     }
     if ((match = path.match(/^\/api\/notifications\/([^/]+)\/read$/))) return reply({ id: match[1], isRead: true });
 
     // ----- Student -----
     if (path === "/api/students/me") return reply({ fullName: "Aisha Ramdin", studentNumber: "EU-2023-0188", programName: "Computer Science", enrollmentYear: 2023, email: USERS.student.email, institutionName: "Example University", notifyOnVerification: true });
-    if (path === "/api/students/me/certificates") return paged("certificates", studentCertificates);
+    if (path === "/api/students/me/certificates") return paged("certificates", state.studentCertificates);
     if ((match = path.match(/^\/api\/students\/me\/certificates\/([^/]+)$/))) {
-      const found = studentCertificates.find((item) => item.id === match![1]);
+      const found = state.studentCertificates.find((item) => item.id === match![1]);
       return found ? reply(found) : reply({ error: "Certificate not found" }, 404);
     }
-    if (path === "/api/students/me/correction-requests") return reply({ correctionRequests: state.corrections.slice(3) });
-    if (path === "/api/students/me/verifications") return paged("verifications", verifications);
+    if (method === "POST" && (match = path.match(/^\/api\/students\/me\/certificates\/([^/]+)\/correction-requests$/))) {
+      const source = state.studentCertificates.find((item) => item.id === match![1])!;
+      const created = correction(20, "Aisha Ramdin", "EU-2023-0188", "2026-12-02T10:00:00.000Z", { requestDetails: body.requestDetails, certificate: { id: source.id, certificateUid: source.certificateUid, certificateType: source.certificateType, programName: source.programName, status: source.status } });
+      state.studentCorrections = [created, ...state.studentCorrections];
+      return reply(created, 201);
+    }
+    if (path === "/api/students/me/correction-requests") return reply({ correctionRequests: state.studentCorrections });
+    if (path === "/api/students/me/verifications") return paged("verifications", state.studentVerifications ?? verifications);
 
     // ----- Institution -----
     if (path === "/api/institutions/me/profile") return reply(state.profile);

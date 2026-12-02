@@ -83,6 +83,22 @@ const views: View[] = [
   { name: "verdict: not found", url: `/verify/${UIDS.notFound}`, before: (page) => page.locator("[data-verdict=not_found]").waitFor() },
   { name: "not a verdict: could not complete", url: `/verify/${UIDS.error}`, before: (page) => page.locator("[data-not-completed]").waitFor() },
   { name: "not a verdict: rate limited", url: `/verify/${UIDS.rateLimited}`, before: (page) => page.locator("[data-rate-limited]").waitFor() },
+  // Student.
+  { name: "student: my certificates", url: "/student/dashboard", role: "student", before: (page) => page.getByRole("main").getByRole("link").first().waitFor() },
+  { name: "student: certificate", url: "/student/certificates/cert-1", role: "student", exclude: CERTIFICATE, before: (page) => page.locator(CERTIFICATE).waitFor(), widths: [375, 900, 1440] },
+  { name: "student: revoked certificate", url: "/student/certificates/cert-2", role: "student", exclude: CERTIFICATE, before: (page) => page.locator(CERTIFICATE).waitFor() },
+  { name: "student: history", url: "/student/history", role: "student", before: (page) => page.locator("[data-check]").first().waitFor() },
+  { name: "student: corrections", url: "/student/corrections", role: "student", before: (page) => page.locator("[data-corrections-list]").waitFor(), widths: [375, 900, 1440] },
+  {
+    name: "student: request a correction", url: "/student/corrections", role: "student",
+    before: async (page) => {
+      await page.locator("[data-corrections-list]").waitFor();
+      await page.getByRole("button", { name: "Request a correction" }).click();
+      await page.getByTestId("correction-request-dialog").waitFor();
+    },
+  },
+  { name: "student: notifications", url: "/student/notifications", role: "student", before: (page) => page.locator("[data-notifications-list]").waitFor() },
+  { name: "student: profile", url: "/student/profile", role: "student", before: (page) => page.getByRole("switch").waitFor() },
   // Institution: the overview, a table page, its forms, and the editor.
   { name: "institution overview", url: "/institution/dashboard", role: "institution", wallet: {}, before: (page) => page.locator("[data-wallet-state=ready]").waitFor() },
   { name: "institution overview, wrong network", url: "/institution/dashboard", role: "institution", wallet: { chainId: "0x1" }, before: (page) => page.locator("[data-wallet-state=wrong_network]").waitFor() },

@@ -578,6 +578,137 @@ test.describe("the Students page", () => {
   });
 });
 
+test.describe("student", () => {
+  test("my certificates: what each one is, in the words students read, and where it leads", async ({ page }) => {
+    const state = mockState();
+    state.studentCertificates = [...state.studentCertificates, { ...state.studentCertificates[0], id: "cert-7", certificateType: "Postgraduate Certificate", onChain: { issue: null, revoke: null } }];
+    await open(page, "/student/dashboard", { role: "student", state });
+    const card = (name: string) => page.getByRole("main").getByRole("link").filter({ hasText: name });
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(4);
+    await expect(card("Bachelor of Science (Honours)")).toContainText("Active");
+    await expect(card("Bachelor of Science (Honours)")).toContainText("On public record");
+    await expect(card("Bachelor of Science (Honours)")).toHaveAttribute("href", "/student/certificates/cert-1");
+    await expect(card("Certificate in Data Analytics")).toContainText("Being recorded");
+    await expect(card("Postgraduate Certificate")).toContainText("Not on public record yet");
+    await expect(card("Postgraduate Certificate")).toContainText("Example University has to record it");
+    await expect(card("Diploma")).toContainText("Revoked");
+    await expect(card("Diploma")).toContainText("Replaced");
+    await expect(card("Diploma")).not.toContainText("public record");
+  });
+
+  test("no page of the student area says “on-chain” or “blockchain”", async ({ page }) => {
+    const state = mockState();
+    await open(page, "/student/dashboard", { role: "student", state });
+    for (const path of ["/student/dashboard", "/student/certificates/cert-1", "/student/certificates/cert-2", "/student/certificates/cert-6", "/student/history", "/student/corrections", "/student/notifications", "/student/profile"]) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+      expect(await page.getByRole("main").innerText(), path).not.toMatch(/on[- ]?chain|blockchain|ledger|pending-chain/i);
+    }
+  });
+
+  test("a certificate: drawn as issued, copied, and downloaded; the drawing enlarges", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await open(page, "/student/certificates/cert-1", { role: "student" });
+    await expect(page.getByRole("heading", { level: 1, name: "Bachelor of Science (Honours)" })).toBeVisible();
+    await expect(page.locator("[data-certificate-page]")).toBeVisible();
+    await expect(page.getByRole("img", { name: /^QR code linking to the verification page/ }).first()).toBeVisible();
+    await page.getByRole("button", { name: "Copy verification link" }).click();
+    await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(new RegExp(`/verify/${UIDS.valid}$`));
+    await expect(page.getByLabel("Verification link")).toHaveValue(new RegExp(`/verify/${UIDS.valid}$`));
+
+    await page.getByRole("button", { name: "Enlarge" }).click();
+    await expect(page.getByRole("dialog", { name: "Certificate as issued by Example University" })).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    const download = page.waitForEvent("download", { timeout: 60_000 });
+    await page.getByRole("button", { name: "Download PDF" }).click();
+    expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
+    // An approved request is already waiting, so another cannot be sent.
+    await expect(page.locator("[data-correction-status=approved_awaiting_reissue]")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Request (a|another) correction/ })).toHaveCount(0);
+  });
+
+  test("a revoked certificate: the reason, the corrected one, and no download", async ({ page }) => {
+    await open(page, "/student/certificates/cert-2", { role: "student" });
+    await expect(page.getByText("Reason: Issued with the wrong programme name.")).toBeVisible();
+    await expect(page.getByText("Anyone who checks it sees that it is revoked.")).toBeVisible();
+    await expect(page.locator("[data-revoked-stamp]")).toBeVisible();
+    const download = page.getByRole("button", { name: "Download PDF" });
+    await expect(download).toBeDisabled();
+    await expect(download).toHaveAccessibleDescription(/It cannot be downloaded/);
+    await page.getByRole("link", { name: "A corrected certificate replaces this one" }).click();
+    await page.waitForURL("**/student/certificates/cert-1");
+    await expect(page.getByRole("heading", { level: 1, name: "Bachelor of Science (Honours)" })).toBeVisible();
+    await expect(page.getByText("Reason: Issued with the wrong programme name.")).toHaveCount(0);
+  });
+
+  test("corrections: one request in full at a time, with its progress", async ({ page }) => {
+    await open(page, "/student/corrections?request=req-12", { role: "student" });
+    const request = (id: string) => page.locator(`[data-correction-request="${id}"]`);
+    const step = (id: string, name: string) => request(id).getByRole("listitem").filter({ hasText: name });
+    await expect(request("req-12").getByRole("button")).toHaveAttribute("aria-expanded", "true");
+    await expect(step("req-12", "Completed")).toContainText("done");
+    await expect(request("req-12").getByRole("link", { name: "Corrected certificate" })).toBeVisible();
+
+    await request("req-11").getByRole("button").click();
+    await expect(request("req-12").getByRole("button")).toHaveAttribute("aria-expanded", "false");
+    await expect(request("req-12").getByRole("link", { name: "Corrected certificate" })).toBeHidden();
+    await expect(step("req-11", "Approved")).toContainText("1 Dec 2026");
+    await expect(step("req-11", "Corrected certificate issued")).toHaveAttribute("aria-current", "step");
+    await expect(step("req-11", "Corrected certificate issued")).toContainText("Waiting for your institution");
+    await request("req-13").getByRole("button").click();
+    await expect(request("req-13").getByRole("listitem")).toHaveText([/^Sent/, /^Rejected/]);
+  });
+
+  test("corrections: asking from the list offers only certificates that can be corrected", async ({ page }) => {
+    const state = await open(page, "/student/corrections", { role: "student" });
+    await page.getByRole("button", { name: "Request a correction" }).click();
+    const dialog = page.getByTestId("correction-request-dialog");
+    // The degree has an approved request and the diploma is revoked: only the rejected one can be asked for again.
+    await expect(dialog).toContainText("For Certificate in Data Analytics, Data Science");
+    await dialog.getByLabel("What needs correcting").fill("The programme should read Data Analytics, not Data Science.");
+    await dialog.getByRole("button", { name: "Send request" }).click();
+    await expect(dialog).toHaveCount(0);
+    expect(state.calls.filter((call) => call.method === "POST").map((call) => call.path)).toEqual(["/api/students/me/certificates/cert-6/correction-requests"]);
+    const created = page.locator("[data-correction-request]").first();
+    await expect(created.getByRole("button")).toHaveAttribute("aria-expanded", "true");
+    await expect(created).toContainText("The programme should read Data Analytics");
+
+    await page.getByRole("button", { name: "Request a correction" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "There is no certificate to correct" })).toBeVisible();
+  });
+
+  test("verification history: who, what they saw, and paging", async ({ page }) => {
+    const state = mockState();
+    state.studentVerifications = Array.from({ length: 24 }, (_, index) => ({ id: `check-${index}`, result: index === 1 ? "PENDING_CHAIN" : "VALID", method: index % 2 ? "MANUAL_ID" : "QR", verifiedAt: new Date(Date.UTC(2026, 11, 2, 10, 32) - index * 86_400_000).toISOString(), certificate: { certificateUid: UIDS.valid, certificateType: "Bachelor of Science (Honours)" }, verifiedBy: index % 2 ? "Anonymous" : "Island Software Ltd" }));
+    await open(page, "/student/history", { role: "student", state });
+    const rows = page.locator("[data-check]");
+    await expect(rows).toHaveCount(20);
+    await expect(page.getByText("24 checks")).toBeVisible();
+    await expect(rows.nth(0)).toContainText("Island Software Ltd");
+    await expect(rows.nth(0)).toContainText("Scanned the QR code");
+    await expect(rows.nth(0)).toContainText("2 Dec 2026, 14:32 MUT");
+    await expect(rows.nth(1)).toContainText("Anonymous");
+    await expect(rows.nth(1)).toContainText("Not yet confirmed");
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(rows).toHaveCount(4);
+  });
+
+  test("a list that cannot be loaded says so and is tried again", async ({ page }) => {
+    await installMockApi(page, mockState());
+    await signInAs(page, "student");
+    let fail = true;
+    await page.route("**/api/students/me/certificates?*", (route) => fail ? route.fulfill({ status: 503, json: { error: "Database unreachable" }, headers: { "access-control-allow-origin": "*" } }) : route.fallback());
+    await page.goto("/student/dashboard");
+    await expect(page.getByRole("alert").filter({ hasText: "Your certificates could not be loaded" })).toContainText("Database unreachable");
+    fail = false;
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(3);
+  });
+});
+
 test.describe("signing in", () => {
   test("after too many attempts: the wait is shown and the button waits; another account can be tried", async ({ page }) => {
     const state = mockState({ loginRateLimited: true });
