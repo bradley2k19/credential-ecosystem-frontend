@@ -27,6 +27,7 @@ const publicAccents = [
   ["navy", "Hero bands, side panels"],
   ["brass", "Rules, large numerals, guilloche. Never text below 24 px."],
   ["brass-light", "Text on navy (8.5 : 1)"],
+  ["brass-dark", "Small labels on parchment and white"],
   ["parchment", "Public page background"],
 ];
 
