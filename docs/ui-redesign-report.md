@@ -9,7 +9,8 @@ Kept up to date during the work, so that a new session can resume from this file
 | 1. Audit, bundle baseline, "before" screenshots | Done (2 December 2026) |
 | 2. Checkpoint 1 | Approved by the owner on 2 December 2026, with one change: a navy navigation sidebar (decision 14), also approved |
 | 3a. Public pages | Done (2 December 2026): Home, Verify entry, both register pages with their success states, the forced password change, the QR scanner dialog, and a page for addresses that do not exist |
-| 3b. Student → employer → institution → staff → admin | Not started. Student is next |
+| 3b. Student | Done (2 December 2026): My certificates, the certificate, verification history, corrections, notifications, profile. The institution's Notifications page is the same component, so it is done too |
+| 3c. Employer → institution → staff → admin | Not started. Employer is next |
 | 4. Final pass | Not started |
 
 Branch: `ui-redesign` (local only, never pushed). `main` is untouched.
@@ -93,15 +94,15 @@ The code is the source of truth. "Handled" says what this redesign does about it
 
 Every Playwright suite runs against the production build (`npm run build`, `npm start`), with the mocked API; no test touched the real backend.
 
-| Check | `main` | Checkpoint 1 | Public pages |
-| --- | --- | --- | --- |
-| ESLint, TypeScript | Pass | Pass, also at each commit | Pass |
-| Production build | Pass | Pass | Pass |
-| `notifications-corrections`, `bulk-reports-scanner`, `staff-forced-password` | 39 of 39 | 39 of 39 | 40 of 40, with one new test |
-| `template-editor-sweep` (mock mode) | 2 of 2 | 2 of 2, with the same limits on commits and renders | 2 of 2 |
-| `redesign` (new): verdicts, sidebar rules, wallet states, Students, sign in, `/design-system` is 404; since the navy sidebar also its colours and every focus ring; since the public pages also starting a check, registering and the first password | | 30 of 30 | 37 of 37 |
-| `accessibility` (new): axe, WCAG 2.2 A and AA, on 22 views at 375 and 1440 px, and the navigation of the five roles as a sidebar, a rail and a phone menu; no sideways scroll at 375 px on 28 addresses; since the public pages also their problems, success states, menu and scanner | | 87 of 87 | 98 of 98 |
-| Total | 41 of 41 | 158 of 158 (140 of 140 before the navy sidebar) | 177 of 177 |
+| Check | `main` | Checkpoint 1 | Public pages | Student |
+| --- | --- | --- | --- | --- |
+| ESLint, TypeScript | Pass | Pass, also at each commit | Pass | Pass |
+| Production build | Pass | Pass | Pass | Pass |
+| `notifications-corrections`, `bulk-reports-scanner`, `staff-forced-password` | 39 of 39 | 39 of 39 | 40 of 40, with one new test | 40 of 40, no selector changed |
+| `template-editor-sweep` (mock mode) | 2 of 2 | 2 of 2, with the same limits on commits and renders | 2 of 2 | 2 of 2 |
+| `redesign` (new): verdicts, sidebar rules, wallet states, Students, sign in, `/design-system` is 404; since the navy sidebar also its colours and every focus ring; since the public pages also starting a check, registering and the first password | | 30 of 30 | 37 of 37 | 45 of 45 |
+| `accessibility` (new): axe, WCAG 2.2 A and AA, on 22 views at 375 and 1440 px, and the navigation of the five roles as a sidebar, a rail and a phone menu; no sideways scroll at 375 px on 28 addresses; since the public pages also their problems, success states, menu and scanner | | 87 of 87 | 98 of 98 | 116 of 116 |
+| Total | 41 of 41 | 158 of 158 (140 of 140 before the navy sidebar) | 177 of 177 | 203 of 203 |
 
 Notes:
 
@@ -181,6 +182,26 @@ What is left: 0.8 kB on `/login`, 0.5 kB on `/register/*`, 1.6 kB on `/`. Nothin
 22. **The sample certificate and its QR code are drawings.** The code is made of fixed squares and cannot be scanned.
 23. **A page for addresses that do not exist**, in the calm frame. Next's own one follows the computer's colour scheme, so it is black on a computer in dark mode.
 
+24. **The student boards also show things the API does not give.** What was done instead:
+
+    | Board | Fact | The page |
+    | --- | --- | --- |
+    | Small pictures of each certificate | The list has no design; each would need its own request and the renderer | The same simple drawing on every card (not on phones, as on the phone board). The real one is on the certificate's page |
+    | "Issued to Aisha Ramdin by Example University" | The list has no student name | "Open a certificate to download it, share it or ask for a correction." Each card names its institution |
+    | "Revoked on 3 September", "Replaced … on 14 Sep" | No revocation date is returned | The reason and the link to the corrected certificate, without a date |
+    | "Not on public record yet (with the institution's contact)" (ADDENDUM §5) | Students are not given any contact details | The institution's name, and "ask them if it takes more than a day" |
+    | A filter by certificate on the history | The API has none | Left out |
+    | "Bulk check" as a way of checking | Stored like a typed ID | "Entered the ID" |
+    | Subjects such as "graduation date" for a correction | Requests are free text only | The certificate and its programme |
+    | Date of birth on the profile | Not returned to the student | Left out |
+    | "Update password", "At least 12 characters" | The rule is 8 | "Change password", with the two live rules |
+
+25. **Corrections are one set of elements in two layouts.** From 1024 px the list is beside the chosen request, as on the board. Below that the details open under their request, one at a time.
+26. **Asking for a correction also from the Corrections page**, as on the board. It offers only the active certificates without an open request (the server's own rule). The certificate's page keeps its button.
+27. **The stage names for students stay** ("Waiting for the institution", "Approved, being reissued"), with the board's colours and icons. They say who has to act, and a test asserts them.
+28. **A check has one neutral icon in the notifications**, not a green tick: the notification does not carry its result as data, and a green tick next to "revoked" would be wrong.
+29. **The QR code is 132 px**, larger than on the board (92 px), so that it can be scanned from a phone's screen.
+
 ## 5. Changes to behaviour or behaviour-adjacent code
 
 None of these files changed: `api.ts`, `session.ts`, `AuthContext`, `wallet.ts`, `contract.ts`, `onChain.ts`, `liveCounts.ts`, `useWorkspaceGuard.ts`, `CertificateRenderer`, `ScaledCertificate`, the PDF export and the QR code generation. No route URL changed.
@@ -208,6 +229,12 @@ None of these files changed: `api.ts`, `session.ts`, `AuthContext`, `wallet.ts`,
 | An employer is told that the account is ready, not "awaiting verification" | It is ready at once |
 | Forced password change: the rules are ticked while typing. As before, passwords are never kept in component state, only whether each rule is met. The same form on the student profile and the staff account has the new look | ChangePassword board |
 | The calm frame now belongs to `/verify/[certificateUid]` only, because `/verify` has the navy one | ADDENDUM §4 |
+| My certificates also reads the student's correction requests, to say "Replaced" on a revoked certificate. The list is complete without it | Student dashboard board |
+| A certificate's page draws the certificate with the component of the verification result: it appears after the page, has "Enlarge", and shows the REVOKED stamp. The PDF is made as before | Student board; brief §3.2, rule 8 |
+| A problem while drawing no longer empties the page: the details, the link and the actions stay | Same protection as on results |
+| Going from a revoked certificate to its corrected one starts the page again | The old certificate stayed on screen until the new one had loaded |
+| Lists that fail to load have "Try again" | Brief §5 |
+| Results in the student's history say "Not yet confirmed" instead of "Pending chain"; the certificate pills use the words of ADDENDUM §5 | ADDENDUM §5 |
 | Results are marked `noindex`; page titles say what the page is | A result page carries a person's name |
 | `AssetImage`, `StudentCertificates`: no change except one `relative` class on the student's table, which stopped `/student/dashboard` from scrolling sideways | Brief §3.2, rule 1 |
 
@@ -244,6 +271,9 @@ Every assertion is kept. Only names and places changed:
 | Institution registered | The same text as for employers | "Welcome, [institution]." · "You are awaiting verification by the platform administrator. We do not send emails: once it is done, your institution is marked as verified when you sign in." · what can be done meanwhile |
 | First password | "Choose a new password" · "You are using a temporary password. Choose your own to continue." | "Choose your own password" · "You signed in with a temporary password from your institution, so you need to set your own before you continue." |
 | Scanner, privacy | "The code is read on this device; nothing is uploaded." | "The code is read on this device and nothing is uploaded. The camera stops as soon as you close this." |
+| On-chain state (student) | "Confirmed on blockchain" · "Pending confirmation" · "Not yet recorded" | "On public record" · "Being recorded" · "Not on public record yet" |
+| Not recorded yet (student, certificate) | "Blockchain confirmation is still pending, so the verification page may show “pending” until it completes. You can still view and share this certificate." | "Being recorded. Usually takes a few minutes. Until then, checks show “Not yet confirmed”. You can still view and share this certificate." When it failed or is missing: "Not on public record yet. … [Institution] has to record it: ask them if it takes more than a day." |
+| Revoked (student, certificate) | "This certificate has been revoked by the institution." · the reason · "This certificate has been revoked and cannot be downloaded." | "This certificate was revoked by [institution]." · the reason · "Anyone who checks it sees that it is revoked. It cannot be downloaded, so that an invalid copy cannot circulate." |
 | One-time password (students) | "Student account created. Save this temporary password now; it will not be shown again." · "Share it with the student securely. They must change it when they first sign in." · "Dismiss password" | "Share this securely. They must change it when they first sign in. It will not be shown again." · "I have copied it" |
 | Changes affect future only (student) | Unchanged | Unchanged |
 | QR notice, signature authorisation, revocation, one-time password (staff) | Unchanged so far | At the institution stage |
@@ -272,10 +302,11 @@ Every assertion is kept. Only names and places changed:
 
 - After: `docs/screenshots/<role>/<page>-<width>.png`, for the pages of this checkpoint: `public/login*`, `public/verify-*`, `institution/overview*`, `institution/students*`, `institution/notifications-panel`, `design-system/style-guide`. All were retaken with the navy navigation. `<role>/navigation` shows it for each role, as the sidebar (1440 px) and as the phone menu (375 px); the 768 px shots show the rail. The other pages are not retaken: they still have their old content.
 - Public pages: `public/home`, `public/verify`, `public/verify-scanner`, `public/register-institution` (also `-problems` and `-done`), `public/register-employer`, `public/change-password`, `public/no-such-page`. The other public ones were retaken too.
+- Student: `student/*`, all pages, with `certificate-being-recorded` and `correction-request`. `institution/notifications` was retaken with the shared page.
 - Before: the same names under `docs/screenshots/before/`. Their right edge is cut by 15 px on long pages, the width of the scroll bar.
 
 ## 10. What comes next
 
-The student pages. Boards: `StudentDashDesktop`, `StudentDesktop`, `StudentHistoryDesktop`, `StudentCorrectionsDesktop`, `StudentNotificationsDesktop`, `StudentProfileDesktop`, `StudentPhones`. Students never read the word "on-chain". Then employer (with the lower-case IDs, and the scan button's name), institution (Certificates, Profile, Templates and the editor last), staff, administrator, and the final pass.
+The employer pages. Boards: `EmployerVerify`, `EmployerBulk`, `EmployerBulkDialog`, `EmployerHistory`, `EmployerReports`, `EmployerPhones`. To do there: put IDs in lower case before they are sent (also in bulk verification), name the scan button "Scan the QR code", and load the scanner only when it is opened. Then institution (Certificates, Profile, Templates and the editor last), staff, administrator, and the final pass.
 
 To resume: check out `ui-redesign`, read this file and `docs/design-system.md`, run `npm install`, then `npm run dev` and open `/design-system`.

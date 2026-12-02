@@ -40,9 +40,9 @@ In `src/components/ui/`, one family per file, all at module scope.
 | Component | Use it for |
 | --- | --- |
 | `Button`, `ButtonLink`, `IconButton` | An action; a link that looks like one; an icon with a required `label`. One primary per area. `navy`, `onNavy`, `onNavyOutline` and the size `xl` are for public pages |
-| `Field` with `Input`, `Textarea`, `Select`, `PasswordInput`; `SearchInput` | Every form row. `Field` connects label, hint and error |
+| `Field` with `Input`, `Textarea`, `Select`, `PasswordInput`; `SearchInput`; `Switch` | Every form row. `Field` connects label, hint and error |
 | `ErrorSummary` | On top of a long form: how many problems there are, each leading to its field |
-| `StatusPill` | Every status. The sets are in one table in the file; add a status there, never inline |
+| `StatusPill` | Every status. The sets are in one table in the file; add a status there, never inline. `label` words a status for one audience |
 | `Alert` | A message on the page, announced according to its tone |
 | `Card`, `CardHeader`, `PageHeader`, `StatCard`, `KeyValueList` | Page structure. Every signed-in page starts with `PageHeader` |
 | `DataTable`, `Pagination` | Lists. The table becomes cards below 768 px |
@@ -52,9 +52,9 @@ In `src/components/ui/`, one family per file, all at module scope.
 | `Skeleton`, `EmptyState`, `ErrorState`, `Stepper` | The states of a list; a flow with several confirmations |
 | `SidebarNav`, `IdentityCard` | The navigation on navy, in its three forms (`expanded`, `rail`, `touch`). Used by `AppShell` |
 | `Logo` | The only way to show the logo. `tone="white"` on navy |
-| Later | Checkbox, Radio, Segmented control, Switch, Slider, ColorField, FilterBar, DateRangeFilter, Tabs, Accordion, Dropdown menu, Toast, ImagePicker |
+| Later | Checkbox, Radio, Segmented control, Slider, ColorField, FilterBar, DateRangeFilter, Tabs, Accordion, Dropdown menu, Toast, ImagePicker |
 
-Product components built on them: `AppShell` (with `SessionCheck`), `NotificationBell`, `VerificationResult` and `VerificationRequestError`, `WalletStatusCard`, `ChangePasswordForm`, `QrScannerDialog`.
+Product components built on them: `AppShell` (with `SessionCheck`), `NotificationBell`, `VerificationResult` and `VerificationRequestError`, `WalletStatusCard`, `ChangePasswordForm`, `QrScannerDialog`, `NotificationsPage`, `CorrectionStageBadge`, `CorrectionRequestDialog`, `StudentCertificatePills`, and `VerifiedCertificate` (the drawn certificate with its stamp and "Enlarge"; always lazy, inside an `ErrorBoundary`).
 
 ### Public pages (`src/components/public/`)
 

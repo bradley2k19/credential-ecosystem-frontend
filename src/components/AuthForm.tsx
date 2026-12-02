@@ -1,8 +1,8 @@
 "use client";
 
+import { CircleAlert, Timer } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { PasswordInput } from "@/components/ui/PasswordInput";
@@ -54,9 +54,16 @@ export function LoginForm() {
     } finally { setIsSubmitting(false); }
   }
 
+  const ErrorIcon = error?.rateLimited ? Timer : CircleAlert;
   return (
     <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit}>
-      {error && <Alert timer={error.rateLimited} tone="danger"><LeadingSentence text={error.message} /></Alert>}
+      {/* Looks like Alert, without its other tones and icons: this page has almost nothing left of its budget. */}
+      {error && (
+        <div className="flex items-start gap-2.5 rounded-lg border border-danger-100 bg-danger-50 px-3.5 py-3 text-body-sm text-danger-900" role="alert">
+          <ErrorIcon aria-hidden="true" className="mt-px size-[18px] shrink-0 text-danger-700" />
+          <p className="min-w-0 wrap-anywhere"><LeadingSentence text={error.message} /></p>
+        </div>
+      )}
       <Field id="email" label="Email">
         {(control) => <Input {...control} autoComplete="username" className="min-h-11 text-body!" name="email" onChange={(event) => { setEmail(event.target.value); setWaitSeconds(0); }} required type="email" value={email} />}
       </Field>
