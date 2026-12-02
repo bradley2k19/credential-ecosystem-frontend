@@ -1,9 +1,9 @@
 "use client";
 
-import { Award, Bell, FilePenLine, History, UserRound } from "lucide-react";
+import { Bell, FileCheck, History, PenLine, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode } from "react";
-import { AppShell, type ShellNavItem } from "@/components/AppShell";
+import { AppShell, SessionCheck, type ShellNavItem } from "@/components/AppShell";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspaceGuard } from "@/lib/useWorkspaceGuard";
@@ -12,9 +12,7 @@ import { unreadNotifications } from "@/lib/liveCounts";
 export default function StudentLayout({ children }: { children: ReactNode }) {
   const user = useWorkspaceGuard("student");
 
-  if (!user) {
-    return <main className="flex min-h-screen items-center justify-center text-slate-600">Checking your student session...</main>;
-  }
+  if (!user) return <SessionCheck />;
 
   // The live counts are only read (and polled) once the session is confirmed to be a student's.
   return <StudentShell email={user.email}>{children}</StudentShell>;
@@ -26,10 +24,10 @@ function StudentShell({ email, children }: { email: string; children: ReactNode 
   const unread = unreadNotifications.useCount();
 
   const navigation: ShellNavItem[] = [
-    { label: "My certificates", href: "/student/dashboard", icon: Award, activeUnder: ["/student/certificates"] },
-    { label: "Corrections", href: "/student/corrections", icon: FilePenLine },
-    { label: "Notifications", href: "/student/notifications", icon: Bell, badge: unread, badgeLabel: "unread" },
+    { label: "My certificates", href: "/student/dashboard", icon: FileCheck, activeUnder: ["/student/certificates"] },
     { label: "Verification history", href: "/student/history", icon: History },
+    { label: "Corrections", href: "/student/corrections", icon: PenLine },
+    { label: "Notifications", href: "/student/notifications", icon: Bell, badge: unread, badgeLabel: "unread" },
     { label: "Profile", href: "/student/profile", icon: UserRound },
   ];
 
@@ -40,14 +38,12 @@ function StudentShell({ email, children }: { email: string; children: ReactNode 
 
   return (
     <AppShell
-      brand={{ name: "Credential ecosystem" }}
       email={email}
       homeHref="/student/dashboard"
       items={navigation}
       navigationLabel="Student navigation"
       onLogout={handleLogout}
-      toolbar={(placement) => <NotificationBell placement={placement} role="student" />}
-      workspaceLabel="Student workspace"
+      toolbar={<NotificationBell role="student" />}
     >
       {children}
     </AppShell>

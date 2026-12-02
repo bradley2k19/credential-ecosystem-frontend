@@ -3,7 +3,7 @@
 import { ChartColumn, History, ListChecks, ScanSearch } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode } from "react";
-import { AppShell, type ShellNavItem } from "@/components/AppShell";
+import { AppShell, SessionCheck, type ShellNavItem } from "@/components/AppShell";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspaceGuard } from "@/lib/useWorkspaceGuard";
 
@@ -24,19 +24,17 @@ export default function EmployerLayout({ children }: { children: ReactNode }) {
     router.replace("/login");
   }
 
-  if (!user) {
-    return <main className="flex min-h-screen items-center justify-center text-slate-600">Checking your employer session...</main>;
-  }
+  if (!user) return <SessionCheck />;
 
   return (
     <AppShell
-      brand={{ name: "Credential ecosystem" }}
       email={user.email}
       homeHref="/employer/dashboard"
+      // No endpoint returns the company's name, so the card shows the account.
+      identity={{ name: user.email, detail: "Employer" }}
       items={navigation}
       navigationLabel="Employer navigation"
       onLogout={handleLogout}
-      workspaceLabel="Employer workspace"
     >
       {children}
     </AppShell>

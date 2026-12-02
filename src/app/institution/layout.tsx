@@ -1,9 +1,9 @@
 "use client";
 
-import { Award, Bell, Building2, ChartColumn, FilePenLine, GraduationCap, LayoutDashboard, LayoutTemplate, ShieldCheck, UsersRound } from "lucide-react";
+import { Activity, Bell, Building2, ChartColumn, FileCheck, LayoutDashboard, LayoutTemplate, PenLine, UserRound, UsersRound } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode } from "react";
-import { AppShell, type ShellNavItem } from "@/components/AppShell";
+import { AppShell, SessionCheck, type ShellNavItem } from "@/components/AppShell";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspaceGuard } from "@/lib/useWorkspaceGuard";
@@ -13,24 +13,22 @@ import { pendingCorrections, unreadNotifications } from "@/lib/liveCounts";
 function institutionNavigation(pending: number, unread: number): ShellNavItem[] {
   return [
     { label: "Overview", href: "/institution/dashboard", icon: LayoutDashboard },
-    { label: "Profile", href: "/institution/profile", icon: Building2 },
-    { label: "Templates", href: "/institution/templates", icon: LayoutTemplate },
-    { label: "Students", href: "/institution/students", icon: GraduationCap },
-    { label: "Certificates", href: "/institution/certificates", icon: Award },
-    { label: "Corrections", href: "/institution/corrections", icon: FilePenLine, badge: pending, badgeLabel: "waiting" },
-    { label: "Notifications", href: "/institution/notifications", icon: Bell, badge: unread, badgeLabel: "unread" },
-    { label: "Verification activity", href: "/institution/verifications", icon: ShieldCheck },
-    { label: "Reports", href: "/institution/reports", icon: ChartColumn },
-    { label: "Staff", href: "/institution/staff", icon: UsersRound },
+    { group: "Issue", label: "Certificates", href: "/institution/certificates", icon: FileCheck },
+    { group: "Issue", label: "Templates", href: "/institution/templates", icon: LayoutTemplate },
+    { group: "Issue", label: "Corrections", href: "/institution/corrections", icon: PenLine, badge: pending, badgeLabel: "waiting", badgeTone: "warning" },
+    { group: "People", label: "Students", href: "/institution/students", icon: UsersRound },
+    { group: "People", label: "Staff", href: "/institution/staff", icon: UserRound },
+    { group: "Insights", label: "Verification activity", href: "/institution/verifications", icon: Activity },
+    { group: "Insights", label: "Reports", href: "/institution/reports", icon: ChartColumn },
+    { group: "Settings", label: "Profile", href: "/institution/profile", icon: Building2 },
+    { group: "Settings", label: "Notifications", href: "/institution/notifications", icon: Bell, badge: unread, badgeLabel: "unread" },
   ];
 }
 
 export default function InstitutionLayout({ children }: { children: ReactNode }) {
   const user = useWorkspaceGuard("institution");
 
-  if (!user) {
-    return <main className="flex min-h-screen items-center justify-center text-slate-600">Checking your institution session...</main>;
-  }
+  if (!user) return <SessionCheck />;
 
   // The profile is only fetched once the session is confirmed to be an institution.
   return (
@@ -48,8 +46,7 @@ function InstitutionShell({ email, children }: { email: string; children: ReactN
   // Polled while the workspace is open, visible and in use (every 2 minutes, and when the tab regains focus).
   const pending = pendingCorrections.useCount();
   const unread = unreadNotifications.useCount();
-  // The template editor (/institution/templates/new and /institution/templates/<id>) needs the whole width:
-  // it shows the sidebar as the icon rail and fills the window below its own top bar.
+  // The template editor (/institution/templates/new and /institution/templates/<id>) needs the whole window.
   const isEditorRoute = /^\/institution\/templates\/[^/]+$/.test(pathname);
 
   function handleLogout() {
@@ -59,17 +56,20 @@ function InstitutionShell({ email, children }: { email: string; children: ReactN
 
   return (
     <AppShell
-      brand={{ name: profile?.name ?? "Credential ecosystem", logoPath: profile?.logoUrl }}
-      contentClassName={isEditorRoute ? "mx-auto max-w-5xl lg:max-w-none" : undefined}
       email={email}
-      forceRail={isEditorRoute}
       homeHref="/institution/dashboard"
+      identity={{
+        name: profile?.name ?? "Your institution",
+        detail: !profile ? "Institution" : profile.isVerified ? "Verified institution" : "Awaiting verification",
+        detailTone: profile?.isVerified ? "success" : "default",
+        logoPath: profile?.logoUrl,
+        colour: profile?.brandColor,
+      }}
       items={institutionNavigation(pending, unread)}
-      mainClassName={isEditorRoute ? "min-w-0 flex-1 px-4 py-8 lg:p-4" : undefined}
       navigationLabel="Institution navigation"
       onLogout={handleLogout}
-      toolbar={(placement) => <NotificationBell placement={placement} role="institution" />}
-      workspaceLabel="Institution workspace"
+      toolPage={isEditorRoute}
+      toolbar={<NotificationBell role="institution" />}
     >
       {children}
     </AppShell>
