@@ -47,7 +47,7 @@ export function PublicVerifyForm({ initialUid = "", onSameUid, stacked = false }
   return (
     <>
       <form className="flex flex-col gap-3" noValidate onSubmit={handleSubmit}>
-        <Field error={validationError} hint={stacked ? undefined : "It is printed under the QR code on the certificate."} id="public-certificate-uid" label="Certificate ID">
+        <Field error={validationError} hint={stacked ? undefined : "It is printed near the QR code on the certificate."} id="public-certificate-uid" label="Certificate ID">
           {(control) => (
             <Input
               {...control}

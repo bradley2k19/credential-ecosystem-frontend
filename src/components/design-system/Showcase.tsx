@@ -36,7 +36,7 @@ const contents = [
 /** Every token and component in every state, with usage notes. Development only: see app/design-system/page.tsx. */
 export function Showcase() {
   return (
-    <main className="mx-auto flex max-w-(--content-max) flex-col gap-10 px-4 py-8 md:p-10">
+    <main className="mx-auto flex w-full max-w-(--content-max) flex-col gap-10 px-4 py-8 md:p-10">
       <PageHeader description="Every token and component, in every state. This page exists only in development." title="Testamur design system" />
       <nav aria-label="Contents" className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm">{contents.map(([id, label]) => <a className="text-link" href={`#${id}`} key={id}>{label}</a>)}</nav>
       <Foundations />
