@@ -1,0 +1,79 @@
+import { clsx } from "clsx";
+import type { CSSProperties, ReactNode } from "react";
+import { Skeleton } from "@/components/ui/states";
+
+export interface Column<Row> {
+  id: string;
+  header: string;
+  /** The header is read out but not shown (for the actions column). */
+  headerHidden?: boolean;
+  cell: (row: Row) => ReactNode;
+  align?: "end";
+  /** Classes for the cell; use md: for the table and max-md: for the phone card, where a cell fills a line by default. */
+  className?: string;
+}
+
+/**
+ * A table that becomes a list of cards below 768 px, with the same fields in the same order. There is one set of
+ * elements, not two: only the display changes, so every row exists once for screen readers and for tests. The explicit
+ * roles keep it a table for assistive technology when the display is no longer a table's.
+ *
+ * A table wider than its card scrolls inside it; the page itself never scrolls sideways.
+ */
+export function DataTable<Row>({ caption, columns, rows, rowKey, rowProps, minWidth = 720, loading = false, skeletonRows = 8, highlightedKey }: {
+  /** What the table lists, for screen readers. */
+  caption: string;
+  columns: Column<Row>[];
+  rows: Row[];
+  rowKey: (row: Row) => string;
+  /** data-* attributes of a row. */
+  rowProps?: (row: Row) => Record<`data-${string}`, string>;
+  minWidth?: number;
+  loading?: boolean;
+  skeletonRows?: number;
+  /** The row that has just been added or changed. */
+  highlightedKey?: string;
+}) {
+  const cellClass = (column: Column<Row>) => clsx("md:px-4 md:py-3 max-md:basis-full", column.align === "end" && "md:text-right", column.className);
+  return (
+    <div aria-busy={loading || undefined} className="relative overflow-x-auto">
+      {loading && <p className="sr-only" role="status">Loading: {caption}</p>}
+      <table aria-label={caption} className="w-full border-collapse text-left text-body-sm max-md:block md:min-w-(--table-min)" role="table" style={{ "--table-min": `${minWidth}px` } as CSSProperties}>
+        <thead className="max-md:sr-only" role="rowgroup">
+          <tr role="row">
+            {columns.map((column) => (
+              <th className={clsx("border-b border-neutral-100 bg-neutral-25 px-4 py-2.5 text-caption font-semibold whitespace-nowrap text-neutral-600", column.align === "end" && "text-right")} key={column.id} role="columnheader" scope="col">
+                {column.headerHidden ? <span className="sr-only">{column.header}</span> : column.header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="max-md:block" role="rowgroup">
+          {loading
+            ? Array.from({ length: skeletonRows }, (_, index) => (
+              <tr aria-hidden="true" className="border-b border-neutral-50 last:border-b-0 max-md:flex max-md:flex-wrap max-md:gap-y-2.5 max-md:border-neutral-100 max-md:px-4 max-md:py-5" key={index}>
+                {columns.map((column, position) => (
+                  <td className="max-md:basis-full md:px-4 md:py-[22px]" key={column.id}>
+                    <Skeleton className={clsx("h-3", column.headerHidden ? "w-10" : position > 0 ? "w-3/5" : index % 2 ? "w-4/5" : "w-11/12")} />
+                  </td>
+                ))}
+              </tr>
+            ))
+            : rows.map((row) => {
+              const key = rowKey(row);
+              return (
+                <tr
+                  className={clsx("border-b border-neutral-50 align-top last:border-b-0 max-md:flex max-md:flex-wrap max-md:gap-x-1.5 max-md:gap-y-1 max-md:border-neutral-100 max-md:px-4 max-md:py-4", key === highlightedKey ? "bg-brand-50" : "hover:bg-neutral-25")}
+                  key={key}
+                  role="row"
+                  {...rowProps?.(row)}
+                >
+                  {columns.map((column) => <td className={cellClass(column)} key={column.id} role="cell">{column.cell(row)}</td>)}
+                </tr>
+              );
+            })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

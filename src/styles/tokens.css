@@ -1,0 +1,102 @@
+/*
+ * Testamur design tokens: the single source of every colour, radius, shadow, layer and duration.
+ * Values come from docs/design-reference/tokens.css. Tailwind utilities are mapped onto them in app/globals.css.
+ *
+ * Light theme only. A dark theme can later redefine these variables under [data-theme="dark"] without touching any
+ * component. Do not add prefers-color-scheme rules: they once turned the page black (brief, section 3.2 rule 2).
+ */
+:root {
+  /* Neutral */
+  --neutral-0: #ffffff;
+  --neutral-25: #f8f9fb; /* app background, table headers */
+  --neutral-50: #f2f4f7;
+  --neutral-100: #e6e9ef; /* card borders, dividers */
+  --neutral-200: #d3d8e1; /* secondary button borders */
+  --neutral-300: #b3bbc8; /* input borders */
+  --neutral-500: #6a7385; /* lightest text allowed: 4.7:1 on white */
+  --neutral-600: #4c5566; /* secondary text */
+  --neutral-700: #363e4d; /* body text on tints */
+  --neutral-900: #141a26; /* primary text, ink */
+
+  /* Brand: registry blue */
+  --brand-50: #eef1fc;
+  --brand-100: #dce2f8;
+  --brand-200: #b9c4f0;
+  --brand-300: #8c9be3;
+  --brand-500: #4a5fd0;
+  --brand-600: #3346b8; /* focus ring */
+  --brand-700: #283a9c; /* primary buttons, links, logo mark */
+  --brand-800: #1f2e7a; /* hover */
+  --brand-900: #182358; /* logo name */
+
+  /* Success: Valid, Active, Confirmed */
+  --success-50: #ebf7ef;
+  --success-100: #cdebd7;
+  --success-600: #18884a;
+  --success-700: #116b39;
+  --success-900: #0b4425;
+
+  /* Warning: Pending, awaiting */
+  --warning-50: #fff5e5;
+  --warning-100: #fee6bf;
+  --warning-300: #fdcb80;
+  --warning-600: #c26a00;
+  --warning-700: #8f4e00;
+  --warning-900: #5c3200;
+
+  /* Danger: Revoked, Failed. 900 is reserved for Tampered. */
+  --danger-50: #fdeeec;
+  --danger-100: #f9d3ce;
+  --danger-200: #f2a8a0;
+  --danger-600: #c9302c;
+  --danger-700: #a3231f;
+  --danger-900: #6b1210;
+
+  /* Public marketing pages only (ADDENDUM section 4). Never on a verification result or inside the app. */
+  --navy: #182358;
+  --brass: #b08d57; /* decoration only, never text below 24 px */
+  --brass-light: #d9c49b; /* text on navy */
+  --parchment: #f6f1e6;
+  --parchment-line: #e3d9c4;
+
+  /* Semantic aliases */
+  --background: var(--neutral-25);
+  --surface: var(--neutral-0);
+  --foreground: var(--neutral-900);
+  --focus: var(--brand-600);
+  --scrim: rgb(20 26 38 / 0.5); /* behind dialogs and drawers */
+
+  /* Radii */
+  --corner-sm: 4px; /* badges inside text, checkboxes */
+  --corner-md: 6px; /* inputs, buttons */
+  --corner-lg: 10px; /* cards */
+  --corner-xl: 14px; /* dialogs */
+
+  /* Shadows */
+  --elevation-sm: 0 1px 2px rgb(20 26 38 / 0.05);
+  --elevation-md: 0 12px 32px rgb(20 26 38 / 0.14);
+  --elevation-lg: 0 24px 48px rgb(20 26 38 / 0.3);
+
+  /* Layers: z-(--z-dropdown) and so on. Native dialogs sit in the browser's top layer, above all of these. */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-sidebar: 20;
+  --z-dropdown: 30;
+  --z-drawer: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+  --z-tooltip: 70;
+
+  /* Motion. All of it is switched off under prefers-reduced-motion, in globals.css. */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --rail-width: 64px;
+  --topbar-height: 60px;
+  --editor-panel-width: 380px;
+  --content-max: 1240px;
+  --public-max: 1240px;
+}

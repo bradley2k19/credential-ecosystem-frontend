@@ -1,30 +1,203 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-/* The interface is designed for a light background only. In dark mode the page background used to turn
-   near-black and default text near-white, so any area outside a card showed as a black screen. */
-:root {
-  --background: #f1f5f9;
-  --foreground: #171717;
-  color-scheme: light;
-}
-
+/*
+ * Tailwind utilities for the design tokens: bg-neutral-25, text-brand-700, rounded-lg, shadow-md, text-h1...
+ * `inline` keeps the variables live in the generated CSS, so a later dark theme only redefines the tokens.
+ */
 @theme inline {
+  --color-neutral-*: initial; /* only the steps below exist */
+  --color-neutral-0: var(--neutral-0);
+  --color-neutral-25: var(--neutral-25);
+  --color-neutral-50: var(--neutral-50);
+  --color-neutral-100: var(--neutral-100);
+  --color-neutral-200: var(--neutral-200);
+  --color-neutral-300: var(--neutral-300);
+  --color-neutral-500: var(--neutral-500);
+  --color-neutral-600: var(--neutral-600);
+  --color-neutral-700: var(--neutral-700);
+  --color-neutral-900: var(--neutral-900);
+
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+
+  --color-success-50: var(--success-50);
+  --color-success-100: var(--success-100);
+  --color-success-600: var(--success-600);
+  --color-success-700: var(--success-700);
+  --color-success-900: var(--success-900);
+
+  --color-warning-50: var(--warning-50);
+  --color-warning-100: var(--warning-100);
+  --color-warning-300: var(--warning-300);
+  --color-warning-600: var(--warning-600);
+  --color-warning-700: var(--warning-700);
+  --color-warning-900: var(--warning-900);
+
+  --color-danger-50: var(--danger-50);
+  --color-danger-100: var(--danger-100);
+  --color-danger-200: var(--danger-200);
+  --color-danger-600: var(--danger-600);
+  --color-danger-700: var(--danger-700);
+  --color-danger-900: var(--danger-900);
+
+  --color-navy: var(--navy);
+  --color-brass: var(--brass);
+  --color-brass-light: var(--brass-light);
+  --color-parchment: var(--parchment);
+  --color-parchment-line: var(--parchment-line);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-scrim: var(--scrim);
+
+  /*
+   * Bridge for pages that are not migrated yet: their teal accent becomes the brand blue, so the app does not show
+   * two accents during the redesign. Remove in the final pass, when no teal-* class is left.
+   */
+  --color-teal-50: var(--brand-50);
+  --color-teal-100: var(--brand-100);
+  --color-teal-200: var(--brand-100);
+  --color-teal-300: var(--brand-200);
+  --color-teal-500: var(--brand-500);
+  --color-teal-600: var(--brand-600);
+  --color-teal-700: var(--brand-700);
+  --color-teal-800: var(--brand-800);
+  --color-teal-900: var(--brand-900);
+  --color-teal-950: var(--brand-900);
+
+  /* Faces: the serif for titles of 18 px and more, the sans for everything else, the mono for IDs and addresses. */
+  --font-serif: var(--font-source-serif), Georgia, serif;
+  --font-sans: var(--font-source-sans), system-ui, sans-serif;
+  --font-mono: var(--font-source-code), ui-monospace, monospace;
+
+  /* Type scale: size, line height and weight together. Add font-serif for display, h1 and h2. */
+  --text-display: 36px;
+  --text-display--line-height: 44px;
+  --text-display--font-weight: 600;
+  --text-page: 32px; /* page titles in the app from 768 px; h1 below */
+  --text-page--line-height: 40px;
+  --text-page--font-weight: 600;
+  --text-h1: 28px;
+  --text-h1--line-height: 36px;
+  --text-h1--font-weight: 600;
+  --text-h2: 22px;
+  --text-h2--line-height: 30px;
+  --text-h2--font-weight: 600;
+  --text-h3: 18px;
+  --text-h3--line-height: 26px;
+  --text-h3--font-weight: 600;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-code: 13px;
+  --text-code--line-height: 20px;
+
+  --radius-sm: var(--corner-sm);
+  --radius-md: var(--corner-md);
+  --radius-lg: var(--corner-lg);
+  --radius-xl: var(--corner-xl);
+
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+
+  --ease-standard: var(--motion-ease);
+
+  --animate-drawer-in: drawer-in var(--duration-base) var(--motion-ease);
+  @keyframes drawer-in {
+    from {
+      transform: translateX(24px);
+      opacity: 0;
+    }
+  }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), sans-serif;
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-source-sans), system-ui, sans-serif;
+  }
+
+  /* One focus ring everywhere. Components never remove it; fields add their own border colour as well. */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
+/* A link inside running text: always underlined. */
+@utility text-link {
+  color: var(--brand-700);
+  text-decoration-line: underline;
+  text-underline-offset: 3px;
+  &:hover {
+    color: var(--brand-800);
+  }
+}
+
+/* A small uppercase section label. */
+@utility eyebrow {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--neutral-600);
+}
+
+/* The icon rail scrolls on short windows, without a scroll bar over the icons. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Shows the transparency of a logo, seal or signature. */
+@utility checkerboard {
+  background-color: var(--neutral-0);
+  background-image: conic-gradient(var(--neutral-100) 25%, transparent 0 50%, var(--neutral-100) 0 75%, transparent 0);
+  background-size: 14px 14px;
+}
+
+/* Pages that are not migrated yet. Remove both in the final pass. */
 .field {
-  @apply mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100;
+  @apply mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-neutral-900 transition focus:border-brand-600;
 }
 
 .button-primary {
-  @apply w-full rounded-md bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60;
+  @apply w-full rounded-md bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60;
 }

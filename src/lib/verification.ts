@@ -29,11 +29,5 @@ export const verificationResultClasses: Record<string, string> = {
   PENDING_CHAIN: "bg-sky-100 text-sky-900",
 };
 
-/** Certificate dates are stored as UTC midnight; format in UTC so they never shift by a day. */
-export function formatCertificateDate(value: string) {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
-}
-
-export function formatDateTime(value: string) {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
-}
+// Used by pages that are not migrated yet; new code imports from @/lib/format.
+export { formatDateShort as formatCertificateDate, formatMomentShort as formatDateTime } from "@/lib/format";

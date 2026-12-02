@@ -1,4 +1,5 @@
 import type { AppNotification } from "@/lib/api";
+import { formatDayShort, formatTime } from "@/lib/format";
 
 export type NotificationRole = "student" | "institution";
 
@@ -15,16 +16,10 @@ export function notificationHref(role: NotificationRole, notification: Pick<AppN
   return `/${role}/notifications`;
 }
 
-/** "5 minutes ago", "Yesterday", or a date for older ones. */
+/** When it arrived: "Today, 08:04 MUT", "Yesterday, 16:40 MUT", or "28 Nov 2026, 16:48 MUT". */
 export function notificationTime(createdAt: string, now = Date.now()) {
-  const seconds = Math.max(0, Math.round((now - new Date(createdAt).getTime()) / 1000));
-  if (seconds < 60) return "Just now";
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
-  const days = Math.round(hours / 24);
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days} days ago`;
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(createdAt));
+  const day = formatDayShort(createdAt);
+  if (day === formatDayShort(now)) return `Today, ${formatTime(createdAt)}`;
+  if (day === formatDayShort(now - 86_400_000)) return `Yesterday, ${formatTime(createdAt)}`;
+  return `${day}, ${formatTime(createdAt)}`;
 }
