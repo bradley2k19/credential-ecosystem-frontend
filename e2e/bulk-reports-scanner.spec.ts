@@ -573,7 +573,7 @@ test.describe("QR scanner", () => {
     expect(foreignRequests).toEqual([]);
   });
 
-  test("closing the scanner stops the camera (Cancel and Escape)", async ({ page, baseURL }) => {
+  test("closing the scanner stops the camera (its close button and Escape)", async ({ page, baseURL }) => {
     const state = mockState();
     await fakeCamera(page, "camera", await qrDataUrl("not a certificate"));
     await openAsEmployer(page, state, baseURL!);
@@ -583,7 +583,7 @@ test.describe("QR scanner", () => {
     await page.getByRole("button", { name: "Scan QR code" }).click();
     await expect(dialog.getByTestId("qr-scanner-camera-message")).toHaveCount(0);
     expect(await cameraState(page)).toEqual({ streams: 1, live: 1 });
-    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await dialog.getByRole("button", { name: "Close scanner" }).click();
     await expect(dialog).toHaveCount(0);
     expect(await cameraState(page)).toEqual({ streams: 1, live: 0 });
 
@@ -600,7 +600,7 @@ test.describe("QR scanner", () => {
     await fakeCamera(page, "denied");
     await installMock(page, state, new URL(baseURL!).origin);
     await page.goto("/verify");
-    await page.getByRole("button", { name: "Scan QR code" }).click();
+    await page.getByRole("button", { name: "Scan the QR code" }).click();
     const dialog = page.getByTestId("qr-scanner-dialog");
     await expect(dialog.getByTestId("qr-scanner-camera-message")).toContainText("Camera access was blocked.");
     await expect(dialog.getByRole("button", { name: "Try the camera again" })).toBeVisible();
@@ -618,6 +618,23 @@ test.describe("QR scanner", () => {
     expect(callsTo(state, "GET", `/api/verify/${SCANNED_UID}`)[0].search).toBe("?method=qr");
   });
 
+  test("public page: a photo can be read without opening the camera", async ({ page, baseURL }) => {
+    const state = mockState();
+    await fakeCamera(page, "camera", await qrDataUrl("not used"));
+    await installMock(page, state, new URL(baseURL!).origin);
+    await page.goto("/verify");
+    const photo = page.getByLabel("Upload a photo of it");
+    await photo.setInputFiles({ name: "other.png", mimeType: "image/png", buffer: await qrPng(`https://evil.example/verify/${SCANNED_UID}`) });
+    await expect(page.locator("form").getByRole("alert")).toHaveText("This QR code is not a certificate from this system.");
+    await photo.setInputFiles({ name: "blank.png", mimeType: "image/png", buffer: Buffer.from(BLANK_PNG, "base64") });
+    await expect(page.locator("form").getByRole("alert")).toHaveText(/No QR code was found in this photo/);
+    expect(state.calls).toEqual([]);
+    await photo.setInputFiles({ name: "certificate.png", mimeType: "image/png", buffer: await qrPng(SCANNED_UID) });
+    await page.waitForURL(`**/verify/${SCANNED_UID}?m=qr`);
+    await expect(page.getByRole("heading", { name: "Valid certificate" })).toBeVisible();
+    expect(await cameraState(page)).toEqual({ streams: 0, live: 0 });
+  });
+
   test("no camera, an unsupported browser and an insecure page each explain themselves and keep the photo option", async ({ browser, baseURL }) => {
     const messages: Record<string, string> = {
       "no-camera": "No camera was found on this device.",
@@ -629,7 +646,7 @@ test.describe("QR scanner", () => {
       await fakeCamera(page, mode as CameraMode);
       await installMock(page, mockState(), new URL(baseURL!).origin);
       await page.goto(`${baseURL}/verify`);
-      await page.getByRole("button", { name: "Scan QR code" }).click();
+      await page.getByRole("button", { name: "Scan the QR code" }).click();
       const dialog = page.getByTestId("qr-scanner-dialog");
       await expect(dialog.getByTestId("qr-scanner-camera-message"), mode).toContainText(message);
       await expect(dialog.getByLabel("Choose a photo"), mode).toBeAttached();
@@ -642,15 +659,15 @@ test.describe("QR scanner", () => {
     await fakeCamera(page, "camera", await qrDataUrl("nothing"));
     await installMock(page, mockState(), new URL(baseURL!).origin);
     await page.goto("/verify");
-    await page.getByRole("button", { name: "Scan QR code" }).click();
+    await page.getByRole("button", { name: "Scan the QR code" }).click();
     const dialog = page.getByTestId("qr-scanner-dialog");
     await expect(dialog.getByTestId("qr-scanner-video")).toBeVisible();
     const box = (await dialog.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(375);
     expect(box.y + box.height).toBeLessThanOrEqual(740);
-    for (const name of ["Choose a photo", "Cancel"]) {
-      const control = (await dialog.getByText(name, { exact: true }).boundingBox())!;
+    for (const [name, button] of [["photo", dialog.getByText("Choose a photo instead", { exact: true })], ["close", dialog.getByRole("button", { name: "Close scanner" })]] as const) {
+      const control = (await button.boundingBox())!;
       expect(control.x + control.width, name).toBeLessThanOrEqual(375);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

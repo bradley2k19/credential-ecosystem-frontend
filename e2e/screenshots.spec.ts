@@ -1,6 +1,6 @@
 import { test, type Page } from "@playwright/test";
 import path from "path";
-import { installFakeWallet, installMockApi, mockState, OTHER_WALLET, signInAs, UIDS, WALLET, type MockState, type Role } from "./support/mockApi";
+import { installFakeWallet, installMockApi, mockState, refuseCamera, OTHER_WALLET, signInAs, UIDS, WALLET, type MockState, type Role } from "./support/mockApi";
 
 /**
  * Takes the documentation screenshots, with mocked API data: docs/screenshots/<role>/<page>-<width>.png at 375, 768
@@ -41,6 +41,7 @@ async function addStudent(page: Page) {
 const shots: Shot[] = [
   // Public pages.
   { name: "public/home", url: "/", key: true },
+  { name: "public/no-such-page", url: "/no-such-page" },
   { name: "public/login", url: "/login", key: true },
   {
     name: "public/login-rate-limited", url: "/login", state: { loginRateLimited: true },
@@ -51,10 +52,40 @@ const shots: Shot[] = [
       await page.getByRole("alert").filter({ hasText: "Too many attempts" }).waitFor();
     },
   },
-  { name: "public/register-institution", url: "/register/institution" },
+  { name: "public/register-institution", url: "/register/institution", key: true },
+  {
+    name: "public/register-institution-problems", url: "/register/institution",
+    before: async (page) => {
+      await page.getByLabel("Email", { exact: true }).fill("registry@example.test");
+      await page.getByLabel("Password", { exact: true }).fill("a long password");
+      await page.getByLabel("Institution name").fill("Example University");
+      await page.getByLabel("Address").fill("La Tour Koenig, Pointe-aux-Sables, Mauritius");
+      await page.getByLabel("Contact email").fill("registrar@example.test");
+      await page.getByRole("button", { name: "Register institution" }).click();
+      await page.getByRole("alert").filter({ hasText: "There is 1 problem" }).waitFor();
+    },
+  },
+  {
+    name: "public/register-institution-done", url: "/register/institution", key: true,
+    before: async (page) => {
+      for (const [label, value] of Object.entries({ Email: "registry@example.test", Password: "a long password", "Institution name": "Example University", "Registration number": "REG-0412", Address: "Pointe-aux-Sables, Mauritius", "Contact email": "registrar@example.test" })) {
+        await page.getByLabel(label, { exact: true }).fill(value);
+      }
+      await page.getByRole("button", { name: "Register institution" }).click();
+      await page.locator("[data-registered]").waitFor();
+    },
+  },
   { name: "public/register-employer", url: "/register/employer" },
   { name: "public/change-password", url: "/change-password", role: "student", user: { mustChangePassword: true } },
   { name: "public/verify", url: "/verify", key: true },
+  {
+    name: "public/verify-scanner", url: "/verify",
+    before: async (page) => {
+      await refuseCamera(page);
+      await page.getByRole("button", { name: "Scan the QR code" }).click();
+      await page.getByTestId("qr-scanner-camera-message").filter({ hasText: "Camera access was blocked." }).waitFor();
+    },
+  },
   { name: "public/verify-valid", url: `/verify/${UIDS.valid}`, key: true },
   { name: "public/verify-revoked", url: `/verify/${UIDS.revoked}`, key: true },
   { name: "public/verify-revoked-mismatch", url: `/verify/${UIDS.revokedMismatch}` },

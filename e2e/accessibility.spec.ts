@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { installFakeWallet, installMockApi, mockState, signInAs, UIDS, type MockState, type Role } from "./support/mockApi";
+import { installFakeWallet, installMockApi, mockState, refuseCamera, signInAs, UIDS, type MockState, type Role } from "./support/mockApi";
 
 /**
  * Automatic accessibility checks (axe, WCAG 2.2 A and AA) and the "no sideways scroll at 375 px" rule. Every API call is
@@ -28,9 +28,18 @@ interface View {
 
 const CERTIFICATE = "[data-certificate-page]";
 
+async function registerEmployer(page: Page) {
+  for (const [label, value] of Object.entries({ "Work email": "talent@example.test", Password: "a long password", "Company name": "Island Software Ltd", "Registration number": "C07012345", Industry: "Information technology", "Contact email": "hr@example.test" })) {
+    await page.getByLabel(label, { exact: true }).fill(value);
+  }
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.locator("[data-registered]").waitFor();
+}
+
 const views: View[] = [
   // Public pages.
-  { name: "home", url: "/" },
+  { name: "home", url: "/", widths: [375, 900, 1440] },
+  { name: "no such page", url: "/no-such-page" },
   { name: "sign in", url: "/login" },
   {
     name: "sign in, too many attempts", url: "/login", state: { loginRateLimited: true },
@@ -41,9 +50,29 @@ const views: View[] = [
       await page.getByRole("alert").filter({ hasText: "Too many attempts" }).waitFor();
     },
   },
+  {
+    name: "home, menu open", url: "/", widths: [375],
+    before: (page) => page.getByRole("banner").locator("summary").click(),
+  },
   { name: "register an institution", url: "/register/institution" },
+  {
+    name: "register an institution, problems", url: "/register/institution",
+    before: async (page) => {
+      await page.getByRole("button", { name: "Register institution" }).click();
+      await page.getByRole("alert").filter({ hasText: "There are 6 problems" }).waitFor();
+    },
+  },
+  { name: "registered an employer", url: "/register/employer", before: registerEmployer },
   { name: "register an employer", url: "/register/employer" },
-  { name: "verify", url: "/verify" },
+  { name: "verify", url: "/verify", widths: [375, 900, 1440] },
+  {
+    name: "verify, scanner without a camera", url: "/verify",
+    before: async (page) => {
+      await refuseCamera(page);
+      await page.getByRole("button", { name: "Scan the QR code" }).click();
+      await page.getByTestId("qr-scanner-camera-message").filter({ hasText: "Camera access was blocked." }).waitFor();
+    },
+  },
   { name: "forced password change", url: "/change-password", role: "student", user: { mustChangePassword: true } },
   // The five verdicts, and the two states that are not verdicts.
   { name: "verdict: valid", url: `/verify/${UIDS.valid}`, exclude: CERTIFICATE, before: (page) => page.locator(CERTIFICATE).waitFor() },

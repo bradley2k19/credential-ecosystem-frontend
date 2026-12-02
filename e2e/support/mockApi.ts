@@ -423,3 +423,10 @@ export async function installFakeWallet(page: Page, options: FakeWallet = {}) {
     };
   }, { account: options.account ?? WALLET, connected: options.connected ?? true, chainId: options.chainId ?? "0x13882" });
 }
+
+/** The next request for the camera is refused at once, whatever camera this computer has. Call it on an open page. */
+export async function refuseCamera(page: Page) {
+  await page.evaluate(() => {
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", { configurable: true, value: () => Promise.reject(new DOMException("Permission denied", "NotAllowedError")) });
+  });
+}

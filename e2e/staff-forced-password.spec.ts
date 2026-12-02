@@ -151,10 +151,10 @@ const callsTo = (state: MockState, method: string, path: string | RegExp) =>
   state.calls.filter((call) => call.method === method && (typeof path === "string" ? call.path === path : path.test(call.path)));
 
 async function changePasswordForm(page: Page, current: string, next: string, confirm = next) {
-  await page.getByLabel("Current password").fill(current);
+  await page.getByLabel("Temporary password", { exact: true }).fill(current);
   await page.getByLabel(/^New password/).fill(next);
-  await page.getByLabel("Confirm new password").fill(confirm);
-  await page.getByRole("button", { name: "Save new password" }).click();
+  await page.getByLabel("Confirm new password", { exact: true }).fill(confirm);
+  await page.getByRole("button", { name: "Save and continue" }).click();
 }
 
 test.describe("staff workspace", () => {
@@ -223,7 +223,7 @@ test.describe("the forced password change", () => {
     await installMock(page, state, new URL(baseURL!).origin);
     await signIn(page, STAFF.email, "temporary-staff-pass");
     await page.waitForURL("**/change-password");
-    await expect(page.getByText("You are using a temporary password. Choose your own to continue.")).toBeVisible();
+    await expect(page.getByText("You signed in with a temporary password from your institution, so you need to set your own before you continue.")).toBeVisible();
     await expect(page.locator("aside")).toHaveCount(0);
 
     // Every other page sends them back here.
@@ -255,7 +255,7 @@ test.describe("the forced password change", () => {
     await page.waitForURL("**/staff/students");
   });
 
-  test("a new student: the same, landing on their dashboard afterwards; Log out is offered", async ({ page, baseURL }) => {
+  test("a new student: the same, landing on their dashboard afterwards; Sign out is offered", async ({ page, baseURL }) => {
     const state = mockState();
     await installMock(page, state, new URL(baseURL!).origin);
     await signIn(page, STUDENT.email, "temporary-student-pass");
@@ -264,7 +264,7 @@ test.describe("the forced password change", () => {
     await page.waitForURL("**/change-password");
     await page.goto("/student/profile");
     await page.waitForURL("**/change-password");
-    await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 
     await changePasswordForm(page, "temporary-student-pass", "student own password");
     await page.waitForURL("**/student/dashboard");
@@ -283,15 +283,15 @@ test.describe("the forced password change", () => {
     const current = await session(page);
     expect(current.token).toBe("token-staff-user");
     expect(current.user.mustChangePassword).toBe(true);
-    await expect(page.getByText("You are using a temporary password.")).toBeVisible();
+    await expect(page.getByText("You signed in with a temporary password")).toBeVisible();
   });
 
-  test("the log out button on the change page signs the tab out", async ({ page, baseURL }) => {
+  test("the sign out button on the change page signs the tab out", async ({ page, baseURL }) => {
     const state = mockState();
     await installMock(page, state, new URL(baseURL!).origin);
     await signIn(page, STUDENT.email, "temporary-student-pass");
     await page.waitForURL("**/change-password");
-    await page.getByRole("button", { name: "Log out" }).click();
+    await page.getByRole("button", { name: "Sign out" }).click();
     await page.waitForURL("**/login");
     expect((await session(page)).token).toBeNull();
   });

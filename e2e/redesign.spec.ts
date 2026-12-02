@@ -1,10 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { installFakeWallet, installMockApi, mockState, OTHER_WALLET, signInAs, UIDS, WALLET, type MockState, type Role } from "./support/mockApi";
+import { installFakeWallet, installMockApi, mockState, OTHER_WALLET, refuseCamera, signInAs, UIDS, WALLET, type MockState, type Role } from "./support/mockApi";
 
 /**
  * Behaviour the redesign must keep or add: verification results that cannot be mistaken for each other (or for a check
- * that did not finish), the sidebar's order of precedence, the wallet states, and the Students page. Every API call is
- * answered in the browser; run against any running frontend. The style guide check needs a production build.
+ * that did not finish), the public pages, the sidebar's order of precedence, the wallet states, and the Students page.
+ * Every API call is answered in the browser; run against any running frontend. The style guide check needs a production build.
  */
 
 async function open(page: Page, url: string, { role, state = mockState() }: { role?: Role; state?: MockState } = {}) {
@@ -163,6 +163,143 @@ test.describe("verification results", () => {
     await expect(page.locator("[data-certificate-unavailable]")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: "Valid certificate" })).toBeVisible();
     await expect(page.locator("dd", { hasText: "Aisha Ramdin" })).toBeVisible();
+  });
+});
+
+test.describe("starting a check", () => {
+  const typed = `  ${UIDS.valid.toUpperCase()} `;
+
+  test("home: an ID typed in capitals finds the certificate; one that cannot be an ID is explained first", async ({ page }) => {
+    const state = await open(page, "/");
+    const form = page.getByRole("search", { name: "Verify a certificate" });
+    const input = form.getByLabel("Certificate ID");
+    await form.getByRole("button", { name: "Verify" }).click();
+    await expect(form.getByText("Enter a certificate ID to verify.")).toBeVisible();
+    await expect(input).toBeFocused();
+    await input.fill("CERT-7F3A");
+    await input.press("Enter");
+    await expect(form.getByText("That doesn't look like a certificate ID.")).toBeVisible();
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(verifyCalls(state)).toHaveLength(0);
+
+    await input.fill(typed);
+    await expect(input).not.toHaveAttribute("aria-invalid", "true");
+    await input.press("Enter");
+    await page.waitForURL(`**/verify/${UIDS.valid}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Valid certificate" })).toBeVisible();
+  });
+
+  test("home on a phone: the camera first, then typing the ID, then the ways to get started", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, "/");
+    const start = page.getByRole("navigation", { name: "Get started" });
+    await expect(start.getByRole("link")).toHaveCount(3);
+    await expect(start.getByRole("link", { name: "We hire graduates" })).toHaveAttribute("href", "/register/employer");
+    await refuseCamera(page);
+    await page.getByRole("button", { name: "Scan the QR code" }).click();
+    await expect(page.getByRole("dialog", { name: "Scan the QR code" })).toBeVisible();
+    await page.getByRole("button", { name: "Close scanner" }).click();
+    await expect(page.getByRole("button", { name: "Scan the QR code" })).toBeFocused();
+
+    // The menu needs no JavaScript of its own.
+    const menu = page.getByRole("banner").getByRole("navigation", { name: "Main" });
+    await expect(menu).toBeHidden();
+    await page.getByRole("banner").locator("summary").click();
+    await expect(menu.getByRole("link")).toHaveText(["Verify a certificate", "Register an institution", "Register as an employer", "Sign in"]);
+
+    await page.getByRole("link", { name: "Type the certificate ID" }).click();
+    await page.waitForURL("**/verify");
+    await expect(page.getByLabel("Certificate ID")).toBeVisible();
+  });
+
+  test("a result link in capitals asks the server for the ID as it is stored", async ({ page }) => {
+    const state = await open(page, `/verify/${UIDS.valid.toUpperCase()}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Valid certificate" })).toBeVisible();
+    expect(new Set(verifyCalls(state).map((call) => call.path))).toEqual(new Set([`/api/verify/${UIDS.valid}`]));
+  });
+});
+
+test.describe("registering", () => {
+  async function fill(page: Page, values: Record<string, string>) {
+    for (const [label, value] of Object.entries(values)) await page.getByLabel(label, { exact: true }).fill(value);
+  }
+  const institution = { Email: "registry@example.test", Password: "a long password", "Institution name": "Example University", "Registration number": "REG-0412", Address: "Pointe-aux-Sables, Mauritius", "Contact email": "registrar@example.test" };
+  const registrations = (state: MockState) => state.calls.filter((call) => call.path.startsWith("/api/auth/register/"));
+
+  test("an institution: the problems are counted, each leads to its field, and what was typed stays", async ({ page }) => {
+    const state = await open(page, "/register/institution");
+    await fill(page, { ...institution, "Registration number": "", "Contact email": "registrar" });
+    await page.getByRole("button", { name: "Register institution" }).click();
+    const summary = page.getByRole("alert").filter({ hasText: "There are 2 problems with your registration" });
+    await expect(summary).toBeFocused();
+    await summary.getByRole("link", { name: "Enter the institution’s registration number." }).click();
+    await expect(page.getByLabel("Registration number")).toBeFocused();
+    await expect(page.getByLabel("Registration number")).toHaveAttribute("aria-invalid", "true");
+    await page.getByLabel("Registration number").fill("REG-0412");
+    await expect(page.getByRole("alert").filter({ hasText: "There is 1 problem with your registration" })).toBeVisible();
+    await expect(page.getByLabel("Contact email")).toHaveValue("registrar");
+    expect(registrations(state)).toHaveLength(0);
+  });
+
+  test("an institution: the server's refusals are explained, then it is registered and waits for verification", async ({ page }) => {
+    const state = await open(page, "/register/institution");
+    let refusal: { status: number; error: string } | null = { status: 409, error: "Email already registered" };
+    await page.route("**/api/auth/register/institution", (route) => {
+      if (!refusal || route.request().method() === "OPTIONS") return route.fallback();
+      return route.fulfill({ status: refusal.status, json: { error: refusal.error }, headers: { "access-control-allow-origin": "*" } });
+    });
+    await fill(page, institution);
+    const submit = page.getByRole("button", { name: "Register institution" });
+    await submit.click();
+    await expect(page.getByRole("alert").getByRole("link", { name: /already has an account/ })).toBeVisible();
+    await expect(page.getByLabel("Email", { exact: true })).toHaveAttribute("aria-invalid", "true");
+
+    refusal = { status: 500, error: "Failed to register institution" };
+    await page.getByLabel("Email", { exact: true }).fill("another@example.test");
+    await submit.click();
+    await expect(page.locator("form").getByRole("alert")).toContainText("its registration number is already registered");
+
+    refusal = null;
+    await submit.click();
+    const heading = page.getByRole("heading", { level: 1, name: "Welcome, Example University." });
+    await expect(heading).toBeFocused();
+    await expect(page.getByText("awaiting verification")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Register your institution" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Sign in and set up" })).toHaveAttribute("href", "/login");
+    expect(registrations(state)).toHaveLength(1);
+    expect(registrations(state)[0].body).toEqual({ email: "another@example.test", password: "a long password", name: "Example University", registrationNumber: "REG-0412", address: "Pointe-aux-Sables, Mauritius", contactEmail: "registrar@example.test" });
+  });
+
+  test("an employer: the account is ready at once", async ({ page }) => {
+    const state = await open(page, "/register/employer");
+    await fill(page, { "Work email": "talent@example.test", Password: "a long password", "Company name": "Island Software Ltd", "Registration number": "C07012345", Industry: "Information technology", "Contact email": "hr@example.test" });
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Welcome, Island Software Ltd." })).toBeFocused();
+    await expect(page.getByText("Your account is ready.")).toBeVisible();
+    await expect(page.getByText(/verification/i)).toHaveCount(0);
+    expect(registrations(state)[0].body).toEqual({ email: "talent@example.test", password: "a long password", companyName: "Island Software Ltd", registrationNumber: "C07012345", industry: "Information technology", contactEmail: "hr@example.test" });
+  });
+});
+
+test.describe("choosing your own password", () => {
+  test("the rules are ticked while typing, and a problem moves to its field", async ({ page }) => {
+    const state = mockState();
+    await installMockApi(page, state);
+    await signInAs(page, "student", { mustChangePassword: true });
+    await page.goto("/change-password");
+    const next = page.getByLabel("New password", { exact: true });
+    const done = page.locator("li", { hasText: ": done" });
+    await page.getByLabel("Temporary password", { exact: true }).fill("temporary-pass");
+    await next.fill("temp");
+    await expect(done).toHaveText(["Different from the temporary password: done"]);
+    await next.fill("temporary-pass");
+    await expect(done).toHaveText(["At least 8 characters: done"]);
+    await next.fill("my own password");
+    await expect(done).toHaveCount(2);
+    await page.getByRole("button", { name: "Save and continue" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "do not match" })).toBeVisible();
+    await expect(page.getByLabel("Confirm new password", { exact: true })).toBeFocused();
+    expect(state.calls.filter((call) => call.path === "/api/auth/change-password")).toHaveLength(0);
   });
 });
 
