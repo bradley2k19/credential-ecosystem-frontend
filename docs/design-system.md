@@ -2,7 +2,7 @@
 
 For developers working on this frontend. The approved design is in [design-reference/](design-reference/README.md); this page says how it is built and how to use it. See every token and component in every state at `/design-system` while `npm run dev` is running (a production build answers 404 there).
 
-First version, written at Checkpoint 1. Components marked "later" in the table below are designed but not built yet.
+First version, written at Checkpoint 1; the public pages were added after it. Components marked "later" in the table below are designed but not built yet.
 
 ## Principles
 
@@ -22,12 +22,12 @@ First version, written at Checkpoint 1. Components marked "later" in the table b
 | `brand` | Primary buttons and links 700, hover 800, focus ring 600, information 50 with 900 text |
 | `success`, `warning`, `danger` | A 50 background with the 700 text of the same hue |
 | `danger-900` as a background | Tampered only |
-| `navy`, `brass`, `brass-light`, `parchment` | Public marketing pages |
+| `navy`, `brass`, `brass-deep`, `brass-light`, `brass-dark`, `parchment` | Public marketing pages. Small text is `brass-light` on navy and `brass-dark` on parchment or white; `brass-deep` is for large numerals on parchment; plain `brass` is for lines only |
 | `sidebar-*` | The navy sidebar, rail and phone drawer: `bg-sidebar`, `text-sidebar-text`, `bg-sidebar-active`... Nothing else |
 
 Type utilities carry size, line height and weight: `text-display`, `text-page`, `text-h1`, `text-h2`, `text-h3`, `text-body`, `text-body-sm`, `text-caption`, `text-code`. Add `font-serif` to display, page, h1, h2 and card titles, and `font-mono` to IDs and addresses.
 
-Utilities made for this system: `text-link` (a link in text), `eyebrow` (small uppercase label), `checkerboard` (shows transparency), `on-navy` (put it on any navy container: every focus ring inside becomes brass, because the blue one cannot be seen there).
+Utilities made for this system: `text-link` (a link in text), `eyebrow` (small uppercase label), `checkerboard` (shows transparency), `on-navy` (put it on any navy container: every focus ring inside becomes brass, because the blue one cannot be seen there; a white box inside it takes `[--focus:var(--brand-600)]`), `eyebrow-public` and `public-column` (the wide-set label and the content width of the public pages).
 
 ### Adding a dark theme later
 
@@ -39,8 +39,9 @@ In `src/components/ui/`, one family per file, all at module scope.
 
 | Component | Use it for |
 | --- | --- |
-| `Button`, `ButtonLink`, `IconButton` | An action; a link that looks like one; an icon with a required `label`. One primary per area |
+| `Button`, `ButtonLink`, `IconButton` | An action; a link that looks like one; an icon with a required `label`. One primary per area. `navy`, `onNavy`, `onNavyOutline` and the size `xl` are for public pages |
 | `Field` with `Input`, `Textarea`, `Select`, `PasswordInput`; `SearchInput` | Every form row. `Field` connects label, hint and error |
+| `ErrorSummary` | On top of a long form: how many problems there are, each leading to its field |
 | `StatusPill` | Every status. The sets are in one table in the file; add a status there, never inline |
 | `Alert` | A message on the page, announced according to its tone |
 | `Card`, `CardHeader`, `PageHeader`, `StatCard`, `KeyValueList` | Page structure. Every signed-in page starts with `PageHeader` |
@@ -53,7 +54,18 @@ In `src/components/ui/`, one family per file, all at module scope.
 | `Logo` | The only way to show the logo. `tone="white"` on navy |
 | Later | Checkbox, Radio, Segmented control, Switch, Slider, ColorField, FilterBar, DateRangeFilter, Tabs, Accordion, Dropdown menu, Toast, ImagePicker |
 
-Product components built on them: `AppShell` (with `SessionCheck`), `NotificationBell`, `VerificationResult` and `VerificationRequestError`, `WalletStatusCard`, `PublicFrame` and `AuthFrame`.
+Product components built on them: `AppShell` (with `SessionCheck`), `NotificationBell`, `VerificationResult` and `VerificationRequestError`, `WalletStatusCard`, `ChangePasswordForm`, `QrScannerDialog`.
+
+### Public pages (`src/components/public/`)
+
+| Component | Use it for |
+| --- | --- |
+| `PublicHeader`, `PublicFooter`, `Guilloche` | The navy marketing pages: Home and Verify entry |
+| `PublicFrame` | The calm white frame of a verification result, and of an address that does not exist |
+| `AuthFrame`, `RegisterFrame` | Signing in; registering |
+| `QrScanButton` | Any public button that scans. It loads the scanner when pressed and opens the result |
+| `HeroIdForm`, `VerifyEntryForm`, `PublicVerifyForm` | The certificate ID field on Home, on Verify entry, and on a result without a verdict. All three use `useCertificateIdForm` |
+| `SampleCertificate`, `WhereTheIdIs` | Drawings of a certificate |
 
 ## Patterns
 
@@ -61,6 +73,7 @@ Product components built on them: `AppShell` (with `SessionCheck`), `Notificatio
 - **A form**: `noValidate`, an error under each field written as an instruction ("Enter the programme."), focus on the first field with a problem, server messages mapped to their field, anything else in an `Alert` on top.
 - **A destructive action**: `ConfirmDialog` with what will happen and what will not. The way out names what stays ("Keep certificate").
 - **A one-time password**: `SecretReveal`, never a toast, a URL or storage.
+- **A certificate ID from a person**: `normaliseCertificateUid()` first, then `validateCertificateUid()`. The server compares IDs exactly, and they are lower case. Put `certificateIdInput` on the field, so phones do not correct or capitalise it.
 - **Verification**: always `VerificationResult`. When there is no answer, `VerificationRequestError`. Give the component a `key` per certificate ID, so a verdict never outlives its ID.
 - **Dates, times, numbers**: only through `src/lib/format.ts`. Calendar dates (issue, graduation, birth) use `formatDate…`; moments (a check, a request) use `formatDay…`, `formatTime` and `formatMoment…`, in Mauritius time.
 
@@ -86,4 +99,4 @@ Product components built on them: `AppShell` (with `SessionCheck`), `Notificatio
 
 ## Keeping public pages light
 
-Each public route may grow by at most 5 kB over the baseline in [ui-redesign-report.md](ui-redesign-report.md). Measure with `npm run build`, `npm start`, then `npm run bundle-size`. What helped: one component per file, artwork on the server, lazy heavy parts, and `"use no memo"` in tiny wrappers whose children are new on every render.
+Each public route may grow by at most 5 kB over the baseline in [ui-redesign-report.md](ui-redesign-report.md). Measure with `npm run build`, `npm start`, then `npm run bundle-size`. What helped: one component per file, artwork, text and button contents on the server (passed as props or `children`), lazy heavy parts, and `"use no memo"` in tiny wrappers whose children are new on every render.

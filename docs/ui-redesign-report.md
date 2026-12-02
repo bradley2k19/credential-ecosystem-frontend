@@ -7,13 +7,14 @@ Kept up to date during the work, so that a new session can resume from this file
 | Step | State |
 | --- | --- |
 | 1. Audit, bundle baseline, "before" screenshots | Done (2 December 2026) |
-| 2. Checkpoint 1 | Approved by the owner on 2 December 2026, with one change: a navy navigation sidebar (decision 14). **The change is built and checked, and waits for the owner's approval** |
-| 3. Public pages → student → employer → institution → staff → admin | Not started. **Do not start the public pages until the owner approves the navy sidebar.** |
+| 2. Checkpoint 1 | Approved by the owner on 2 December 2026, with one change: a navy navigation sidebar (decision 14), also approved |
+| 3a. Public pages | Done (2 December 2026): Home, Verify entry, both register pages with their success states, the forced password change, the QR scanner dialog, and a page for addresses that do not exist |
+| 3b. Student → employer → institution → staff → admin | Not started. Student is next |
 | 4. Final pass | Not started |
 
 Branch: `ui-redesign` (local only, never pushed). `main` is untouched.
 
-**In Checkpoint 1**: the tokens, fonts, logo and icons; the component library (`src/components/ui/`); the style guide at `/design-system` (development only); the app shell for all five roles; the sign-in page; the verification result with its five verdicts and the two states that are not verdicts; the institution Overview; the Students page (owner and staff). Register, change password, Verify entry and Home only have the new name, fonts and frame for now.
+**In Checkpoint 1**: the tokens, fonts, logo and icons; the component library (`src/components/ui/`); the style guide at `/design-system` (development only); the app shell for all five roles; the sign-in page; the verification result with its five verdicts and the two states that are not verdicts; the institution Overview; the Students page (owner and staff).
 
 ## 1. Audit
 
@@ -92,40 +93,42 @@ The code is the source of truth. "Handled" says what this redesign does about it
 
 Every Playwright suite runs against the production build (`npm run build`, `npm start`), with the mocked API; no test touched the real backend.
 
-| Check | `main` | Checkpoint 1 |
-| --- | --- | --- |
-| ESLint, TypeScript | Pass | Pass, also at each commit |
-| Production build | Pass | Pass |
-| `notifications-corrections`, `bulk-reports-scanner`, `staff-forced-password` | 39 of 39 | 39 of 39 |
-| `template-editor-sweep` (mock mode) | 2 of 2 | 2 of 2, with the same limits on commits and renders |
-| `redesign` (new): verdicts, sidebar rules, wallet states, Students, sign in, `/design-system` is 404; since the navy sidebar also its colours and every focus ring | | 30 of 30 |
-| `accessibility` (new): axe, WCAG 2.2 A and AA, on 22 views at 375 and 1440 px, and the navigation of the five roles as a sidebar, a rail and a phone menu; no sideways scroll at 375 px on 28 addresses | | 87 of 87 |
-| Total | 41 of 41 | 158 of 158 (140 of 140 before the navy sidebar) |
+| Check | `main` | Checkpoint 1 | Public pages |
+| --- | --- | --- | --- |
+| ESLint, TypeScript | Pass | Pass, also at each commit | Pass |
+| Production build | Pass | Pass | Pass |
+| `notifications-corrections`, `bulk-reports-scanner`, `staff-forced-password` | 39 of 39 | 39 of 39 | 40 of 40, with one new test |
+| `template-editor-sweep` (mock mode) | 2 of 2 | 2 of 2, with the same limits on commits and renders | 2 of 2 |
+| `redesign` (new): verdicts, sidebar rules, wallet states, Students, sign in, `/design-system` is 404; since the navy sidebar also its colours and every focus ring; since the public pages also starting a check, registering and the first password | | 30 of 30 | 37 of 37 |
+| `accessibility` (new): axe, WCAG 2.2 A and AA, on 22 views at 375 and 1440 px, and the navigation of the five roles as a sidebar, a rail and a phone menu; no sideways scroll at 375 px on 28 addresses; since the public pages also their problems, success states, menu and scanner | | 87 of 87 | 98 of 98 |
+| Total | 41 of 41 | 158 of 158 (140 of 140 before the navy sidebar) | 177 of 177 |
 
 Notes:
 
 - Right after a build, the first one to three tests sometimes ran into Playwright's 5 s limit on this computer, while the server and the browser were cold. They passed on every repeat, and the final complete run had no failure. Measured warm, a result page shows its verdict after about 0.4 s and the drawn certificate after about 0.8 s.
 - Axe is automatic and finds only part of the problems. Keyboard use and focus are covered by `redesign`. No test with a real screen reader has been done yet.
+- The scanner was tested with a drawn camera picture and with image files, not with a real camera. Please scan a printed certificate with your phone, on the new pages.
+- If `npm run build` fails in `.next/dev/types` after a route file was moved, delete that folder. `npm run dev` writes it, and it can be out of date.
 - The wallet was tested with a stand-in, not with the real MetaMask extension. Please try the Overview card with yours.
 
 ## 3. Bundle sizes (public routes)
 
 First Load JS, gzip, in kB (1 kB = 1,000 bytes), measured with `npm run bundle-size` against `npm start`: every script in the server-rendered HTML, without the legacy polyfills that current browsers skip. Budget: at most +5 kB per route. Fonts are not JavaScript and are not counted.
 
-| Route | `main` | Checkpoint 1 | Change |
-| --- | ---: | ---: | ---: |
-| `/` | 138.9 | 139.1 | +0.2 |
-| `/login` | 143.1 | 147.2 | +4.1 |
-| `/register/institution` | 143.8 | 144.4 | +0.6 |
-| `/register/employer` | 143.8 | 144.4 | +0.6 |
-| `/verify` | 145.3 | 145.7 | +0.4 |
-| `/verify/[certificateUid]` | 169.6 | 159.1 | −10.5 |
+| Route | `main` | Checkpoint 1 | Public pages | Change from `main` |
+| --- | ---: | ---: | ---: | ---: |
+| `/` | 138.9 | 139.1 | 142.3 | +3.4 |
+| `/login` | 143.1 | 147.2 | 147.3 | +4.2 |
+| `/register/institution` | 143.8 | 144.4 | 148.3 | +4.5 |
+| `/register/employer` | 143.8 | 144.4 | 148.3 | +4.5 |
+| `/verify` | 145.3 | 145.7 | 145.0 | −0.3 |
+| `/verify/[certificateUid]` | 169.6 | 159.1 | 159.3 | −10.3 |
 
 The navy sidebar changed none of these figures: public pages do not load the shell.
 
-`/login` first came out at +7.9 kB. It was brought down by rendering its text, links and artwork on the server, keeping one component per file, dropping `class-variance-authority`, and opting four tiny wrappers out of the React Compiler's cache. Only 0.9 kB is left there, so nothing more should be added to that page's client code.
+`/login` first came out at +7.9 kB. It was brought down by rendering its text, links and artwork on the server, keeping one component per file, dropping `class-variance-authority`, and opting four tiny wrappers out of the React Compiler's cache. Home first came out at +5.4 kB and the register pages at +5.3 kB. Now the server draws Home's buttons and icons, and the server pages hold the text of every registration field.
 
-`/`, `/register/*` and `/verify` still have their old or interim content. Their figures will move at the public-pages stage.
+What is left: 0.8 kB on `/login`, 0.5 kB on `/register/*`, 1.6 kB on `/`. Nothing more should be added to the client code of those pages. The QR decoder and the scanner are loaded when somebody scans, and are not in these figures.
 
 ## 4. Decisions
 
@@ -141,7 +144,7 @@ The navy sidebar changed none of these figures: public pages do not load the she
 10. **Classification and student number stay on a verification result.** The boards leave them out, but verifiers see them today and compare them with the paper copy.
 11. **Teal is bridged to blue** in `globals.css`, so pages not migrated yet do not show a second accent. Their layouts and badges are still the old ones. Remove the bridge in the final pass.
 12. **The editor hides the shell's top bar** from 1024 px, as its board shows. Sign out and the bell are one click away, on any other page.
-13. **Employer history, the student's on-chain wording, public home and register pages** are untouched by design: they belong to the next stages.
+13. **Employer history and the student's on-chain wording** are untouched by design: they belong to the next stages.
 14. **Navy navigation** (requested by the owner after Checkpoint 1; ADDENDUM §4b). The sidebar, the 64 px rail and the phone drawer are navy for all five roles. The top bar and every page stay light. No page was changed.
     - The colours are tokens (`--sidebar-*`). Three values are in the addendum's table but not in its `tokens.css`, so they were given names here: `--sidebar-divider`, `--sidebar-success` and `--sidebar-platform-bg`.
     - The focus ring is set once, on the navy container (`on-navy`), so no control inside can be missed. The scrolling list also got side padding: it used to cut off the left and right of a focused link's ring.
@@ -151,6 +154,32 @@ The navy sidebar changed none of these figures: public pages do not load the she
     - The count on a rail icon keeps its number instead of a plain dot, because a test asserts it.
     - Checked with axe for every role as a sidebar, a rail and a phone menu, and by tabbing through every control: each one has the whole 2 px brass ring.
     - That check also showed that focus rings faded in from the text colour, because colour transitions include the outline. The ring's colour is now always set in `globals.css`, so it appears at once, everywhere in the app.
+
+15. **The boards of the public pages make some claims that the system does not support.** The pages say what is true instead:
+
+    | Board | Fact | The page says |
+    | --- | --- | --- |
+    | "We will email … when it is done" (institution registered) | No email is ever sent | "We do not send emails: once it is done, your institution is marked as verified when you sign in." |
+    | "At least 12 characters", "Not a common password" (registering) | Registering has no password rule, here or on the server | "Use a long one that you do not use anywhere else." See §8 |
+    | "At least 12 characters" (first password) | The rule is 8 characters | "At least 8 characters" |
+    | "It starts with CERT-" | IDs are 36 characters like `3f2b8c1e-5a6d-…` | "It has 36 characters" |
+    | "Look under the QR code" | It is beside the code when that is in a corner, under it when centred | "Look next to the QR code" |
+    | "You can also paste the whole verification link" | Not supported | Left out |
+    | "Capitals or lower case both work" | It was not true; now it is (§5) | Kept |
+    | "A temporary password from Example University" | This page does not know the institution | "…from your institution" |
+    | "Forgotten the temporary password? Ask your institution's registry for a new one." | Institutions cannot reset a student's password | Left out. See §8 |
+    | "Where employers and our administrators can reach you" (contact email) | Employers never see it | "Where the platform administrator can reach you." |
+    | "…with every answer and when it was checked" (bulk file) | The file has no time column | "…with every answer." |
+    | Industry as a list | It is free text in the API | A text field |
+
+16. **Public buttons have their own variants** (`navy`, `onNavy`, `onNavyOutline`) and a 56 px size, so the registry blue stays the colour of action inside the app. Small brass labels on parchment use `--brass-dark` (`#7A5A2B`, from the boards; it was missing from `tokens.css`). The large numerals on parchment are `--brass-deep` (`#A7844E`), about 5% darker than on the boards: the board's brass has a contrast of 2.7 : 1 there, and large text needs 3 : 1.
+17. **Home on a phone.** After the hero and "Get started" from the phone board come the same explanations as on a desktop (the five answers, the three acts). The two large registration panels are left out there, because "Get started" already leads to both.
+18. **The closing logo on Home is the official stacked file**, in blue. The board drew its tagline in brass, but the logo rules say never to recolour it.
+19. **Verify entry has the footer**, which its board does not show, because its header has only "Sign in".
+20. **One name for one action**: "Scan the QR code" on every public page and in the scanner's title. The employer page still says "Scan QR code" until its stage.
+21. **The scanner has one way out, its close button** (and Escape), as on the board. "Cancel" did the same. The messages about the camera are unchanged.
+22. **The sample certificate and its QR code are drawings.** The code is made of fixed squares and cannot be scanned.
+23. **A page for addresses that do not exist**, in the calm frame. Next's own one follows the computer's colour scheme, so it is black on a computer in dark mode.
 
 ## 5. Changes to behaviour or behaviour-adjacent code
 
@@ -171,6 +200,14 @@ None of these files changed: `api.ts`, `session.ts`, `AuthContext`, `wallet.ts`,
 | The certificate renderer and the QR scanner are loaded on demand on the public pages | Brief §3.2, rule 8 |
 | All dates in pages that used the shared helpers are now British, in Mauritius time. Four ad hoc formats remain on pages not migrated yet (employer reports, issued certificates, templates) | Brief §3 |
 | Notification times are exact ("Today, 08:04 MUT") instead of relative ("5 minutes ago") | Notification boards |
+| **IDs are put in lower case before they are checked** on the public pages (Home, Verify entry, result links, scans). The server compares them exactly, so an ID typed in capitals from paper was answered "not found". The employer page and bulk check follow at their stage | A wrong "not found" |
+| Verify entry: a photo of the QR code can be read without opening the camera. It stays on the device, like in the scanner | VerifyEntry board |
+| Home has a field for the ID and a scan button | Home board |
+| Registering: the same required fields and email rule, now explained per field, with a summary on top that leads to each one. The contact email is checked with the same rule here instead of by the browser | RegisterInstitution board |
+| Registering: "Email already registered" goes to its field. The server's general failure for an institution now explains the usual cause, a registration number that is already registered | The server sends the same answer for both |
+| An employer is told that the account is ready, not "awaiting verification" | It is ready at once |
+| Forced password change: the rules are ticked while typing. As before, passwords are never kept in component state, only whether each rule is met. The same form on the student profile and the staff account has the new look | ChangePassword board |
+| The calm frame now belongs to `/verify/[certificateUid]` only, because `/verify` has the navy one | ADDENDUM §4 |
 | Results are marked `noindex`; page titles say what the page is | A result page carries a person's name |
 | `AssetImage`, `StudentCertificates`: no change except one `relative` class on the student's table, which stopped `/student/dashboard` from scrolling sideways | Brief §3.2, rule 1 |
 
@@ -181,6 +218,8 @@ Every assertion is kept. Only names and places changed:
 | Suite | Change |
 | --- | --- |
 | `notifications-corrections` | The bell selector no longer names a placement (there is one bell); "View all" is "See all notifications" |
+| `bulk-reports-scanner`, public pages | "Scan the QR code" on `/verify`; the scanner is closed with "Close scanner" instead of "Cancel"; "Choose a photo instead". One new test: a photo read without the camera |
+| `staff-forced-password`, public pages | "Temporary password", "Save and continue", "Sign out", and the new sentence about the temporary password. Labels are matched exactly, because of the buttons that show each password |
 | `bulk-reports-scanner` | Verdict titles ("Valid certificate", "Revoked certificate"), "Reason given by the issuer", the caption over the drawing, and "The check did not finish" |
 | `staff-forced-password` | "Account" in the sidebar is "My account" in the top bar; the add-student form is found by its test id, and its labels are British ("Programme", "Enrolment year", "Add student"); the password field is matched exactly, because of "Show password" |
 | `template-editor-sweep` | The password field is matched exactly; optional mock mode |
@@ -201,6 +240,10 @@ Every assertion is kept. Only names and places changed:
 | Revoked, records disagree | "The issuer's records and the blockchain disagree about this certificate. Treat it as revoked." | "The issuer’s records and the blockchain disagree; treat it as revoked." |
 | Pending-chain | "Blockchain confirmation pending" · "…appears legitimate… This is not a failure — try again later…" | "Not yet confirmed" · "This certificate exists, but its public blockchain record is still being confirmed. This usually takes a few minutes." · "Next: do not rely on it yet. Check again later." |
 | Not found | "Certificate not found" · "No certificate exists with this ID. Check that the ID was entered correctly." | "No certificate with this ID" · "No certificate on this platform has the ID you entered." |
+| Employer registered | "Account created" · "Your account has been created and is awaiting verification." (not true) | "Welcome, [company]." · "Your account is ready. Sign in to check certificates one at a time, or up to 100 at once, and to keep a record of every check." |
+| Institution registered | The same text as for employers | "Welcome, [institution]." · "You are awaiting verification by the platform administrator. We do not send emails: once it is done, your institution is marked as verified when you sign in." · what can be done meanwhile |
+| First password | "Choose a new password" · "You are using a temporary password. Choose your own to continue." | "Choose your own password" · "You signed in with a temporary password from your institution, so you need to set your own before you continue." |
+| Scanner, privacy | "The code is read on this device; nothing is uploaded." | "The code is read on this device and nothing is uploaded. The camera stops as soon as you close this." |
 | One-time password (students) | "Student account created. Save this temporary password now; it will not be shown again." · "Share it with the student securely. They must change it when they first sign in." · "Dismiss password" | "Share this securely. They must change it when they first sign in. It will not be shown again." · "I have copied it" |
 | Changes affect future only (student) | Unchanged | Unchanged |
 | QR notice, signature authorisation, revocation, one-time password (staff) | Unchanged so far | At the institution stage |
@@ -219,18 +262,20 @@ Every assertion is kept. Only names and places changed:
 2. **Date fields follow the browser's language.** `<input type="date">` shows `mm/dd/yyyy` in a US-English browser and the British order in a British one, and a page cannot change that. **The owner accepted the browser's own fields (2 December 2026).** Do not build a custom date picker.
 3. **Search on very large institutions** reads up to 2,000 students in the browser. A `search` parameter in the API would remove the limit, but it means a backend change.
 4. **The old and the new look live side by side** until every role is migrated. For example, a revoked badge is still amber in the employer's history and red on a result.
-5. **Employers are told their registration "is awaiting verification"**, which is not true: they can sign in at once. To be corrected with the register pages.
+5. **Registering accepts any password, even one character.** There is no minimum on the server, only for changing a password (8). A rule in the form alone would not protect anything, so none was added. Recommended: the same minimum of 8 on the server, then the form can show it.
 6. **The "Verified issuer" mark** from the desktop board is left out, because the verification API does not return it. It would need a backend change.
-
-7. **Students table at 768 px.** The "Edit" column is beyond the right edge of the card and is reached by scrolling inside it. Found while checking the rail; not changed, because only the shell was to be touched. To be fixed at the institution stage (a narrower minimum width).
+7. **A student who loses the temporary password is locked out.** An institution can reset its staff member's password but not a student's. It needs a backend change.
+8. **A registration number that is already registered** is answered with a general error. A clear answer from the server would let the form point at the field.
+9. **Students table at 768 px.** The "Edit" column is beyond the right edge of the card and is reached by scrolling inside it. Found while checking the rail; not changed, because only the shell was to be touched. To be fixed at the institution stage (a narrower minimum width).
 
 ## 9. Screenshots
 
 - After: `docs/screenshots/<role>/<page>-<width>.png`, for the pages of this checkpoint: `public/login*`, `public/verify-*`, `institution/overview*`, `institution/students*`, `institution/notifications-panel`, `design-system/style-guide`. All were retaken with the navy navigation. `<role>/navigation` shows it for each role, as the sidebar (1440 px) and as the phone menu (375 px); the 768 px shots show the rail. The other pages are not retaken: they still have their old content.
+- Public pages: `public/home`, `public/verify`, `public/verify-scanner`, `public/register-institution` (also `-problems` and `-done`), `public/register-employer`, `public/change-password`, `public/no-such-page`. The other public ones were retaken too.
 - Before: the same names under `docs/screenshots/before/`. Their right edge is cut by 15 px on long pages, the width of the scroll bar.
 
-## 10. What comes next (only after the owner approves the navy sidebar)
+## 10. What comes next
 
-Public pages first: Home, Verify entry, both register pages with their success states, the forced password change and the QR scanner dialog. Boards: `Home`, `VerifyEntry`, `RegisterInstitution`, `RegisterEmployer`, `ChangePassword`, `PublicPhones`. Then student, employer, institution (Certificates, Profile, Templates and the editor last), staff, administrator, and the final pass.
+The student pages. Boards: `StudentDashDesktop`, `StudentDesktop`, `StudentHistoryDesktop`, `StudentCorrectionsDesktop`, `StudentNotificationsDesktop`, `StudentProfileDesktop`, `StudentPhones`. Students never read the word "on-chain". Then employer (with the lower-case IDs, and the scan button's name), institution (Certificates, Profile, Templates and the editor last), staff, administrator, and the final pass.
 
 To resume: check out `ui-redesign`, read this file and `docs/design-system.md`, run `npm install`, then `npm run dev` and open `/design-system`.
