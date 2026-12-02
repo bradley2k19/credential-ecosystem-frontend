@@ -58,6 +58,17 @@
   --parchment: #F6F1E6;
   --parchment-line: #E3D9C4;
 
+  /* App sidebar (navy) */
+  --sidebar-bg: var(--navy);
+  --sidebar-text: #DCE2F8;
+  --sidebar-icon: #B9C4F0;
+  --sidebar-label: #8C9BE3;
+  --sidebar-active-bg: rgba(255, 255, 255, 0.12);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.08);
+  --sidebar-active-icon: var(--brass-light);
+  --sidebar-border: rgba(255, 255, 255, 0.18);
+  --sidebar-focus: var(--brass-light);
+
   /* Semantic aliases */
   --bg: var(--neutral-25);
   --surface: var(--neutral-0);

@@ -47,6 +47,26 @@ The **verification result** (`/verify/[certificateUid]`, the employer result and
 
 The guilloche pattern (fine looping lines) is plain inline SVG (a set of rotated ellipses; see `boards/Home.dc.html`). It is static: no animation, no `filter`, no blend modes. Mark it `aria-hidden="true"`.
 
+### 4b. Navigation sidebar (all signed-in roles)
+
+Decided after the hand-off was first written: the app sidebar, the 64 px icon rail and the phone menu drawer are **navy** (`--navy`, `#182358`), matching the public pages. The rest of the app stays light.
+
+| Element | Value |
+| --- | --- |
+| Sidebar / rail / drawer background | `#182358` |
+| Logo mark and name | white |
+| Link text | `#DCE2F8` (12 : 1 on navy); hover: white on `rgba(255,255,255,0.08)` |
+| Link icons | `#B9C4F0` |
+| Current page | white text on `rgba(255,255,255,0.12)`, icon `#D9C49B` (brass light), `aria-current="page"` |
+| Group labels (Issue, People…) | `#8C9BE3`, 11 px uppercase (5.8 : 1) |
+| Identity card | 1 px `rgba(255,255,255,0.18)` border; secondary line `#B9C4F0`; “Verified institution” `#9FD6B2` |
+| Admin identity card | 1 px brass border on `rgba(176,141,87,0.12)` |
+| Count badges in the sidebar | navy text on `#D9C49B` (corrections keep the amber warning badge) |
+| Dividers in the rail | `rgba(255,255,255,0.15)` |
+| **Focus ring inside the sidebar** | 2 px `#D9C49B`, 2 px offset (the normal blue ring is not visible on navy) |
+
+The top bar (bell, email, Sign out) stays white. Brass stays decoration-only: here it marks the current page and focus, never body text.
+
 ## 5. Student-facing wording for on-chain status
 
 Students never see the word “on-chain”. In the student area only:

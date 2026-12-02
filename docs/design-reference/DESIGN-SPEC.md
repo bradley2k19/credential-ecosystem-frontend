@@ -18,7 +18,7 @@ Values in `tokens.css`. Rules:
 - Links: `brand-700`, underlined on hover; inline links in body text are always underlined.
 - Text: `neutral-900` main, `neutral-600` secondary (never lighter than `neutral-500` for text).
 - Borders: `neutral-100` for cards and dividers, `neutral-300` for input borders.
-- Focus: 2 px `brand-600` ring, 2 px offset, on every interactive element.
+- Focus: 2 px `brand-600` ring, 2 px offset, on every interactive element. On navy (sidebar, public heroes) the ring is `brass-light` instead.
 - Semantic tints: always pair the `-50` background with the `-700` text of the same hue (all ≥ 5.5 : 1).
 - Public accents (navy, brass, parchment): public pages only, see ADDENDUM §4.
 
@@ -49,13 +49,13 @@ Eyebrows / section labels: 12 px, 600, uppercase, letter-spacing 0.06 em (app) o
 
 ### App shell (all signed-in roles)
 
-- Sidebar 248 px expanded; 64 px icon rail with tooltips. Rules for which state applies when are in brief §4 (unchanged).
+- Sidebar 248 px expanded; 64 px icon rail with tooltips. **Navy background** with light text; colours and focus ring in ADDENDUM §4b. Rules for which state applies when are in brief §4 (unchanged).
 - Sidebar contents: logo, an identity card (institution / company / role), navigation.
 - Institution navigation groups: *Overview* · **Issue**: Certificates, Templates, Corrections · **People**: Students, Staff · **Insights**: Verification activity, Reports · **Settings**: Profile, Notifications.
 - Student: My certificates, Verification history, Corrections, Notifications, Profile.
 - Employer: Verify, Bulk verify, History, Reports (no bell).
 - Staff: Students only; “My account” link in the top bar (no bell).
-- Admin: Overview, Institutions, Audit log (no bell). Admin identity card is navy with a brass monogram.
+- Admin: Overview, Institutions, Audit log (no bell). Admin identity card has a brass border and brass monogram.
 - Top bar 60 px: bell (institution and student), email, Sign out.
 - Below 768 px: top bar with menu button, logo, bell; navigation in a left drawer (`boards/FinalPhones.dc.html`).
 
