@@ -99,6 +99,31 @@ const views: View[] = [
   },
   { name: "student: notifications", url: "/student/notifications", role: "student", before: (page) => page.locator("[data-notifications-list]").waitFor() },
   { name: "student: profile", url: "/student/profile", role: "student", before: (page) => page.getByRole("switch").waitFor() },
+  // Employer.
+  {
+    name: "employer: verify, revoked", url: "/employer/dashboard", role: "employer", exclude: CERTIFICATE, widths: [375, 900, 1440],
+    before: async (page) => {
+      await page.getByLabel("Certificate ID").fill(UIDS.revoked);
+      await page.getByRole("button", { name: "Verify", exact: true }).click();
+      await page.locator(CERTIFICATE).waitFor();
+    },
+  },
+  {
+    name: "employer: bulk, results", url: "/employer/bulk", role: "employer", widths: [375, 900, 1440],
+    before: async (page) => {
+      await page.getByLabel("Certificate IDs").fill(`${Object.values(UIDS).join("\n")}\n55555555-0000-4000-8000-00000000001`);
+      await page.getByRole("button", { name: /^Verify all/ }).click();
+      await page.getByRole("button", { name: /^Verify all/ }).waitFor();
+    },
+  },
+  { name: "employer: history", url: "/employer/history", role: "employer", before: (page) => page.locator("[data-check]").first().waitFor() },
+  {
+    name: "employer: reports", url: "/employer/reports", role: "employer",
+    before: async (page) => {
+      await page.getByTestId("employer-report-summary").waitFor();
+      await page.getByText("Show as a table").click();
+    },
+  },
   // Institution: the overview, a table page, its forms, and the editor.
   { name: "institution overview", url: "/institution/dashboard", role: "institution", wallet: {}, before: (page) => page.locator("[data-wallet-state=ready]").waitFor() },
   { name: "institution overview, wrong network", url: "/institution/dashboard", role: "institution", wallet: { chainId: "0x1" }, before: (page) => page.locator("[data-wallet-state=wrong_network]").waitFor() },

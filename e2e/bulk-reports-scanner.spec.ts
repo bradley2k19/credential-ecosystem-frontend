@@ -204,7 +204,7 @@ test.describe("bulk verification", () => {
 
     // Counts per result and the filter.
     const filters = page.getByRole("group", { name: "Filter results" });
-    await expect(filters.getByRole("button")).toHaveText(["All (25)", "Valid (20)", "Revoked (1)", "Tampered (1)", "Pending chain (1)", "Not found (1)", "Invalid ID (1)"]);
+    await expect(filters.getByRole("button")).toHaveText(["All (25)", "Valid (20)", "Revoked (1)", "Tampered (1)", "Not yet confirmed (1)", "Not found (1)", "Invalid ID (1)"]);
     const rows = page.getByTestId("bulk-result-row");
     await expect(rows).toHaveCount(25);
     await filters.getByRole("button", { name: /^Tampered/ }).click();
@@ -218,12 +218,12 @@ test.describe("bulk verification", () => {
     await filters.getByRole("button", { name: /^Valid/ }).click();
     await expect(rows).toHaveCount(20);
     const first = rows.first();
-    await expect(first.locator("td").first()).toHaveAttribute("title", ids[0]);
-    await expect(first.locator("td").first().locator("[aria-hidden=true]")).toHaveText("55555555…0001");
+    await expect(first.getByTitle(ids[0], { exact: true })).toBeVisible();
+    await expect(first.getByTitle(ids[0], { exact: true }).locator("[aria-hidden=true]")).toHaveText("55555555…0001");
     await expect(first).toContainText("Bachelor of Science, Computer Science");
     await expect(first).toContainText("Student 001 (STU-001)");
     // The badge uses the verification colours.
-    await expect(first.locator("td").nth(1).locator("span")).toHaveClass(/bg-emerald-100/);
+    await expect(first.getByText("Valid", { exact: true })).toHaveClass(/bg-success-50/);
 
     await filters.getByRole("button", { name: /^Not found/ }).click();
     await expect(rows.first()).toContainText("No certificate exists with this ID.");
@@ -368,6 +368,23 @@ test.describe("bulk verification", () => {
     expect(state.batchRequests.slice(2).map((request) => request.ids)).toEqual([ids.slice(10, 20), ids.slice(20)]);
   });
 
+  test("a row whose group failed is no verdict: dashed, with its own Try again; capitals are the same ID", async ({ page, baseURL }) => {
+    const state = mockState();
+    state.failRequests = [1];
+    await openAsEmployer(page, state, baseURL!);
+    await page.goto("/employer/bulk");
+    await page.getByLabel("Certificate IDs").fill(`${ids[0]}\n${ids[0].toUpperCase()}\n${ids[1].toUpperCase()}`);
+    await expect(page.getByTestId("bulk-parse-summary")).toHaveText("3 IDs found, 1 duplicate removed.");
+    await page.getByRole("button", { name: "Verify all 2" }).click();
+    const rows = page.getByTestId("bulk-result-row");
+    await expect(rows.first()).toContainText("This one could not be checked. It says nothing about the certificate.");
+    await expect(rows.first()).toHaveAttribute("data-result", "unchecked");
+    await expect(rows.first().locator("[class*='bg-success'], [class*='bg-danger']")).toHaveCount(0);
+    await rows.first().getByRole("button", { name: `Try again with ${ids[0]}` }).click();
+    await expect(page.getByTestId("bulk-progress-text")).toHaveText("Checked 2 of 2");
+    expect(state.batchRequests.at(-1)!.ids).toEqual([ids[0], ids[1]]);
+  });
+
   test("at most 100 IDs, and a .csv file can be loaded", async ({ page, baseURL }) => {
     const state = mockState();
     await openAsEmployer(page, state, baseURL!);
@@ -423,9 +440,9 @@ test.describe("employer reports", () => {
     expect((Date.parse(`${query.get("to")}T00:00:00Z`) - Date.parse(`${query.get("from")}T00:00:00Z`)) / 86_400_000 + 1).toBe(30);
     expect(first.authorization).toBe("Bearer mock-token");
 
-    const card = (label: string) => summary.locator("p", { hasText: new RegExp(`^${label}$`) }).locator("..");
-    await expect(card("Verifications")).toContainText("6");
-    await expect(card("Certificates")).toContainText("5");
+    const card = (label: string) => summary.locator("p, dt", { hasText: new RegExp(`^${label}$`) }).locator("..");
+    await expect(card("Checks")).toContainText("6");
+    await expect(card("Checks")).toContainText("5 different certificates");
     await expect(card("By QR code")).toContainText("2");
     await expect(card("By certificate ID")).toContainText("4");
     await expect(summary.getByText("Example University")).toBeVisible();
@@ -468,7 +485,7 @@ test.describe("employer reports", () => {
     const downloadButton = page.getByRole("button", { name: /Download CSV|Preparing download/ });
     const downloading = page.waitForEvent("download");
     await downloadButton.click();
-    await expect(page.getByRole("button", { name: "Preparing download..." })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Preparing download…" })).toBeDisabled();
     const download = await downloading;
     expect(download.suggestedFilename()).toMatch(/^verification-report-\d{4}-\d{2}-\d{2}\.csv$/);
     const call = callsTo(state, "GET", "/api/employers/reports/verifications.csv")[0];
@@ -545,7 +562,7 @@ test.describe("QR scanner", () => {
     // The decoder is loaded only when the scanner opens.
     const scripts: string[] = [];
     page.on("request", (request) => { if (request.resourceType() === "script") scripts.push(request.url()); });
-    await page.getByRole("button", { name: "Scan QR code" }).click();
+    await page.getByRole("button", { name: "Scan the QR code" }).click();
     const dialog = page.getByTestId("qr-scanner-dialog");
     await expect(dialog).toBeVisible();
     await expect.poll(() => scripts.length, { message: "a script chunk loads when the scanner opens" }).toBeGreaterThan(0);
@@ -580,14 +597,14 @@ test.describe("QR scanner", () => {
     await page.goto("/employer/dashboard");
     const dialog = page.getByTestId("qr-scanner-dialog");
 
-    await page.getByRole("button", { name: "Scan QR code" }).click();
+    await page.getByRole("button", { name: "Scan the QR code" }).click();
     await expect(dialog.getByTestId("qr-scanner-camera-message")).toHaveCount(0);
     expect(await cameraState(page)).toEqual({ streams: 1, live: 1 });
     await dialog.getByRole("button", { name: "Close scanner" }).click();
     await expect(dialog).toHaveCount(0);
     expect(await cameraState(page)).toEqual({ streams: 1, live: 0 });
 
-    await page.getByRole("button", { name: "Scan QR code" }).click();
+    await page.getByRole("button", { name: "Scan the QR code" }).click();
     await expect.poll(async () => (await cameraState(page)).live).toBe(1);
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);

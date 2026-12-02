@@ -217,6 +217,7 @@ function defaults() {
     studentCorrections: studentCorrections as Json[],
     studentCertificates: studentCertificates as Json[],
     studentVerifications: null as Json[] | null,
+    employerVerifications: null as Json[] | null,
     studentNotifications: studentNotifications.map((item) => ({ ...item })) as Json[],
     certificates: certificates as Json[],
     notifications: notifications.map((item) => ({ ...item })) as Json[],
@@ -395,7 +396,10 @@ export async function installMockApi(page: Page, state: MockState) {
     }
 
     // ----- Employer -----
-    if (path === "/api/employers/verifications") return paged("verifications", verifications);
+    if (path === "/api/employers/verifications") {
+      const result = query.get("result");
+      return paged("verifications", (state.employerVerifications ?? verifications).filter((item) => !result || item.result === result));
+    }
     if (path === "/api/employers/reports/summary") return reply(employerSummary(query.get("from")!, query.get("to")!));
     if (path === "/api/employers/verify-batch") {
       const outcomes = ["valid", "revoked", "tampered", "pending-chain", "not_found"];

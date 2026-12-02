@@ -709,6 +709,66 @@ test.describe("student", () => {
   });
 });
 
+test.describe("employer", () => {
+  test("verifies in place: capitals work, the check is saved, and a verdict never stays next to another ID", async ({ page }) => {
+    const state = await open(page, "/employer/dashboard", { role: "employer" });
+    const input = page.getByLabel("Certificate ID");
+    await page.getByRole("button", { name: "Verify", exact: true }).click();
+    await expect(page.getByText("Enter a certificate ID to verify.")).toBeVisible();
+    await expect(input).toBeFocused();
+    await input.fill(` ${UIDS.valid.toUpperCase()} `);
+    await input.press("Enter");
+    await expect(page.getByRole("heading", { name: "Valid certificate" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Saved to your history" })).toHaveAttribute("href", "/employer/history");
+    expect(verifyCalls(state).map((call) => call.path)).toEqual([`/api/verify/${UIDS.valid}`]);
+    await input.fill(UIDS.revoked);
+    await expect(page.locator("[data-verdict]")).toHaveCount(0);
+  });
+
+  test("history: filters by result and by day, refuses a reversed range, and fills in an ID to check again", async ({ page }) => {
+    const state = await open(page, "/employer/history", { role: "employer" });
+    const rows = page.locator("[data-check]");
+    const requests = () => state.calls.filter((call) => call.path === "/api/employers/verifications").map((call) => new URLSearchParams(call.search));
+    await expect(rows).toHaveCount(5);
+    await expect(page.getByText("5 checks")).toBeVisible();
+    // A tampered certificate's details are not repeated from the record.
+    await expect(rows.filter({ hasText: "Tampered" })).toContainText("No details");
+    await expect(rows.filter({ hasText: "Tampered" })).not.toContainText("Master of Science");
+
+    await page.getByLabel("Result").selectOption("REVOKED");
+    await expect(rows).toHaveCount(1);
+    expect(requests().at(-1)!.get("result")).toBe("REVOKED");
+    await page.getByLabel("From").fill("2026-11-01");
+    await page.getByLabel("To").fill("2026-11-30");
+    await expect.poll(() => requests().at(-1)!.get("to")).toBe("2026-11-30");
+    expect(requests().at(-1)!.get("from")).toBe("2026-11-01");
+    const sent = requests().length;
+    await page.getByLabel("From").fill("2026-12-05");
+    await expect(page.getByRole("alert").filter({ hasText: "Choose an end date on or after the start date." })).toBeVisible();
+    expect(requests()).toHaveLength(sent);
+    await page.getByRole("button", { name: "Clear filters" }).first().click();
+    await expect(rows).toHaveCount(5);
+
+    await rows.filter({ hasText: "Revoked" }).getByRole("link", { name: /^Check again/ }).click();
+    await page.waitForURL(/\/employer\/dashboard\?id=/);
+    await expect(page.getByLabel("Certificate ID")).toHaveValue(UIDS.revoked);
+    await page.waitForTimeout(500);
+    expect(verifyCalls(state), "nothing is checked, and so recorded, before Verify is pressed").toHaveLength(0);
+  });
+
+  test("reports: a period is one press, and the bars add up to the checks", async ({ page }) => {
+    const state = await open(page, "/employer/reports", { role: "employer" });
+    const asked = () => new URLSearchParams(state.calls.filter((call) => call.path === "/api/employers/reports/summary").at(-1)!.search);
+    const days = (query: URLSearchParams) => (Date.parse(query.get("to")!) - Date.parse(query.get("from")!)) / 86_400_000 + 1;
+    await expect(page.getByTestId("employer-report-summary")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Last 30 days" })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Last 7 days" }).click();
+    await expect(page.getByRole("button", { name: "Last 7 days" })).toHaveAttribute("aria-pressed", "true");
+    expect(days(asked())).toBe(7);
+    await expect(page.getByLabel("From")).toHaveValue(asked().get("from")!);
+  });
+});
+
 test.describe("signing in", () => {
   test("after too many attempts: the wait is shown and the button waits; another account can be tried", async ({ page }) => {
     const state = mockState({ loginRateLimited: true });
