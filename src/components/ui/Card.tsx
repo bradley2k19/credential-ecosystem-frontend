@@ -63,7 +63,7 @@ export function KeyValueList({ items, className }: { items: { label: string; val
   return (
     <dl className={clsx("flex flex-col gap-3 text-body-sm", className)}>
       {items.map((item) => (
-        <div className="grid grid-cols-[minmax(5.5rem,8rem)_minmax(0,1fr)] gap-x-4" key={item.label}>
+        <div className="grid grid-cols-[6.75rem_minmax(0,1fr)] gap-x-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-x-4" key={item.label}>
           <dt className="text-neutral-600">{item.label}</dt>
           <dd className={clsx("wrap-anywhere", item.mono ? "font-mono text-code" : "font-semibold")}>{item.value}</dd>
         </div>

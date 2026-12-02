@@ -105,6 +105,9 @@ const shots: Shot[] = [
   { name: "admin/audit-log", url: "/admin/audit-log", role: "admin" },
 ];
 
+// Without scroll bars: a full-page screenshot removes them, which would leave the page 15 px wider than the picture.
+test.use({ colorScheme: "light", launchOptions: { args: ["--hide-scrollbars"] } });
+
 test.describe("documentation screenshots", () => {
   test.skip(!outputDir, "Set SCREENSHOT_DIR to take the documentation screenshots.");
   for (const shot of shots.filter((item) => only.test(item.name))) {

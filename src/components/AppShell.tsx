@@ -302,7 +302,7 @@ function SidebarLink({ item, active, rail = false, touch = false, onNavigate }: 
         <Icon aria-hidden="true" className={clsx(rail ? "size-5" : "size-[18px]", active ? "text-brand-700" : "text-neutral-600")} />
         {/* In the rail the count sits on the icon, so it shows even without the label. */}
         {rail && badge && (
-          <span aria-hidden="true" className={clsx("absolute -top-2 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full border border-white px-1 text-[10px] leading-none font-semibold", badgeColours)} data-nav-badge="">{badge}</span>
+          <span aria-hidden="true" className={clsx("absolute -top-2 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white px-0.5 text-[10px] leading-none font-semibold text-white", item.badgeTone === "warning" ? "bg-warning-700" : "bg-brand-700")} data-nav-badge="">{badge}</span>
         )}
       </span>
       {!rail && <span className="min-w-0 truncate">{item.label}</span>}

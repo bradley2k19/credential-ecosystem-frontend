@@ -1,14 +1,27 @@
 "use client";
 
-import { QrCode } from "lucide-react";
+import { clsx } from "clsx";
+import { ScanLine } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { QrScannerDialog } from "@/components/QrScannerDialog";
+import { Button } from "@/components/ui/Button";
+import { Field, Input } from "@/components/ui/Field";
 import { validateCertificateUid } from "@/lib/verification";
 
-export function PublicVerifyForm() {
+// Loaded when somebody scans, not with the page.
+const QrScannerDialog = dynamic(() => import("@/components/QrScannerDialog").then((module) => module.QrScannerDialog), { ssr: false });
+
+/** Enter a certificate ID or scan its QR code; both open the result page. No account is needed. */
+export function PublicVerifyForm({ initialUid = "", onSameUid, stacked = false }: {
+  initialUid?: string;
+  /** Called instead of navigating when the ID that is already on the page is submitted again. */
+  onSameUid?: () => void;
+  /** One control per line, for narrow places. */
+  stacked?: boolean;
+}) {
   const router = useRouter();
-  const [certificateUid, setCertificateUid] = useState("");
+  const [certificateUid, setCertificateUid] = useState(initialUid);
   const [validationError, setValidationError] = useState("");
   const [isScanning, setIsScanning] = useState(false);
 
@@ -18,9 +31,11 @@ export function PublicVerifyForm() {
     const invalidReason = validateCertificateUid(uid);
     if (invalidReason) {
       setValidationError(invalidReason);
+      document.getElementById("public-certificate-uid")?.focus();
       return;
     }
-    router.push(`/verify/${encodeURIComponent(uid)}`);
+    if (onSameUid && uid === initialUid) onSameUid();
+    else router.push(`/verify/${encodeURIComponent(uid)}`);
   }
 
   /** A scanned code opens this app's own verification page for that ID, recorded as a QR scan. */
@@ -31,31 +46,25 @@ export function PublicVerifyForm() {
 
   return (
     <>
-      <form className="space-y-2" noValidate onSubmit={handleSubmit}>
-        <label className="block text-sm font-medium text-slate-700" htmlFor="public-certificate-uid">Certificate ID</label>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <input
-            aria-describedby={validationError ? "public-certificate-uid-error" : undefined}
-            aria-invalid={validationError ? true : undefined}
-            autoComplete="off"
-            className={`min-w-0 flex-1 rounded-md border bg-white px-4 py-3 font-mono text-base text-slate-950 outline-none focus:ring-2 ${validationError ? "border-red-500 focus:border-red-600 focus:ring-red-100" : "border-slate-300 focus:border-teal-600 focus:ring-teal-100"}`}
-            id="public-certificate-uid"
-            onChange={(event) => { setCertificateUid(event.target.value); setValidationError(""); }}
-            placeholder="e.g. 3f2b8c1e-5a6d-4e7f-9a0b-1c2d3e4f5a6b"
-            spellCheck={false}
-            value={certificateUid}
-          />
-          <button className="rounded-md bg-teal-700 px-6 py-3 text-sm font-semibold text-white hover:bg-teal-800" type="submit">Verify</button>
-          <button
-            className="inline-flex items-center justify-center gap-2 rounded-md border border-teal-700 px-5 py-3 text-sm font-semibold text-teal-800 hover:bg-teal-50"
-            onClick={() => setIsScanning(true)}
-            type="button"
-          >
-            <QrCode aria-hidden="true" className="h-4 w-4" />
-            Scan QR code
-          </button>
+      <form className="flex flex-col gap-3" noValidate onSubmit={handleSubmit}>
+        <Field error={validationError} hint={stacked ? undefined : "It is printed under the QR code on the certificate."} id="public-certificate-uid" label="Certificate ID">
+          {(control) => (
+            <Input
+              {...control}
+              autoComplete="off"
+              className="min-h-12 text-body"
+              mono
+              onChange={(event) => { setCertificateUid(event.target.value); setValidationError(""); }}
+              placeholder="3f2b8c1e-5a6d-4e7f-9a0b-1c2d3e4f5a6b"
+              spellCheck={false}
+              value={certificateUid}
+            />
+          )}
+        </Field>
+        <div className={clsx("flex flex-col gap-3", !stacked && "sm:flex-row")}>
+          <Button className={clsx(!stacked && "sm:min-w-32")} size="lg" type="submit" variant="primary">Verify</Button>
+          <Button icon={<ScanLine aria-hidden="true" className="size-[18px]" />} onClick={() => setIsScanning(true)} size="lg">Scan QR code</Button>
         </div>
-        {validationError && <p className="text-sm text-red-700" id="public-certificate-uid-error" role="alert">{validationError}</p>}
       </form>
       {isScanning && <QrScannerDialog onClose={() => setIsScanning(false)} onScan={handleScan} />}
     </>

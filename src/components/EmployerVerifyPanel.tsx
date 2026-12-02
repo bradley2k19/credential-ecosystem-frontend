@@ -12,7 +12,7 @@ export function EmployerVerifyPanel() {
   const [checkedUid, setCheckedUid] = useState("");
   const [result, setResult] = useState<CertificateVerificationResult | null>(null);
   const [validationError, setValidationError] = useState("");
-  const [requestError, setRequestError] = useState<{ message: string; rateLimited: boolean } | null>(null);
+  const [requestError, setRequestError] = useState<{ message: string; rateLimited: boolean; retryAfterSeconds: number | null; uid: string; method: "qr" | "manual_id" } | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isScanning, setIsScanning] = useState(false);
 
@@ -60,6 +60,9 @@ export function EmployerVerifyPanel() {
         message: verificationError instanceof Error ? verificationError.message : "Verification could not be completed.",
         // Too many requests: the message says when to try again. Nothing is retried automatically.
         rateLimited: verificationError instanceof ApiError && verificationError.isRateLimited,
+        retryAfterSeconds: verificationError instanceof ApiError ? verificationError.retryAfterSeconds : null,
+        uid,
+        method,
       });
     } finally {
       setIsVerifying(false);
@@ -104,7 +107,15 @@ export function EmployerVerifyPanel() {
         {validationError && <p className="text-sm text-red-700" id="certificate-uid-error" role="alert">{validationError}</p>}
       </form>
 
-      {requestError && <VerificationRequestError message={requestError.message} rateLimited={requestError.rateLimited} />}
+      {requestError && (
+        <VerificationRequestError
+          checkedUid={requestError.uid}
+          message={requestError.message}
+          onRetry={() => { clearOutcome(); void runVerification(requestError.uid, requestError.method); }}
+          rateLimited={requestError.rateLimited}
+          retryAfterSeconds={requestError.retryAfterSeconds}
+        />
+      )}
       {result && <VerificationResult checkedUid={checkedUid} result={result} />}
       {isScanning && <QrScannerDialog onClose={() => setIsScanning(false)} onScan={handleScan} />}
     </section>
