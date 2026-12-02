@@ -1,12 +1,34 @@
 "use client";
 
+import { clsx } from "clsx";
+import { Ban, Bell, FileCheck, PenLine, ScanLine, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { Card, PageHeader } from "@/components/ui/Card";
+import { Pagination } from "@/components/ui/Pagination";
+import { EmptyState, Skeleton } from "@/components/ui/states";
 import { getNotifications, markAllNotificationsRead, markNotificationRead, type AppNotification } from "@/lib/api";
+import { formatNumber } from "@/lib/format";
 import { unreadNotifications } from "@/lib/liveCounts";
 import { notificationHref, notificationTime, type NotificationRole } from "@/lib/notificationLinks";
 
 const PAGE_SIZE = 20;
+
+const descriptions: Record<NotificationRole, string> = {
+  student: "Checks on your certificates and updates from your institution.",
+  institution: "Correction requests and checks of the certificates you issued.",
+};
+
+// What it is about. A check has the same icon whatever its result: the result is only in the text.
+const icons: Record<string, { Icon: LucideIcon; tone: string }> = {
+  CERT_ISSUED: { Icon: FileCheck, tone: "bg-brand-50 text-brand-700" },
+  CERT_REVOKED: { Icon: Ban, tone: "bg-danger-50 text-danger-700" },
+  VERIFICATION_REQUEST: { Icon: ScanLine, tone: "bg-neutral-100 text-neutral-700" },
+  CORRECTION_REQUEST: { Icon: PenLine, tone: "bg-brand-50 text-brand-700" },
+  CORRECTION_RESOLVED: { Icon: PenLine, tone: "bg-brand-50 text-brand-700" },
+};
 
 /** Every notification of the signed-in student or institution, newest first, with an unread filter and paging. */
 export function NotificationsPage({ role }: { role: NotificationRole }) {
@@ -14,7 +36,7 @@ export function NotificationsPage({ role }: { role: NotificationRole }) {
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
-  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -26,7 +48,7 @@ export function NotificationsPage({ role }: { role: NotificationRole }) {
       .then((response) => {
         if (!active) return;
         setNotifications(response.notifications);
-        setTotalPages(Math.max(response.pagination.totalPages, 1));
+        setTotal(response.pagination.total);
         setUnreadCount(response.unreadCount);
         unreadNotifications.set(response.unreadCount);
       })
@@ -75,71 +97,65 @@ export function NotificationsPage({ role }: { role: NotificationRole }) {
   }
 
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">{role === "student" ? "Student workspace" : "Institution workspace"}</p>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-semibold text-slate-950">Notifications</h1>
-          <p className="mt-2 text-slate-600">{unreadCount > 0 ? `${unreadCount} unread` : "You are all caught up."}</p>
-        </div>
-        <button
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-          disabled={unreadCount === 0}
-          onClick={() => void markAll()}
-          type="button"
-        >
-          Mark all as read
-        </button>
-      </div>
-
-      <div aria-label="Show" className="mt-6 inline-flex rounded-md border border-slate-300 p-0.5 text-sm" role="group">
-        {[{ label: "All", value: false }, { label: "Unread", value: true }].map((option) => (
-          <button
-            aria-pressed={unreadOnly === option.value}
-            className={`rounded px-3 py-1.5 font-semibold ${unreadOnly === option.value ? "bg-teal-700 text-white" : "text-slate-700 hover:bg-slate-50"}`}
-            key={option.label}
-            onClick={() => reload({ page: 1, unreadOnly: option.value })}
-            type="button"
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-
-      {error && <p className="mt-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{error}</p>}
-      {isLoading ? (
-        <p className="mt-6 text-sm text-slate-600" role="status">Loading notifications...</p>
-      ) : notifications.length === 0 ? (
-        <p className="mt-6 rounded-md bg-slate-50 p-6 text-center text-sm text-slate-600" data-notifications-empty="">
-          {unreadOnly ? "No unread notifications." : "You have no notifications yet. They appear here when your certificates are issued, revoked, verified or corrected."}
-        </p>
-      ) : (
-        <>
-          <ul className="mt-6 divide-y divide-slate-200 rounded-md border border-slate-200" data-notifications-list="">
-            {notifications.map((item) => (
-              <li className={`flex flex-wrap items-start gap-3 px-4 py-3 ${item.isRead ? "" : "bg-teal-50/40"}`} data-notification-row={item.id} key={item.id}>
-                <span aria-hidden="true" className={`mt-2 size-2 shrink-0 rounded-full ${item.isRead ? "bg-transparent" : "bg-teal-600"}`} />
-                <div className="min-w-0 flex-1">
-                  <button className={`text-left text-sm hover:underline ${item.isRead ? "text-slate-700" : "font-semibold text-slate-950"}`} onClick={() => void open(item)} type="button">
-                    {item.message}
-                  </button>
-                  <p className="mt-0.5 text-xs text-slate-500">{notificationTime(item.createdAt)}{!item.isRead && <span className="sr-only"> (unread)</span>}</p>
-                </div>
-                {!item.isRead && (
-                  <button className="rounded-md px-2 py-1 text-xs font-semibold text-teal-700 hover:bg-teal-50" onClick={() => void markRead(item)} type="button">Mark as read</button>
-                )}
-              </li>
+    <div className="flex flex-col gap-6">
+      <PageHeader actions={<Button disabled={unreadCount === 0} onClick={() => void markAll()}>Mark all as read</Button>} description={descriptions[role]} title="Notifications" />
+      {error && <Alert action={<Button onClick={() => reload()} size="sm">Try again</Button>} tone="danger">{error}</Alert>}
+      <Card>
+        <div className="flex items-center justify-between gap-4 border-b border-neutral-100 px-3 md:px-4">
+          <div aria-label="Show" className="flex" role="group">
+            {[{ label: "All", value: false }, { label: "Unread", value: true }].map((option) => (
+              <button
+                aria-pressed={unreadOnly === option.value}
+                className={clsx("flex min-h-12 items-center gap-2 rounded-sm border-b-2 px-3 text-[15px] focus-visible:-outline-offset-2", unreadOnly === option.value ? "border-brand-700 font-semibold text-brand-900" : "border-transparent text-neutral-700 hover:text-neutral-900")}
+                key={option.label}
+                onClick={() => reload({ page: 1, unreadOnly: option.value })}
+                type="button"
+              >
+                {option.label}
+                {option.value && unreadCount > 0 && <span aria-hidden="true" className="rounded-full bg-brand-50 px-2 py-0.5 text-caption font-semibold text-brand-700 tabular-nums">{formatNumber(unreadCount)}</span>}
+              </button>
             ))}
-          </ul>
-          <div className="mt-4 flex items-center justify-between gap-4 text-sm text-slate-600">
-            <span>Page {page} of {totalPages}</span>
-            <div className="flex gap-2">
-              <button className="rounded-md border border-slate-300 px-3 py-2 font-medium hover:bg-slate-50 disabled:opacity-50" disabled={page <= 1} onClick={() => reload({ page: page - 1 })} type="button">Previous</button>
-              <button className="rounded-md border border-slate-300 px-3 py-2 font-medium hover:bg-slate-50 disabled:opacity-50" disabled={page >= totalPages} onClick={() => reload({ page: page + 1 })} type="button">Next</button>
-            </div>
           </div>
-        </>
-      )}
-    </section>
+          <p className="text-right text-code text-neutral-600" role="status">{isLoading ? "Loading…" : unreadCount > 0 ? `${formatNumber(unreadCount)} unread` : "You are all caught up"}</p>
+        </div>
+
+        {isLoading ? (
+          <div aria-hidden="true" className="divide-y divide-neutral-50">
+            {[0, 1, 2, 3].map((row) => <div className="flex gap-3.5 px-5 py-4" key={row}><Skeleton className="size-9 rounded-full" /><div className="flex flex-1 flex-col gap-2.5 pt-1"><Skeleton className="h-3 w-3/5" /><Skeleton className="h-2.5 w-1/4" /></div></div>)}
+          </div>
+        ) : notifications.length === 0 ? (
+          !error && (
+            <div data-notifications-empty="">
+              {unreadOnly ? <EmptyState drawing="bell" title="No unread notifications." /> : <EmptyState drawing="bell" title="No notifications yet">{role === "student" ? "They appear here when your certificates are issued, revoked, verified or corrected." : "They appear here when a student asks for a correction or a certificate of yours is verified."}</EmptyState>}
+            </div>
+          )
+        ) : (
+          <>
+            <ul className="divide-y divide-neutral-50" data-notifications-list="">
+              {notifications.map((item) => {
+                const { Icon, tone } = icons[item.type] ?? { Icon: Bell, tone: "bg-neutral-100 text-neutral-700" };
+                return (
+                  <li className={clsx("flex items-start gap-3 px-3 py-4 md:px-5", !item.isRead && "bg-brand-50/50")} data-notification-row={item.id} key={item.id}>
+                    <span aria-hidden="true" className={clsx("mt-3.5 size-2 shrink-0 rounded-full", !item.isRead && "bg-brand-700")} />
+                    <span aria-hidden="true" className={clsx("flex size-9 shrink-0 items-center justify-center rounded-full", tone)}><Icon className="size-[18px]" /></span>
+                    <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-4 gap-y-1">
+                      <div className="min-w-0 flex-1 basis-60">
+                        <button className={clsx("rounded-sm text-left text-[15px]/[22px] wrap-anywhere hover:underline", item.isRead ? "text-neutral-700" : "font-semibold text-neutral-900")} onClick={() => void open(item)} type="button">
+                          {!item.isRead && <span className="sr-only">Unread: </span>}
+                          {item.message}
+                        </button>
+                        <p className="mt-1 text-code text-neutral-600">{notificationTime(item.createdAt)}</p>
+                      </div>
+                      {!item.isRead && <Button className="-mr-2 max-md:-ml-4" onClick={() => void markRead(item)} size="sm" variant="ghost">Mark as read</Button>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <Pagination onPageChange={(next) => reload({ page: next })} page={page} pageSize={PAGE_SIZE} total={total} />
+          </>
+        )}
+      </Card>
+    </div>
   );
 }

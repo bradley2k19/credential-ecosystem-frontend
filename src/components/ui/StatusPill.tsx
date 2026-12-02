@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { Archive, Ban, Check, CircleDashed, Clock, OctagonAlert, Search, Star, TriangleAlert, X, type LucideIcon } from "lucide-react";
+import { Archive, Ban, Check, CircleDashed, Clock, FileCheck, OctagonAlert, Search, Star, TriangleAlert, X, type LucideIcon } from "lucide-react";
 
 type PillTone = "success" | "warning" | "danger" | "severe" | "brand" | "neutral";
 
@@ -27,6 +27,8 @@ export const statusSets = {
   certificate: {
     active: { label: "Active", tone: "success", icon: Check },
     revoked: { label: "Revoked", tone: "danger", icon: Ban },
+    /** Revoked because a corrected certificate takes its place. Shown next to "Revoked". */
+    replaced: { label: "Replaced", tone: "brand", icon: FileCheck },
   },
   /** Institution, employer and administrator pages. */
   onChain: {
@@ -85,13 +87,19 @@ export const statusSets = {
 
 type StatusSets = typeof statusSets;
 
-/** `<StatusPill set="verdict" value="tampered" />` */
-export function StatusPill<Set extends keyof StatusSets>({ set, value, className }: { set: Set; value: keyof StatusSets[Set]; className?: string }) {
-  const { label, tone, icon: Icon } = (statusSets[set] as Record<PropertyKey, PillDefinition>)[value];
+/** `<StatusPill set="verdict" value="tampered" />`. `label` words the same status for one audience; its tone and icon stay. */
+export function StatusPill<Set extends keyof StatusSets>({ set, value, label, className, ...data }: {
+  set: Set;
+  value: keyof StatusSets[Set];
+  label?: string;
+  className?: string;
+  [data: `data-${string}`]: string;
+}) {
+  const { label: usualLabel, tone, icon: Icon } = (statusSets[set] as Record<PropertyKey, PillDefinition>)[value];
   return (
-    <span className={clsx("inline-flex items-center gap-1.5 rounded-full border py-[3px] pr-2.5 pl-2 text-caption font-semibold whitespace-nowrap", tones[tone], className)}>
+    <span className={clsx("inline-flex items-center gap-1.5 rounded-full border py-[3px] pr-2.5 pl-2 text-caption font-semibold whitespace-nowrap", tones[tone], className)} {...data}>
       <Icon aria-hidden="true" className={clsx("size-3 shrink-0", Icon === Star && "fill-current")} strokeWidth={2.5} />
-      {label}
+      {label ?? usualLabel}
     </span>
   );
 }

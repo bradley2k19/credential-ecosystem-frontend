@@ -24,6 +24,13 @@ export function validateCertificateUid(uid: string) {
   return "";
 }
 
+const verdicts = { VALID: "valid", REVOKED: "revoked", TAMPERED: "tampered", PENDING_CHAIN: "pending-chain", NOT_FOUND: "not_found" } as const;
+
+/** The verdict of a stored result ("PENDING_CHAIN"), by the name that StatusPill and the results use. */
+export function verdictOf(result: string) {
+  return Object.hasOwn(verdicts, result) ? verdicts[result as keyof typeof verdicts] : null;
+}
+
 // Badge wording and colours for stored verification results; the colours match the full result display.
 export const verificationResultLabels: Record<string, string> = {
   VALID: "Valid",

@@ -5,9 +5,14 @@ import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { ScaledCertificate } from "@/components/certificate/ScaledCertificate";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
-import type { VerificationRender } from "@/lib/api";
 import { certificateFontLoadFamily } from "@/lib/certificateFonts";
-import { designFontIds, normalizeDesign, pageSizeMm, type CertificateRenderData } from "@/lib/certificateDesign";
+import { designFontIds, normalizeDesign, pageSizeMm, type CertificateRenderData, type RenderSnapshot } from "@/lib/certificateDesign";
+
+/** What a certificate is drawn from: a verification result's `render`, or a student's own certificate. */
+export interface CertificateDrawing {
+  snapshot: RenderSnapshot;
+  data: CertificateRenderData;
+}
 
 const READY_TIMEOUT_MS = 8000;
 
@@ -19,8 +24,8 @@ function nextFrame() {
  * Whether the certificate inside `container` is ready to be seen: its page is drawn and its fonts and images
  * have finished loading (or failed: a missing image is simply left out). Gives up waiting after a few seconds.
  */
-function useCertificateReady(container: RefObject<HTMLDivElement | null>, render: VerificationRender) {
-  const [readyFor, setReadyFor] = useState<VerificationRender | null>(null);
+function useCertificateReady(container: RefObject<HTMLDivElement | null>, render: CertificateDrawing) {
+  const [readyFor, setReadyFor] = useState<CertificateDrawing | null>(null);
   useEffect(() => {
     let cancelled = false;
     const settle = async () => {
@@ -60,7 +65,7 @@ function RevokedStamp() {
 }
 
 /** One drawing of the certificate (with the stamp when revoked), behind a skeleton until it is ready. */
-function CertificateView({ render, revoked }: { render: VerificationRender; revoked: boolean }) {
+function CertificateView({ render, revoked }: { render: CertificateDrawing; revoked: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const ready = useCertificateReady(containerRef, render);
   const page = pageSizeMm(normalizeDesign(render.snapshot?.design).page);
@@ -69,7 +74,7 @@ function CertificateView({ render, revoked }: { render: VerificationRender; revo
     <div className="relative">
       <div aria-hidden={!ready} className={ready ? "" : "invisible"} ref={containerRef}>
         <div className={revoked ? "relative bg-white" : "relative"}>
-          <div className={revoked ? "opacity-55" : ""}><ScaledCertificate data={render.data as CertificateRenderData} snapshot={render.snapshot} /></div>
+          <div className={revoked ? "opacity-55" : ""}><ScaledCertificate data={render.data} snapshot={render.snapshot} /></div>
           {revoked && <RevokedStamp />}
         </div>
       </div>
@@ -87,7 +92,7 @@ function CertificateView({ render, revoked }: { render: VerificationRender; revo
 }
 
 /** The enlarged view: a modal at up to actual size, scrollable, closed by its button, Escape or a tap outside. */
-function EnlargedCertificate({ render, revoked, institutionName, onClose }: { render: VerificationRender; revoked: boolean; institutionName: string; onClose: () => void }) {
+function EnlargedCertificate({ render, revoked, institutionName, onClose }: { render: CertificateDrawing; revoked: boolean; institutionName: string; onClose: () => void }) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [actualSize, setActualSize] = useState(false);
@@ -141,11 +146,11 @@ function EnlargedCertificate({ render, revoked, institutionName, onClose }: { re
 }
 
 /**
- * The certificate on a verification result, drawn by the shared renderer from the snapshot frozen at issuance. Only
- * valid and revoked results have it. There is deliberately no download, print or copy action here. VerificationResult
+ * The certificate on a verification result and on the student's own page, drawn by the shared renderer from the snapshot
+ * frozen at issuance. `caption` is the line over it. Of the results, only valid and revoked ones have it. There is deliberately no download, print or copy action here. VerificationResult
  * wraps it in an error boundary: a problem while drawing it never affects the verdict.
  */
-export function VerifiedCertificate({ render, revoked }: { render: VerificationRender; revoked: boolean }) {
+export function VerifiedCertificate({ render, revoked, caption }: { render: CertificateDrawing; revoked: boolean; caption?: string }) {
   const [enlarged, setEnlarged] = useState(false);
   const institutionName = render.snapshot?.institution?.name || render.data.institutionName;
 
@@ -155,7 +160,7 @@ export function VerifiedCertificate({ render, revoked }: { render: VerificationR
       <figure aria-live="off" className="flex flex-col gap-3 rounded-xl bg-neutral-100 p-3 @3xl:p-4">
         <div className="flex items-center justify-between gap-3">
           <figcaption className="min-w-0 text-code wrap-anywhere text-neutral-700">
-            As issued, in {institutionName}’s certificate design
+            {caption ?? `As issued, in ${institutionName}’s certificate design`}
             {revoked && <span className="sr-only"> (revoked)</span>}
           </figcaption>
           <Button icon={<Maximize2 aria-hidden="true" className="size-4 text-brand-700" />} onClick={() => setEnlarged(true)} size="sm">Enlarge</Button>

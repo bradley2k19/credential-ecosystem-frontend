@@ -1,14 +1,23 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { ChangePasswordForm } from "@/components/ChangePasswordForm";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { Card, CardHeader, KeyValueList, PageHeader } from "@/components/ui/Card";
+import { ErrorState, Skeleton } from "@/components/ui/states";
+import { Switch } from "@/components/ui/Switch";
+import { useAuth } from "@/context/AuthContext";
 import { getStudentProfile, updateStudentPreferences, type StudentProfile } from "@/lib/api";
 
 export function StudentProfilePanel() {
+  const { logout } = useAuth();
+  const router = useRouter();
   const [profile, setProfile] = useState<StudentProfile | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -16,47 +25,58 @@ export function StudentProfilePanel() {
       .then((response) => { if (active) setProfile(response); })
       .catch((requestError: unknown) => {
         if (active) setLoadError(requestError instanceof Error ? requestError.message : "Your profile could not be loaded.");
-      })
-      .finally(() => { if (active) setIsLoading(false); });
+      });
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
 
   return (
-    <div className="space-y-8">
-      <section>
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Account</p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-950">Profile</h1>
-        <p className="mt-2 text-slate-600">
-          Your name, programme and student number are managed by your institution, because they are printed on your certificates.
-          If one of your certificates is wrong, open it and choose <span className="font-semibold">&ldquo;Request a correction&rdquo;</span> (see{" "}
-          <Link className="font-semibold text-teal-700 underline" href="/student/corrections">Corrections</Link>).
-        </p>
-
-        {loadError && <p className="mt-6 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{loadError}</p>}
-        {isLoading ? (
-          <p className="mt-6 text-sm text-slate-600">Loading your profile...</p>
-        ) : profile && (
-          <dl className="mt-6 grid gap-x-6 gap-y-4 rounded-md border border-slate-200 p-5 sm:grid-cols-2">
-            <Detail label="Name" value={profile.fullName} />
-            <Detail label="Student number" value={profile.studentNumber} />
-            <Detail label="Programme" value={profile.programName} />
-            <Detail label="Enrolment year" value={String(profile.enrollmentYear)} />
-            <Detail label="Email" value={profile.email} />
-            <Detail label="Institution" value={profile.institutionName} />
-          </dl>
+    <div className="flex flex-col gap-6">
+      <PageHeader description="Your details, notifications and password." title="Profile" />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)] lg:gap-6">
+        {loadError ? (
+          <ErrorState onRetry={() => { setLoadError(""); setAttempt((current) => current + 1); }} title="Your details could not be loaded">{loadError}</ErrorState>
+        ) : (
+          <Card aria-busy={!profile || undefined}>
+            <CardHeader title="Your details" />
+            <div className="flex flex-col gap-5 px-6 pb-6 max-md:px-4">
+              {profile ? (
+                <>
+                  <KeyValueList
+                    items={[
+                      { label: "Full name", value: profile.fullName },
+                      { label: "Student number", value: profile.studentNumber, mono: true },
+                      { label: "Programme", value: profile.programName },
+                      { label: "Enrolment year", value: String(profile.enrollmentYear) },
+                      { label: "Sign-in email", value: profile.email },
+                      { label: "Institution", value: profile.institutionName },
+                    ]}
+                  />
+                  <p className="rounded-md bg-neutral-25 px-3.5 py-3 text-body-sm text-neutral-700">
+                    {profile.institutionName} manages these details, because they are printed on your certificates. If a certificate is wrong, <Link className="text-link rounded-sm font-semibold" href="/student/corrections">request a correction</Link>.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="sr-only" role="status">Loading your details</p>
+                  {[0, 1, 2, 3, 4, 5].map((row) => <Skeleton className={row % 2 ? "h-4 w-3/5" : "h-4 w-4/5"} key={row} />)}
+                </>
+              )}
+            </div>
+          </Card>
         )}
-      </section>
 
-      {profile && <NotificationPreference initial={profile.notifyOnVerification !== false} />}
-
-      <section className="rounded-md border border-slate-200 p-5 sm:p-6">
-        <h2 className="text-xl font-semibold text-slate-950">Change password</h2>
-        <p className="mt-2 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">If you were given a temporary password by your institution, change it now.</p>
-
-        <div className="mt-5">
-          <ChangePasswordForm onChanged={() => "Your password has been changed. Use it the next time you sign in."} />
+        <div className="flex min-w-0 flex-col gap-5">
+          {profile && <NotificationPreference initial={profile.notifyOnVerification !== false} />}
+          <Card>
+            <CardHeader title="Change password" />
+            <div className="px-6 pb-6 max-md:px-4">
+              <ChangePasswordForm onChanged={() => "Your password has been changed. Use it the next time you sign in."} />
+            </div>
+          </Card>
+          {/* On phones the top bar has no room for it, and the menu is one step further. */}
+          <Button className="md:hidden" onClick={() => { logout(); router.replace("/login"); }}>Sign out</Button>
         </div>
-      </section>
+      </div>
     </div>
   );
 }
@@ -64,9 +84,10 @@ export function StudentProfilePanel() {
 /** "Notify me when my certificates are verified": saved as soon as it is switched, with feedback. */
 function NotificationPreference({ initial }: { initial: boolean }) {
   const labelId = useId();
+  const hintId = useId();
   const [enabled, setEnabled] = useState(initial);
   const [isSaving, setIsSaving] = useState(false);
-  const [feedback, setFeedback] = useState<{ tone: "saved" | "error"; text: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
 
   async function toggle() {
     const next = !enabled;
@@ -76,47 +97,26 @@ function NotificationPreference({ initial }: { initial: boolean }) {
     try {
       const saved = await updateStudentPreferences({ notifyOnVerification: next });
       setEnabled(saved.notifyOnVerification);
-      setFeedback({ tone: "saved", text: saved.notifyOnVerification ? "Saved. You will be notified when your certificates are verified." : "Saved. You will no longer be notified when your certificates are verified." });
+      setFeedback({ tone: "success", text: saved.notifyOnVerification ? "Saved. You will be notified when your certificates are verified." : "Saved. You will no longer be notified when your certificates are verified." });
     } catch (saveError) {
       setEnabled(!next);
-      setFeedback({ tone: "error", text: saveError instanceof Error ? `Not saved: ${saveError.message}` : "Not saved. Please try again." });
+      setFeedback({ tone: "danger", text: saveError instanceof Error ? `Not saved: ${saveError.message}` : "Not saved. Please try again." });
     } finally {
       setIsSaving(false);
     }
   }
 
   return (
-    <section className="rounded-md border border-slate-200 p-5 sm:p-6">
-      <h2 className="text-xl font-semibold text-slate-950">Notifications</h2>
-      <div className="mt-4 flex items-center justify-between gap-4">
-        <span className="text-sm font-medium text-slate-800" id={labelId}>Notify me when my certificates are verified</span>
-        <button
-          aria-checked={enabled}
-          aria-labelledby={labelId}
-          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-60 ${enabled ? "bg-teal-700" : "bg-slate-300"}`}
-          disabled={isSaving}
-          onClick={() => void toggle()}
-          role="switch"
-          type="button"
-        >
-          <span aria-hidden="true" className={`inline-block size-5 rounded-full bg-white shadow transition-transform ${enabled ? "translate-x-5" : "translate-x-0.5"}`} />
-        </button>
+    <Card>
+      <CardHeader className="pb-1!" title="Notifications" />
+      <div className="flex flex-col gap-2 px-6 pb-5 max-md:px-4">
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-[15px]/[22px]" id={labelId}>Notify me when my certificates are verified</span>
+          <Switch aria-describedby={hintId} aria-labelledby={labelId} checked={enabled} disabled={isSaving} onClick={() => void toggle()} />
+        </div>
+        <p className="text-code text-neutral-600" id={hintId}>Notifications appear under the bell and on the Notifications page. Nothing is emailed.</p>
+        {feedback && <Alert className="mt-1" tone={feedback.tone}>{feedback.text}</Alert>}
       </div>
-      <p className="mt-2 text-xs text-slate-500">Notifications appear under the bell and on the Notifications page. Nothing is emailed.</p>
-      {feedback && (
-        <p className={`mt-3 rounded-md px-3 py-2 text-sm ${feedback.tone === "saved" ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"}`} role={feedback.tone === "saved" ? "status" : "alert"}>
-          {feedback.text}
-        </p>
-      )}
-    </section>
-  );
-}
-
-function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className="mt-1 break-words font-medium text-slate-900">{value}</dd>
-    </div>
+    </Card>
   );
 }

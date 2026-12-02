@@ -67,3 +67,9 @@ export const formatCount = (count: number, singular: string, plural = `${singula
 export function shortenMiddle(value: string, start = 8, end = 4) {
   return value.length > start + end + 1 ? `${value.slice(0, start)}…${value.slice(-end)}` : value;
 }
+
+/** "EU" for "Example University": at most two letters, for a round or square sign next to the full name. */
+export function initialsOf(name: string) {
+  const words = name.split(/[\s@.]+/).filter(Boolean);
+  return `${words[0]?.[0] ?? "?"}${words.length > 1 ? words[1][0] : ""}`.toUpperCase();
+}

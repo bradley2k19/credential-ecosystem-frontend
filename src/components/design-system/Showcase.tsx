@@ -24,6 +24,7 @@ import { Select } from "@/components/ui/Select";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { StatusPill, statusSets } from "@/components/ui/StatusPill";
 import { Stepper } from "@/components/ui/Stepper";
+import { Switch } from "@/components/ui/Switch";
 import { Tooltip } from "@/components/ui/Tooltip";
 
 const LONG_NAME = "Maria-Fernanda Albuquerque Santos-Villareal de la Cruz";
@@ -82,6 +83,7 @@ function Buttons() {
 
 function Fields() {
   const [search, setSearch] = useState("Ramdin");
+  const [enabled, setEnabled] = useState(true);
   return (
     <Specimen id="fields" note="Label above, then the control, the error, and the hint. Write errors as instructions (“Enter…”), never “Invalid”. Field connects them for screen readers; on submit, move focus to the first field with an error." title="Fields">
       <div className="grid gap-5 rounded-lg border border-neutral-100 bg-white p-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -93,6 +95,11 @@ function Fields() {
         <Field label="Result">{(control) => <Select {...control}><option>All results</option><option>Valid</option></Select>}</Field>
         <Field label="Password">{(control) => <PasswordInput {...control} defaultValue="correct horse" />}</Field>
         <div className="flex flex-col gap-1.5"><span className="text-body-sm font-semibold">Search</span><SearchInput label="Search students" onValueChange={setSearch} placeholder="Search by name or student number" value={search} /></div>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-body-sm font-semibold">Switch</span>
+          <span className="flex items-center justify-between gap-4 text-body-sm"><span id="specimen-switch">Notify me when my certificates are verified</span><Switch aria-labelledby="specimen-switch" checked={enabled} onClick={() => setEnabled(!enabled)} /></span>
+          <span className="flex items-center justify-between gap-4 text-body-sm"><span id="specimen-switch-off">While it is being saved</span><Switch aria-labelledby="specimen-switch-off" checked={false} disabled /></span>
+        </div>
         <Field error="Enter a reason for revoking this certificate." hint="Verifiers see it." label="Reason">{(control) => <Textarea {...control} />}</Field>
       </div>
     </Specimen>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Fragment, useId } from "react";
 import { AssetImage } from "@/components/AssetImage";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { initialsOf } from "@/lib/format";
 
 export interface ShellNavItem {
   label: string;
@@ -123,12 +124,6 @@ function SidebarLink({ item, active, mode, onNavigate }: { item: ShellNavItem; a
     </Link>
   );
   return rail ? <Tooltip label={`${item.label}${badgeText}`}>{link}</Tooltip> : link;
-}
-
-/** "Example University" → "EU". */
-function initialsOf(name: string) {
-  const words = name.split(/[\s@.]+/).filter(Boolean);
-  return `${words[0]?.[0] ?? "?"}${words.length > 1 ? words[1][0] : ""}`.toUpperCase();
 }
 
 /** Whether white initials are readable on the organisation's colour (4.5:1 or more); otherwise the brand blue is used. */

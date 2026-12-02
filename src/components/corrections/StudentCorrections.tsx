@@ -1,78 +1,209 @@
 "use client";
 
+import { clsx } from "clsx";
+import { Check, Plus, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { CorrectionRequestDialog } from "@/components/corrections/CorrectionRequestDialog";
 import { CorrectionStageBadge } from "@/components/corrections/CorrectionStageBadge";
-import { getStudentCorrectionRequests, type CorrectionRequest } from "@/lib/api";
-import { formatCertificateDate } from "@/lib/verification";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { Card, PageHeader } from "@/components/ui/Card";
+import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
+import { getStudentCertificates, getStudentCorrectionRequests, type CorrectionRequest, type StudentCertificate } from "@/lib/api";
+import { formatDayShort } from "@/lib/format";
 
-/** The student's correction requests, newest first, with their stage, the institution's note and any replacement. */
+/**
+ * The student's correction requests, newest first, and the chosen one in full: what they wrote, the institution's note,
+ * how far it is, and any replacement. The list and the details are one set of elements: beside each other on wide screens,
+ * and on phones the details open under their request.
+ */
 export function StudentCorrections({ highlightId }: { highlightId?: string }) {
-  const [requests, setRequests] = useState<CorrectionRequest[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [requests, setRequests] = useState<CorrectionRequest[] | null>(null);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [selectedId, setSelectedId] = useState(highlightId ?? "");
+  // Asking for a correction from here: the certificates one can be asked for, once they are read.
+  const [choice, setChoice] = useState<StudentCertificate[] | null>(null);
+  const [isOpening, setIsOpening] = useState(false);
+  const [openError, setOpenError] = useState("");
 
   useEffect(() => {
     let active = true;
     void getStudentCorrectionRequests()
       .then((response) => { if (active) setRequests(response.correctionRequests); })
-      .catch((loadError: unknown) => { if (active) setError(loadError instanceof Error ? loadError.message : "Your correction requests could not be loaded."); })
-      .finally(() => { if (active) setIsLoading(false); });
+      .catch((loadError: unknown) => { if (active) setError(loadError instanceof Error ? loadError.message : "Your correction requests could not be loaded."); });
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
 
+  const isLoading = !requests;
   useEffect(() => {
     if (highlightId && !isLoading) document.getElementById(`correction-${highlightId}`)?.scrollIntoView({ block: "center" });
   }, [highlightId, isLoading]);
 
-  return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Student workspace</p>
-      <h1 className="mt-2 text-3xl font-semibold text-slate-950">Corrections</h1>
-      <p className="mt-2 max-w-3xl text-slate-600">
-        Issued certificates never change. When your institution approves a correction, it issues a corrected certificate and then revokes the original.
-        To ask for one, open the certificate and choose &ldquo;Request a correction&rdquo;.
-      </p>
+  async function openRequest() {
+    setIsOpening(true);
+    setOpenError("");
+    try {
+      const { certificates } = await getStudentCertificates();
+      // Newest first: the first request for a certificate is its latest. Only a rejected one can be asked again.
+      const correctable = certificates.filter((certificate) => {
+        const latest = requests?.find((request) => request.certificate.id === certificate.id);
+        return certificate.status === "ACTIVE" && (!latest || latest.stage === "rejected");
+      });
+      if (correctable.length > 0) setChoice(correctable);
+      else setOpenError("There is no certificate to correct: you need an active one that has no open request.");
+    } catch (loadError) {
+      setOpenError(loadError instanceof Error ? loadError.message : "Your certificates could not be loaded.");
+    } finally {
+      setIsOpening(false);
+    }
+  }
 
-      {error && <p className="mt-6 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{error}</p>}
-      {isLoading ? (
-        <p className="mt-6 text-sm text-slate-600" role="status">Loading your correction requests...</p>
+  const selected = requests?.some((request) => request.id === selectedId) ? selectedId : requests?.[0]?.id;
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        actions={<Button icon={<Plus aria-hidden="true" className="size-[18px]" />} loading={isOpening} loadingText="Opening…" onClick={() => void openRequest()} variant="primary">Request a correction</Button>}
+        description="Ask your institution to fix a mistake on one of your certificates. An issued certificate never changes: it is replaced by a corrected one."
+        title="Corrections"
+      />
+      {openError && <Alert tone="danger">{openError}</Alert>}
+      {error ? (
+        <ErrorState onRetry={() => { setError(""); setAttempt((current) => current + 1); }} title="Your requests could not be loaded">{error}</ErrorState>
+      ) : !requests ? (
+        <div aria-busy="true" className="flex flex-col gap-3 lg:w-[38%]">
+          <p className="sr-only" role="status">Loading your correction requests</p>
+          {[0, 1, 2].map((index) => <Card as="div" className="flex flex-col gap-3 p-4" key={index}><Skeleton className="h-4 w-3/5" /><Skeleton className="h-3 w-2/5" /></Card>)}
+        </div>
       ) : requests.length === 0 ? (
-        <p className="mt-6 rounded-md bg-slate-50 p-6 text-center text-sm text-slate-600" data-corrections-empty="">
-          You have not requested any corrections. <Link className="font-semibold text-teal-700 underline" href="/student/dashboard">Go to my certificates</Link>
-        </p>
+        <Card data-corrections-empty="">
+          <EmptyState action={<ButtonLink href="/student/dashboard">Go to my certificates</ButtonLink>} drawing="inbox" title="No correction requests">If something is wrong on a certificate, ask your institution to correct it.</EmptyState>
+        </Card>
       ) : (
-        <ul className="mt-6 space-y-4" data-corrections-list="">
-          {requests.map((request) => (
-            <li
-              className={`rounded-md border p-5 ${request.id === highlightId ? "border-teal-500 ring-2 ring-teal-200" : "border-slate-200"}`}
-              data-correction-request={request.id}
-              id={`correction-${request.id}`}
-              key={request.id}
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold text-slate-950">{request.certificate.certificateType} <span className="font-normal text-slate-600">({request.certificate.programName})</span></p>
-                  <p className="mt-0.5 text-xs text-slate-500">Requested on {formatCertificateDate(request.requestedAt)}{request.resolvedAt ? ` · decided on ${formatCertificateDate(request.resolvedAt)}` : ""}</p>
+        <ul
+          className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,38fr)_minmax(0,62fr)] lg:gap-x-6"
+          data-corrections-list=""
+          // The details span every row; the last row takes the height they need beyond the list.
+          style={{ gridTemplateRows: `repeat(${requests.length}, auto) 1fr` }}
+        >
+          {requests.map((request) => {
+            const isSelected = request.id === selected;
+            return (
+              <li
+                className={clsx("rounded-lg border bg-white lg:contents", isSelected ? "border-neutral-200" : "border-neutral-100")}
+                data-correction-request={request.id}
+                key={request.id}
+              >
+                <button
+                  aria-controls={`correction-details-${request.id}`}
+                  aria-expanded={isSelected}
+                  className={clsx("flex w-full flex-wrap items-start justify-between gap-x-3 gap-y-2 rounded-lg p-4 text-left lg:col-start-1 lg:self-start lg:border lg:bg-white", isSelected ? "lg:border-brand-700 lg:shadow-[inset_0_0_0_1px_var(--brand-700)]" : "hover:bg-neutral-25 lg:border-neutral-100 lg:hover:border-neutral-300")}
+                  id={`correction-${request.id}`}
+                  onClick={() => setSelectedId(request.id)}
+                  type="button"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[15px]/[22px] font-semibold wrap-anywhere">{request.certificate.certificateType}</span>
+                    <span className="block text-code wrap-anywhere text-neutral-600">{request.certificate.programName} · sent {formatDayShort(request.requestedAt)}</span>
+                  </span>
+                  <CorrectionStageBadge audience="student" stage={request.stage} />
+                </button>
+                <div
+                  className={clsx("flex-col gap-5 px-4 pb-5 lg:col-start-2 lg:rounded-lg lg:border lg:border-neutral-100 lg:bg-white lg:p-6", isSelected ? "flex" : "hidden")}
+                  id={`correction-details-${request.id}`}
+                  style={{ gridRow: `1 / ${requests.length + 2}` }}
+                >
+                  <RequestDetails request={request} />
                 </div>
-                <CorrectionStageBadge audience="student" stage={request.stage} />
-              </div>
-              <p className="mt-3 whitespace-pre-line break-words text-sm text-slate-700">{request.requestDetails}</p>
-              {request.resolutionNote && (
-                <p className="mt-3 rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-700"><span className="font-semibold">Note from the institution: </span>{request.resolutionNote}</p>
-              )}
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                <Link className="font-semibold text-teal-700 hover:text-teal-900" href={`/student/certificates/${request.certificate.id}`}>
-                  {request.replacement ? "Original certificate" : "View the certificate"}
-                </Link>
-                {request.replacement && (
-                  <Link className="font-semibold text-teal-700 hover:text-teal-900" href={`/student/certificates/${request.replacement.id}`}>Corrected certificate</Link>
-                )}
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
       )}
-    </section>
+      {choice && (
+        <CorrectionRequestDialog
+          certificates={choice}
+          onClose={() => setChoice(null)}
+          onCreated={(request) => {
+            setRequests((current) => [request, ...(current ?? [])]);
+            setSelectedId(request.id);
+            setChoice(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function RequestDetails({ request }: { request: CorrectionRequest }) {
+  return (
+    <>
+      <h2 className="font-serif text-h2 wrap-anywhere max-lg:sr-only">{request.certificate.certificateType}</h2>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Words title="You wrote" tone="bg-neutral-25">{request.requestDetails}</Words>
+        {request.resolutionNote && <Words title="Note from the institution" tone="bg-brand-50">{request.resolutionNote}</Words>}
+      </div>
+      <div>
+        <h3 className="mb-3 eyebrow">Progress</h3>
+        <ol className="flex flex-col">{progressOf(request).map((step, index, all) => <ProgressStep {...step} isLast={index === all.length - 1} key={step.title} />)}</ol>
+      </div>
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-body-sm">
+        {request.replacement && <Link className="text-link rounded-sm font-semibold" href={`/student/certificates/${request.replacement.id}`}>Corrected certificate</Link>}
+        <Link className="text-link rounded-sm font-semibold" href={`/student/certificates/${request.certificate.id}`}>{request.replacement ? "Original certificate" : "View the certificate"}</Link>
+      </div>
+    </>
+  );
+}
+
+function Words({ title, tone, children }: { title: string; tone: string; children: string }) {
+  return (
+    <div className="min-w-0">
+      <h3 className="mb-1.5 eyebrow">{title}</h3>
+      <p className={clsx("rounded-md px-3.5 py-3 text-[15px]/[23px] wrap-anywhere whitespace-pre-line", tone)}>{children}</p>
+    </div>
+  );
+}
+
+interface ProgressItem {
+  title: string;
+  detail: ReactNode;
+  state: "done" | "current" | "todo" | "stopped";
+}
+
+/** The four steps of a correction, or the two of a rejected one. Only the first two have a date in the system. */
+function progressOf(request: CorrectionRequest): ProgressItem[] {
+  const decided = request.resolvedAt ? formatDayShort(request.resolvedAt) : "";
+  const sent: ProgressItem = { title: "Sent", detail: formatDayShort(request.requestedAt), state: "done" };
+  if (request.stage === "rejected") return [sent, { title: "Rejected", detail: decided, state: "stopped" }];
+  const reached = { pending: 1, approved_awaiting_reissue: 2, replacement_issued: 3, completed: 4 }[request.stage];
+  const state = (position: number) => position < reached ? "done" : position === reached ? "current" : "todo";
+  return [
+    sent,
+    { title: "Approved", detail: reached > 1 ? decided : "Waiting for your institution", state: state(1) },
+    { title: "Corrected certificate issued", detail: reached === 2 ? "Waiting for your institution. You will get a notification." : "", state: state(2) },
+    { title: "Completed", detail: reached === 4 ? "The original is revoked" : "The original is revoked, so that only the right one is valid", state: state(3) },
+  ];
+}
+
+const spoken = { done: "done", current: "waiting", todo: "not yet", stopped: "ended here" };
+
+function ProgressStep({ title, detail, state, isLast }: ProgressItem & { isLast: boolean }) {
+  return (
+    <li aria-current={state === "current" ? "step" : undefined} className="flex gap-3.5">
+      <span aria-hidden="true" className="flex flex-col items-center">
+        <span className={clsx("flex size-7 shrink-0 items-center justify-center rounded-full", { done: "bg-brand-700 text-white", current: "border-[3px] border-brand-700", todo: "border-2 border-neutral-200", stopped: "bg-danger-700 text-white" }[state])}>
+          {state === "done" && <Check className="size-4" strokeWidth={2.5} />}
+          {state === "stopped" && <X className="size-4" strokeWidth={2.5} />}
+          {state === "current" && <span className="size-2.5 rounded-full bg-brand-700" />}
+        </span>
+        {!isLast && <span className={clsx("min-h-4 w-0.5 flex-1", state === "done" ? "bg-brand-200" : "bg-neutral-100")} />}
+      </span>
+      <span className={clsx("min-w-0", !isLast && "pb-4")}>
+        <span className={clsx("block text-[15px]/7 font-semibold", state === "todo" && "text-neutral-600")}>{title}<span className="sr-only">, {spoken[state]}</span></span>
+        {detail && <span className="block text-code text-neutral-600">{detail}</span>}
+      </span>
+    </li>
   );
 }

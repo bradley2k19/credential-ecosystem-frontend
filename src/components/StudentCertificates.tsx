@@ -1,15 +1,22 @@
 "use client";
 
+import { clsx } from "clsx";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CertificateStatusBadge, OnChainBadge } from "@/components/StudentCertificateBadges";
-import { getStudentCertificates, type StudentCertificate } from "@/lib/api";
-import { formatCertificateDate } from "@/lib/verification";
+import { publicRecordNote, StudentCertificatePills } from "@/components/StudentCertificateBadges";
+import { PageHeader } from "@/components/ui/Card";
+import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
+import { getStudentCertificates, getStudentCorrectionRequests, type StudentCertificate } from "@/lib/api";
+import { formatDateShort } from "@/lib/format";
+
+const cardClass = "flex flex-col overflow-hidden rounded-lg border border-neutral-100 bg-white";
 
 export function StudentCertificates() {
-  const [certificates, setCertificates] = useState<StudentCertificate[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [certificates, setCertificates] = useState<StudentCertificate[] | null>(null);
+  // The certificates that a corrected one replaces.
+  const [replaced, setReplaced] = useState<Set<string>>(new Set());
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -17,58 +24,84 @@ export function StudentCertificates() {
       .then((response) => { if (active) setCertificates(response.certificates); })
       .catch((requestError: unknown) => {
         if (active) setError(requestError instanceof Error ? requestError.message : "Your certificates could not be loaded.");
-      })
-      .finally(() => { if (active) setIsLoading(false); });
+      });
+    // Only adds the word "Replaced"; the list is complete without it.
+    void getStudentCorrectionRequests()
+      .then((response) => { if (active) setReplaced(new Set(response.correctionRequests.filter((request) => request.replacement).map((request) => request.certificate.id))); })
+      .catch(() => undefined);
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
+
+  function retry() {
+    setError("");
+    setAttempt((current) => current + 1);
+  }
 
   return (
-    <section>
-      <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Credentials</p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-950">My certificates</h1>
-        <p className="mt-2 text-slate-600">Select a certificate to view it, share its verification link or download it.</p>
-      </div>
-
-      {error && <p className="mt-6 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{error}</p>}
-      {isLoading ? (
-        <p className="mt-6 text-sm text-slate-600">Loading your certificates...</p>
-      ) : error ? null : certificates.length === 0 ? (
-        <p className="mt-6 rounded-md bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200">No certificates have been issued to you yet.</p>
-      ) : (
-        <div className="relative mt-6 overflow-x-auto rounded-md border border-slate-200 bg-white">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-600">
-              <tr>
-                <th className="px-4 py-3 font-semibold">Type</th>
-                <th className="px-4 py-3 font-semibold">Programme</th>
-                <th className="px-4 py-3 font-semibold">Institution</th>
-                <th className="px-4 py-3 font-semibold">Issue date</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold">Blockchain</th>
-                <th className="px-4 py-3 font-semibold"><span className="sr-only">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {certificates.map((certificate) => (
-                <tr key={certificate.id}>
-                  <td className="px-4 py-3 font-medium text-slate-900">
-                    <Link className="hover:text-teal-800 hover:underline" href={`/student/certificates/${certificate.id}`}>{certificate.certificateType}</Link>
-                  </td>
-                  <td className="px-4 py-3 text-slate-700">{certificate.programName}</td>
-                  <td className="px-4 py-3 text-slate-700">{certificate.institutionName}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-700">{formatCertificateDate(certificate.issueDate)}</td>
-                  <td className="px-4 py-3"><CertificateStatusBadge status={certificate.status} /></td>
-                  <td className="px-4 py-3"><OnChainBadge certificate={certificate} /></td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right">
-                    <Link className="rounded-md border border-teal-600 px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50" href={`/student/certificates/${certificate.id}`}>View</Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <div className="flex flex-col gap-6">
+      <PageHeader description="Open a certificate to download it, share it or ask for a correction." title="My certificates" />
+      {error ? (
+        <ErrorState onRetry={retry} title="Your certificates could not be loaded">{error}</ErrorState>
+      ) : certificates?.length === 0 ? (
+        <div className={cardClass}>
+          <EmptyState drawing="certificate" title="No certificates yet">When your institution issues you one, it appears here and you get a notification.</EmptyState>
         </div>
+      ) : (
+        <>
+          <ul aria-busy={!certificates || undefined} className="grid gap-4 md:grid-cols-[repeat(auto-fill,minmax(290px,1fr))] md:gap-5">
+            {certificates ? certificates.map((certificate) => (
+              <li className="flex" key={certificate.id}><CertificateCard certificate={certificate} replaced={replaced.has(certificate.id)} /></li>
+            )) : [0, 1, 2].map((index) => <li key={index}><CardSkeleton /></li>)}
+          </ul>
+          {!certificates && <p className="sr-only" role="status">Loading your certificates</p>}
+          {certificates && <p className="max-w-3xl text-body-sm text-neutral-600"><strong className="font-semibold text-neutral-900">On public record</strong> means that anyone can check the certificate against its public fingerprint.</p>}
+        </>
       )}
-    </section>
+    </div>
+  );
+}
+
+function CertificateCard({ certificate, replaced }: { certificate: StudentCertificate; replaced: boolean }) {
+  const revoked = certificate.status === "REVOKED";
+  const note = publicRecordNote(certificate);
+  return (
+    <Link className={clsx(cardClass, "w-full transition-colors duration-(--duration-fast) hover:border-brand-300", revoked && "text-neutral-600 max-md:bg-neutral-25")} href={`/student/certificates/${certificate.id}`}>
+      <CertificateDrawing faded={revoked} />
+      <span className="flex flex-1 flex-col gap-2 p-4 md:px-[18px]">
+        <span className="text-code text-neutral-600">{certificate.institutionName}</span>
+        <span className="font-serif text-[20px]/[26px] font-semibold wrap-anywhere">{certificate.certificateType}</span>
+        <span className="text-[15px]/[22px] wrap-anywhere text-neutral-700">{certificate.programName} · issued {formatDateShort(certificate.issueDate)}</span>
+        <span className="mt-1 flex flex-wrap gap-1.5"><StudentCertificatePills certificate={certificate} replaced={replaced} /></span>
+        {note && <span className="text-code text-warning-700">{note}</span>}
+        {replaced && revoked && <span className="text-code text-neutral-600">A corrected certificate replaces it.</span>}
+      </span>
+    </Link>
+  );
+}
+
+/** A sign for "certificate", the same for every one: the real drawing is on the certificate's own page. Not on phones. */
+function CertificateDrawing({ faded }: { faded: boolean }) {
+  return (
+    <span aria-hidden="true" className="block bg-neutral-100 p-3 max-md:hidden">
+      <svg className={clsx("block h-auto w-full", faded && "opacity-50")} viewBox="0 0 283 200">
+        <path d="M0 0h283v200H0z" fill="var(--parchment)" />
+        <path d="M7 7h269v186H7z" fill="none" stroke="var(--brass)" strokeWidth="2" />
+        <path d="M12 12h259v176H12z" fill="none" stroke="var(--brass-light)" />
+        <path d="M80 86h123v5H80zM97 112h89v4H97z" fill="var(--brass-light)" />
+        <path d="M66 98h151v7H66z" fill="var(--brass)" opacity="0.7" />
+        <circle cx="141.500" cy="58" fill="none" r="13" stroke="var(--brass)" strokeWidth="2" />
+        <path d="M84 158h44M155 158h44" stroke="var(--brass)" />
+        <path d="M236 154h22v22h-22z" fill="var(--brass-light)" />
+      </svg>
+    </span>
+  );
+}
+
+function CardSkeleton() {
+  return (
+    <div className={cardClass}>
+      <Skeleton className="aspect-[1.3] w-full rounded-none max-md:hidden" />
+      <div className="flex flex-col gap-3 p-4"><Skeleton className="h-3 w-2/5" /><Skeleton className="h-5 w-4/5" /><Skeleton className="h-3 w-3/5" /><Skeleton className="mt-1 h-5 w-1/2 rounded-full" /></div>
+    </div>
   );
 }

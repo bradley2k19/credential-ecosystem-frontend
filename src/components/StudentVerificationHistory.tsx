@@ -1,17 +1,51 @@
 "use client";
 
+import { clsx } from "clsx";
 import { useEffect, useState } from "react";
+import { Card, PageHeader } from "@/components/ui/Card";
+import { DataTable, type Column } from "@/components/ui/DataTable";
+import { Pagination } from "@/components/ui/Pagination";
+import { EmptyState, ErrorState } from "@/components/ui/states";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { getStudentVerificationHistory, type StudentVerificationRecord } from "@/lib/api";
-import { formatDateTime, verificationResultClasses, verificationResultLabels } from "@/lib/verification";
+import { formatCount, formatDayShort, formatTime, initialsOf } from "@/lib/format";
+import { verdictOf } from "@/lib/verification";
 
 const PAGE_SIZE = 20;
 
+const columns: Column<StudentVerificationRecord>[] = [
+  // On phones the card starts with who it was, and ends with when.
+  { id: "when", header: "When", className: "md:align-middle md:whitespace-nowrap max-md:order-last max-md:pl-11", cell: (record) => <span className="text-neutral-600 max-md:text-code">{formatDayShort(record.verifiedAt)}, {formatTime(record.verifiedAt)}</span> },
+  {
+    id: "checked-by", header: "Checked by", className: "md:align-middle",
+    cell: (record) => {
+      const anonymous = record.verifiedBy === "Anonymous";
+      return (
+        <span className="flex items-center gap-3">
+          <span aria-hidden="true" className={clsx("flex size-8 shrink-0 items-center justify-center rounded-full text-caption font-semibold", anonymous ? "bg-neutral-50 text-neutral-600" : "bg-brand-50 text-brand-700")}>{anonymous ? "?" : initialsOf(record.verifiedBy)}</span>
+          <span className="min-w-0 font-semibold wrap-anywhere">{record.verifiedBy}</span>
+        </span>
+      );
+    },
+  },
+  { id: "certificate", header: "Certificate", className: "md:align-middle max-md:pl-11", cell: (record) => <span className="wrap-anywhere text-neutral-700">{record.certificate?.certificateType ?? "Certificate"}</span> },
+  {
+    id: "result", header: "Result they saw", className: "md:align-middle max-md:pl-11",
+    cell: (record) => {
+      const verdict = verdictOf(record.result);
+      return verdict ? <StatusPill label={verdict === "pending-chain" ? "Not yet confirmed" : undefined} set="verdict" value={verdict} /> : record.result;
+    },
+  },
+  { id: "method", header: "How", className: "md:align-middle max-md:pl-11", cell: (record) => <span className="text-neutral-700">{record.method === "QR" ? "Scanned the QR code" : "Entered the ID"}</span> },
+];
+
 export function StudentVerificationHistory() {
   const [records, setRecords] = useState<StudentVerificationRecord[]>([]);
+  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -19,72 +53,36 @@ export function StudentVerificationHistory() {
       .then((response) => {
         if (!active) return;
         setRecords(response.verifications);
-        setTotalPages(Math.max(response.pagination.totalPages, 1));
+        setTotal(response.pagination.total);
       })
       .catch((requestError: unknown) => {
         if (active) setError(requestError instanceof Error ? requestError.message : "History could not be loaded.");
       })
       .finally(() => { if (active) setIsLoading(false); });
     return () => { active = false; };
-  }, [page]);
+  }, [attempt, page]);
 
-  function changePage(nextPage: number) {
+  function load(nextPage: number) {
     setIsLoading(true);
     setError("");
     setPage(nextPage);
+    setAttempt((current) => current + 1);
   }
 
   return (
-    <section>
-      <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Record keeping</p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-950">Verification history</h1>
-        <p className="mt-2 text-slate-600">Every time someone checks one of your certificates, it appears here. Most recent first.</p>
-      </div>
-
-      {error && <p className="mt-6 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{error}</p>}
-      {isLoading ? (
-        <p className="mt-6 text-sm text-slate-600">Loading verification history...</p>
-      ) : error ? null : records.length === 0 ? (
-        <p className="mt-6 rounded-md bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200">Nobody has verified your certificates yet.</p>
+    <div className="flex flex-col gap-6">
+      <PageHeader description="Every time someone checked one of your certificates. Employers are named; people without an account show as Anonymous." title="Verification history" />
+      {error ? (
+        <ErrorState onRetry={() => load(page)} title="The history could not be loaded">{error}</ErrorState>
+      ) : !isLoading && total === 0 ? (
+        <Card><EmptyState drawing="scan" title="No checks yet">When somebody checks one of your certificates, it is listed here.</EmptyState></Card>
       ) : (
-        <>
-          <div className="mt-6 overflow-x-auto rounded-md border border-slate-200 bg-white">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-600">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Certificate</th>
-                  <th className="px-4 py-3 font-semibold">Result</th>
-                  <th className="px-4 py-3 font-semibold">Method</th>
-                  <th className="px-4 py-3 font-semibold">Date and time</th>
-                  <th className="px-4 py-3 font-semibold">Verified by</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {records.map((record) => (
-                  <tr key={record.id}>
-                    <td className="px-4 py-3 font-medium text-slate-900">
-                      {record.certificate?.certificateType ?? "Certificate"}
-                      <span className="block break-all font-mono text-xs font-normal text-slate-500">{record.certificate?.certificateUid}</span>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${verificationResultClasses[record.result] ?? "bg-slate-100 text-slate-700"}`}>{verificationResultLabels[record.result] ?? record.result}</span></td>
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-700">{record.method === "QR" ? "QR" : "Manual"}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDateTime(record.verifiedAt)}</td>
-                    <td className="px-4 py-3 text-slate-700">{record.verifiedBy}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="mt-4 flex items-center justify-between gap-4 text-sm text-slate-600">
-            <span>Page {page} of {totalPages}</span>
-            <div className="flex gap-2">
-              <button className="rounded-md border border-slate-300 px-3 py-2 font-medium hover:bg-white disabled:opacity-50" disabled={page <= 1} onClick={() => changePage(page - 1)} type="button">Previous</button>
-              <button className="rounded-md border border-slate-300 px-3 py-2 font-medium hover:bg-white disabled:opacity-50" disabled={page >= totalPages} onClick={() => changePage(page + 1)} type="button">Next</button>
-            </div>
-          </div>
-        </>
+        <Card>
+          <p className="border-b border-neutral-100 px-4 py-3 text-code text-neutral-600" role="status">{total > 0 ? formatCount(total, "check") : "Loading…"}</p>
+          <DataTable caption="Checks of your certificates, newest first" columns={columns} loading={isLoading} minWidth={820} rowKey={(record) => record.id} rowProps={(record) => ({ "data-check": record.id })} rows={records} />
+          {total > 0 && <Pagination disabled={isLoading} onPageChange={load} page={page} pageSize={PAGE_SIZE} total={total} />}
+        </Card>
       )}
-    </section>
+    </div>
   );
 }
