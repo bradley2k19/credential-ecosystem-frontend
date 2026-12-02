@@ -54,7 +54,7 @@ In `src/components/ui/`, one family per file, all at module scope.
 | `Logo` | The only way to show the logo. `tone="white"` on navy |
 | Later | Checkbox, Radio, Segmented control, Slider, ColorField, FilterBar, DateRangeFilter, Tabs, Accordion, Dropdown menu, Toast, ImagePicker |
 
-Product components built on them: `AppShell` (with `SessionCheck`), `NotificationBell`, `VerificationResult` and `VerificationRequestError`, `WalletStatusCard`, `ChangePasswordForm`, `QrScannerDialog`, `NotificationsPage`, `CorrectionStageBadge`, `CorrectionRequestDialog`, `StudentCertificatePills`, and `VerifiedCertificate` (the drawn certificate with its stamp and "Enlarge"; always lazy, inside an `ErrorBoundary`).
+Product components built on them: `AppShell` (with `SessionCheck`), `NotificationBell`, `VerificationResult` and `VerificationRequestError`, `WalletStatusCard`, `ChangePasswordForm`, `QrScannerDialog`, `NotificationsPage`, `CorrectionStageBadge`, `CorrectionRequestDialog`, `StudentCertificatePills`, `VerdictPill` (a stored result in plain words), `VerificationChecking`, `QrPhotoButton`, and `VerifiedCertificate` (the drawn certificate with its stamp and "Enlarge"; always lazy, inside an `ErrorBoundary`).
 
 ### Public pages (`src/components/public/`)
 

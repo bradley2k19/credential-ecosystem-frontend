@@ -10,7 +10,8 @@ Kept up to date during the work, so that a new session can resume from this file
 | 2. Checkpoint 1 | Approved by the owner on 2 December 2026, with one change: a navy navigation sidebar (decision 14), also approved |
 | 3a. Public pages | Done (2 December 2026): Home, Verify entry, both register pages with their success states, the forced password change, the QR scanner dialog, and a page for addresses that do not exist |
 | 3b. Student | Done (2 December 2026): My certificates, the certificate, verification history, corrections, notifications, profile. The institution's Notifications page is the same component, so it is done too |
-| 3c. Employer → institution → staff → admin | Not started. Employer is next |
+| 3c. Employer | Done (2 December 2026): Verify, Bulk verify, History, Reports |
+| 3d. Institution → staff → admin | Not started. Institution is next. Its Overview, Students and Notifications pages are done |
 | 4. Final pass | Not started |
 
 Branch: `ui-redesign` (local only, never pushed). `main` is untouched.
@@ -94,15 +95,15 @@ The code is the source of truth. "Handled" says what this redesign does about it
 
 Every Playwright suite runs against the production build (`npm run build`, `npm start`), with the mocked API; no test touched the real backend.
 
-| Check | `main` | Checkpoint 1 | Public pages | Student |
-| --- | --- | --- | --- | --- |
-| ESLint, TypeScript | Pass | Pass, also at each commit | Pass | Pass |
-| Production build | Pass | Pass | Pass | Pass |
-| `notifications-corrections`, `bulk-reports-scanner`, `staff-forced-password` | 39 of 39 | 39 of 39 | 40 of 40, with one new test | 40 of 40, no selector changed |
-| `template-editor-sweep` (mock mode) | 2 of 2 | 2 of 2, with the same limits on commits and renders | 2 of 2 | 2 of 2 |
-| `redesign` (new): verdicts, sidebar rules, wallet states, Students, sign in, `/design-system` is 404; since the navy sidebar also its colours and every focus ring; since the public pages also starting a check, registering and the first password | | 30 of 30 | 37 of 37 | 45 of 45 |
-| `accessibility` (new): axe, WCAG 2.2 A and AA, on 22 views at 375 and 1440 px, and the navigation of the five roles as a sidebar, a rail and a phone menu; no sideways scroll at 375 px on 28 addresses; since the public pages also their problems, success states, menu and scanner | | 87 of 87 | 98 of 98 | 116 of 116 |
-| Total | 41 of 41 | 158 of 158 (140 of 140 before the navy sidebar) | 177 of 177 | 203 of 203 |
+| Check | `main` | Checkpoint 1 | Public pages | Student | Employer |
+| --- | --- | --- | --- | --- | --- |
+| ESLint, TypeScript | Pass | Pass, also at each commit | Pass | Pass | Pass |
+| Production build | Pass | Pass | Pass | Pass | Pass |
+| `notifications-corrections`, `bulk-reports-scanner`, `staff-forced-password` | 39 of 39 | 39 of 39 | 40 of 40, with one new test | 40 of 40, no selector changed | 41 of 41, with one new test |
+| `template-editor-sweep` (mock mode) | 2 of 2 | 2 of 2, with the same limits on commits and renders | 2 of 2 | 2 of 2 | 2 of 2 |
+| `redesign` (new): verdicts, sidebar rules, wallet states, Students, sign in, `/design-system` is 404; since the navy sidebar also its colours and every focus ring; since the public pages also starting a check, registering and the first password | | 30 of 30 | 37 of 37 | 45 of 45 | 48 of 48 |
+| `accessibility` (new): axe, WCAG 2.2 A and AA, on 22 views at 375 and 1440 px, and the navigation of the five roles as a sidebar, a rail and a phone menu; no sideways scroll at 375 px on 28 addresses; since the public pages also their problems, success states, menu and scanner | | 87 of 87 | 98 of 98 | 116 of 116 | 126 of 126 |
+| Total | 41 of 41 | 158 of 158 (140 of 140 before the navy sidebar) | 177 of 177 | 203 of 203 | 217 of 217 |
 
 Notes:
 
@@ -116,20 +117,20 @@ Notes:
 
 First Load JS, gzip, in kB (1 kB = 1,000 bytes), measured with `npm run bundle-size` against `npm start`: every script in the server-rendered HTML, without the legacy polyfills that current browsers skip. Budget: at most +5 kB per route. Fonts are not JavaScript and are not counted.
 
-| Route | `main` | Checkpoint 1 | Public pages | Change from `main` |
+| Route | `main` | Checkpoint 1 | Now | Change from `main` |
 | --- | ---: | ---: | ---: | ---: |
-| `/` | 138.9 | 139.1 | 142.3 | +3.4 |
-| `/login` | 143.1 | 147.2 | 147.3 | +4.2 |
+| `/` | 138.9 | 139.1 | 142.5 | +3.6 |
+| `/login` | 143.1 | 147.2 | 147.4 | +4.3 |
 | `/register/institution` | 143.8 | 144.4 | 148.3 | +4.5 |
 | `/register/employer` | 143.8 | 144.4 | 148.3 | +4.5 |
-| `/verify` | 145.3 | 145.7 | 145.0 | −0.3 |
+| `/verify` | 145.3 | 145.7 | 145.8 | +0.5 |
 | `/verify/[certificateUid]` | 169.6 | 159.1 | 159.3 | −10.3 |
 
 The navy sidebar changed none of these figures: public pages do not load the shell.
 
 `/login` first came out at +7.9 kB. It was brought down by rendering its text, links and artwork on the server, keeping one component per file, dropping `class-variance-authority`, and opting four tiny wrappers out of the React Compiler's cache. Home first came out at +5.4 kB and the register pages at +5.3 kB. Now the server draws Home's buttons and icons, and the server pages hold the text of every registration field.
 
-What is left: 0.8 kB on `/login`, 0.5 kB on `/register/*`, 1.6 kB on `/`. Nothing more should be added to the client code of those pages. The QR decoder and the scanner are loaded when somebody scans, and are not in these figures.
+"Now" is the build at the end of the employer stage. The figures move by a few tenths at each stage, because shared code is split differently. What is left: 0.7 kB on `/login`, 0.5 kB on `/register/*`, 1.4 kB on `/`. Nothing more should be added to the client code of those pages. The QR decoder and the scanner are loaded when somebody scans, and are not in these figures.
 
 ## 4. Decisions
 
@@ -202,9 +203,24 @@ What is left: 0.8 kB on `/login`, 0.5 kB on `/register/*`, 1.6 kB on `/`. Nothin
 28. **A check has one neutral icon in the notifications**, not a green tick: the notification does not carry its result as data, and a green tick next to "revoked" would be wrong.
 29. **The QR code is 132 px**, larger than on the board (92 px), so that it can be scanned from a phone's screen.
 
+30. **The employer boards also show things the API does not give.** What was done instead:
+
+    | Board | Fact | The page |
+    | --- | --- | --- |
+    | Company name on the identity card | No endpoint returns it | The account's email, as before |
+    | "You can leave this page; results keep arriving in your history" (bulk) | Leaving the page stops the run | "Stay on this page until the last group is done: leaving it stops the run." |
+    | "Full verification" on tampered and unknown rows; Previous and Next in its dialog | Each opening is another recorded check, and these rows have nothing more to show | Only on rows with details, as before. No Previous and Next |
+    | Student and institution in the history | The history returns the certificate's type and programme only | Those two, and nothing for a tampered or unknown one |
+    | "Single", "Bulk" in the history | A bulk check is stored like a typed ID | "Scanned the QR code", "Entered the ID" |
+    | "+18% on the previous 30 days"; bars split into problems and the rest | The report has one count per day and no earlier period | Share of valid checks; bars in one colour |
+    | "This year" | Reports cover at most 90 days | Last 7, 30 and 90 days, or chosen dates |
+
+31. **"Not yet confirmed"** is the word for employers, students and the public; institutions keep "Pending-chain", as on their boards. The downloaded bulk file keeps its old words ("Pending chain"), because somebody may already process such files.
+32. **A bulk row that could not be checked** is dashed, has no verdict colours and has "Try again", which sends its group again (ADDENDUM §6). The message per group stays too.
+
 ## 5. Changes to behaviour or behaviour-adjacent code
 
-None of these files changed: `api.ts`, `session.ts`, `AuthContext`, `wallet.ts`, `contract.ts`, `onChain.ts`, `liveCounts.ts`, `useWorkspaceGuard.ts`, `CertificateRenderer`, `ScaledCertificate`, the PDF export and the QR code generation. No route URL changed.
+One small edit in `api.ts`: `getEmployerVerificationHistory` takes optional filters (result, from, to), which the server already accepted; without them the request is the same as before. None of these files changed: `session.ts`, `AuthContext`, `wallet.ts`, `contract.ts`, `onChain.ts`, `liveCounts.ts`, `useWorkspaceGuard.ts`, `CertificateRenderer`, `ScaledCertificate`, the PDF export and the QR code generation. No route URL changed.
 
 | Change | Why |
 | --- | --- |
@@ -235,6 +251,10 @@ None of these files changed: `api.ts`, `session.ts`, `AuthContext`, `wallet.ts`,
 | Going from a revoked certificate to its corrected one starts the page again | The old certificate stayed on screen until the new one had loaded |
 | Lists that fail to load have "Try again" | Brief §5 |
 | Results in the student's history say "Not yet confirmed" instead of "Pending chain"; the certificate pills use the words of ADDENDUM §5 | ADDENDUM §5 |
+| Employer, Verify: IDs in lower case; a photo can be read without the camera; a "Checking" card while waiting; "Check again" on a certificate that is not yet confirmed. The scanner is loaded when it is opened | Boards; brief §3.2, rule 8 |
+| Bulk verification puts IDs in lower case, so the same ID in capitals is a duplicate and is found | A wrong "not found" |
+| Employer history: filters by result and by day. "Check again" fills in the ID on the Verify page (`?id=`); nothing is checked, and so recorded, before Verify is pressed | EmployerHistory board |
+| Reports: one press for the last 7, 30 or 90 days | EmployerReports board |
 | Results are marked `noindex`; page titles say what the page is | A result page carries a person's name |
 | `AssetImage`, `StudentCertificates`: no change except one `relative` class on the student's table, which stopped `/student/dashboard` from scrolling sideways | Brief §3.2, rule 1 |
 
@@ -245,6 +265,7 @@ Every assertion is kept. Only names and places changed:
 | Suite | Change |
 | --- | --- |
 | `notifications-corrections` | The bell selector no longer names a placement (there is one bell); "View all" is "See all notifications" |
+| `bulk-reports-scanner`, employer | "Scan the QR code"; the chip "Not yet confirmed"; the ID is found by its title and the badge by its text; the report's cards are "Checks" (with the number of different certificates) and a small list for the methods; "Preparing download…"; the scanner test waits for the dialog, which is now loaded on demand. One new test: a row without an answer |
 | `bulk-reports-scanner`, public pages | "Scan the QR code" on `/verify`; the scanner is closed with "Close scanner" instead of "Cancel"; "Choose a photo instead". One new test: a photo read without the camera |
 | `staff-forced-password`, public pages | "Temporary password", "Save and continue", "Sign out", and the new sentence about the temporary password. Labels are matched exactly, because of the buttons that show each password |
 | `bulk-reports-scanner` | Verdict titles ("Valid certificate", "Revoked certificate"), "Reason given by the issuer", the caption over the drawing, and "The check did not finish" |
@@ -303,10 +324,11 @@ Every assertion is kept. Only names and places changed:
 - After: `docs/screenshots/<role>/<page>-<width>.png`, for the pages of this checkpoint: `public/login*`, `public/verify-*`, `institution/overview*`, `institution/students*`, `institution/notifications-panel`, `design-system/style-guide`. All were retaken with the navy navigation. `<role>/navigation` shows it for each role, as the sidebar (1440 px) and as the phone menu (375 px); the 768 px shots show the rail. The other pages are not retaken: they still have their old content.
 - Public pages: `public/home`, `public/verify`, `public/verify-scanner`, `public/register-institution` (also `-problems` and `-done`), `public/register-employer`, `public/change-password`, `public/no-such-page`. The other public ones were retaken too.
 - Student: `student/*`, all pages, with `certificate-being-recorded` and `correction-request`. `institution/notifications` was retaken with the shared page.
+- Employer: `employer/*`, all pages.
 - Before: the same names under `docs/screenshots/before/`. Their right edge is cut by 15 px on long pages, the width of the scroll bar.
 
 ## 10. What comes next
 
-The employer pages. Boards: `EmployerVerify`, `EmployerBulk`, `EmployerBulkDialog`, `EmployerHistory`, `EmployerReports`, `EmployerPhones`. To do there: put IDs in lower case before they are sent (also in bulk verification), name the scan button "Scan the QR code", and load the scanner only when it is opened. Then institution (Certificates, Profile, Templates and the editor last), staff, administrator, and the final pass.
+The institution pages, in this order: Corrections, Verification activity, Reports, Staff, then Certificates (with the 20-student fix and the issuing steps), Profile, Templates and the editor last. Boards: `InstCorrections`, `InstVerifications`, `InstReports`, `InstStaff`, `InstCertificates`, `InstIssueFlow`, `InstProfile`, `InstTemplates`, `InstEditor`, `InstEditorSmall`. Also there: the Students table's "Edit" column at 768 px. Then staff, administrator, and the final pass.
 
 To resume: check out `ui-redesign`, read this file and `docs/design-system.md`, run `npm install`, then `npm run dev` and open `/design-system`.
