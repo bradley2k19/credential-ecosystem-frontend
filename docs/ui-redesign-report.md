@@ -7,8 +7,8 @@ Kept up to date during the work, so that a new session can resume from this file
 | Step | State |
 | --- | --- |
 | 1. Audit, bundle baseline, "before" screenshots | Done (2 December 2026) |
-| 2. Checkpoint 1 | **Built and checked on 2 December 2026. Waiting for the owner's approval** |
-| 3. Public pages → student → employer → institution → staff → admin | Not started. **Do not start until the owner approves Checkpoint 1.** |
+| 2. Checkpoint 1 | Approved by the owner on 2 December 2026, with one change: a navy navigation sidebar (decision 14). **The change is built and checked, and waits for the owner's approval** |
+| 3. Public pages → student → employer → institution → staff → admin | Not started. **Do not start the public pages until the owner approves the navy sidebar.** |
 | 4. Final pass | Not started |
 
 Branch: `ui-redesign` (local only, never pushed). `main` is untouched.
@@ -98,9 +98,9 @@ Every Playwright suite runs against the production build (`npm run build`, `npm 
 | Production build | Pass | Pass |
 | `notifications-corrections`, `bulk-reports-scanner`, `staff-forced-password` | 39 of 39 | 39 of 39 |
 | `template-editor-sweep` (mock mode) | 2 of 2 | 2 of 2, with the same limits on commits and renders |
-| `redesign` (new): verdicts, sidebar rules, wallet states, Students, sign in, `/design-system` is 404 | | 27 of 27 |
-| `accessibility` (new): axe, WCAG 2.2 A and AA, on 22 views at 375 and 1440 px; no sideways scroll at 375 px on 28 addresses | | 72 of 72 |
-| Total | 41 of 41 | 140 of 140 |
+| `redesign` (new): verdicts, sidebar rules, wallet states, Students, sign in, `/design-system` is 404; since the navy sidebar also its colours and every focus ring | | 30 of 30 |
+| `accessibility` (new): axe, WCAG 2.2 A and AA, on 22 views at 375 and 1440 px, and the navigation of the five roles as a sidebar, a rail and a phone menu; no sideways scroll at 375 px on 28 addresses | | 87 of 87 |
+| Total | 41 of 41 | 158 of 158 (140 of 140 before the navy sidebar) |
 
 Notes:
 
@@ -121,6 +121,8 @@ First Load JS, gzip, in kB (1 kB = 1,000 bytes), measured with `npm run bundle-s
 | `/verify` | 145.3 | 145.7 | +0.4 |
 | `/verify/[certificateUid]` | 169.6 | 159.1 | −10.5 |
 
+The navy sidebar changed none of these figures: public pages do not load the shell.
+
 `/login` first came out at +7.9 kB. It was brought down by rendering its text, links and artwork on the server, keeping one component per file, dropping `class-variance-authority`, and opting four tiny wrappers out of the React Compiler's cache. Only 0.9 kB is left there, so nothing more should be added to that page's client code.
 
 `/`, `/register/*` and `/verify` still have their old or interim content. Their figures will move at the public-pages stage.
@@ -140,6 +142,15 @@ First Load JS, gzip, in kB (1 kB = 1,000 bytes), measured with `npm run bundle-s
 11. **Teal is bridged to blue** in `globals.css`, so pages not migrated yet do not show a second accent. Their layouts and badges are still the old ones. Remove the bridge in the final pass.
 12. **The editor hides the shell's top bar** from 1024 px, as its board shows. Sign out and the bell are one click away, on any other page.
 13. **Employer history, the student's on-chain wording, public home and register pages** are untouched by design: they belong to the next stages.
+14. **Navy navigation** (requested by the owner after Checkpoint 1; ADDENDUM §4b). The sidebar, the 64 px rail and the phone drawer are navy for all five roles. The top bar and every page stay light. No page was changed.
+    - The colours are tokens (`--sidebar-*`). Three values are in the addendum's table but not in its `tokens.css`, so they were given names here: `--sidebar-divider`, `--sidebar-success` and `--sidebar-platform-bg`.
+    - The focus ring is set once, on the navy container (`on-navy`), so no control inside can be missed. The scrolling list also got side padding: it used to cut off the left and right of a focused link's ring.
+    - The rail shows the white mark instead of the blue app tile, because the logo is white on navy.
+    - The navigation is now one component, `SidebarNav`, used by the sidebar, the rail and the drawer (it was written twice), and it is in the style guide.
+    - Not covered by the addendum, so chosen here: the drawer's "Signed in as" line uses the secondary colour (`#B9C4F0`), "Sign out" in the drawer is an outlined white button, and the square with an institution's initials has a thin light border, so that a dark brand colour does not vanish into the navy.
+    - The count on a rail icon keeps its number instead of a plain dot, because a test asserts it.
+    - Checked with axe for every role as a sidebar, a rail and a phone menu, and by tabbing through every control: each one has the whole 2 px brass ring.
+    - That check also showed that focus rings faded in from the text colour, because colour transitions include the outline. The ring's colour is now always set in `globals.css`, so it appears at once, everywhere in the app.
 
 ## 5. Changes to behaviour or behaviour-adjacent code
 
@@ -204,19 +215,21 @@ Every assertion is kept. Only names and places changed:
 
 ## 8. Risks and questions for the owner
 
-1. **Issuing to older students is not possible today.** The issuing form reads only the first 20 students, so an institution with more cannot pick the others. It is a bug on `main`, not a redesign question. I suggest fixing it when the Certificates page is migrated. Agree?
-2. **Date fields follow the browser's language.** `<input type="date">` shows `mm/dd/yyyy` in a US-English browser and the British order in a British one, and a page cannot change that. The alternative is a custom date picker, more code and weaker on phones. I kept the native field. Is that acceptable?
+1. **Issuing to older students is not possible today.** The issuing form reads only the 20 newest students, so an institution with more cannot pick the others. It is a bug on `main`, not a redesign question. **The owner agreed (2 December 2026): fix it when the Certificates page is migrated.**
+2. **Date fields follow the browser's language.** `<input type="date">` shows `mm/dd/yyyy` in a US-English browser and the British order in a British one, and a page cannot change that. **The owner accepted the browser's own fields (2 December 2026).** Do not build a custom date picker.
 3. **Search on very large institutions** reads up to 2,000 students in the browser. A `search` parameter in the API would remove the limit, but it means a backend change.
 4. **The old and the new look live side by side** until every role is migrated. For example, a revoked badge is still amber in the employer's history and red on a result.
 5. **Employers are told their registration "is awaiting verification"**, which is not true: they can sign in at once. To be corrected with the register pages.
 6. **The "Verified issuer" mark** from the desktop board is left out, because the verification API does not return it. It would need a backend change.
 
+7. **Students table at 768 px.** The "Edit" column is beyond the right edge of the card and is reached by scrolling inside it. Found while checking the rail; not changed, because only the shell was to be touched. To be fixed at the institution stage (a narrower minimum width).
+
 ## 9. Screenshots
 
-- After: `docs/screenshots/<role>/<page>-<width>.png`, for the pages of this checkpoint: `public/login*`, `public/verify-*`, `institution/overview*`, `institution/students*`, `institution/notifications-panel`, `design-system/style-guide`. The other pages are not retaken: they still have their old content.
+- After: `docs/screenshots/<role>/<page>-<width>.png`, for the pages of this checkpoint: `public/login*`, `public/verify-*`, `institution/overview*`, `institution/students*`, `institution/notifications-panel`, `design-system/style-guide`. All were retaken with the navy navigation. `<role>/navigation` shows it for each role, as the sidebar (1440 px) and as the phone menu (375 px); the 768 px shots show the rail. The other pages are not retaken: they still have their old content.
 - Before: the same names under `docs/screenshots/before/`. Their right edge is cut by 15 px on long pages, the width of the scroll bar.
 
-## 10. What comes next (only after approval)
+## 10. What comes next (only after the owner approves the navy sidebar)
 
 Public pages first: Home, Verify entry, both register pages with their success states, the forced password change and the QR scanner dialog. Boards: `Home`, `VerifyEntry`, `RegisterInstitution`, `RegisterEmployer`, `ChangePassword`, `PublicPhones`. Then student, employer, institution (Certificates, Profile, Templates and the editor last), staff, administrator, and the final pass.
 

@@ -144,6 +144,15 @@ const shots: Shot[] = [
   // The style guide (development server only).
   ...(process.env.SCREENSHOT_DESIGN_SYSTEM ? [{ name: "design-system/style-guide", url: "/design-system" }] : []),
 
+  // The navigation of each role: the sidebar (1440), and the phone menu (375). Their page contents may not be migrated yet.
+  ...([["institution", "institution", "/institution/dashboard"], ["staff", "institution_staff", "/staff/students"], ["student", "student", "/student/dashboard"], ["employer", "employer", "/employer/dashboard"], ["admin", "admin", "/admin/dashboard"]] as const).map(([folder, role, url]): Shot => ({
+    name: `${folder}/navigation`, url, role, windowOnly: true,
+    before: async (page) => {
+      const menu = page.getByRole("button", { name: "Open menu" });
+      if (await menu.isVisible()) await menu.click();
+    },
+  })),
+
   // Institution staff.
   { name: "staff/students", url: "/staff/students", role: "institution_staff" },
   { name: "staff/account", url: "/staff/account", role: "institution_staff" },
@@ -173,6 +182,11 @@ test.describe("documentation screenshots", () => {
         if (!shot.state?.hang) await page.waitForLoadState("networkidle");
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(500);
+        // The sidebar fills the window, not the page: a window as tall as the page shows it as people see it.
+        if (shot.role && !shot.windowOnly) {
+          const height = await page.evaluate(() => document.documentElement.scrollHeight);
+          if (height > page.viewportSize()!.height) await page.setViewportSize({ width, height });
+        }
         await page.screenshot({ path: path.join(outputDir, `${shot.name}-${width}.png`), fullPage: !shot.windowOnly, animations: "disabled" });
       }
     });

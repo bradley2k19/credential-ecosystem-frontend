@@ -54,6 +54,18 @@
   --color-parchment: var(--parchment);
   --color-parchment-line: var(--parchment-line);
 
+  --color-sidebar: var(--sidebar-bg);
+  --color-sidebar-text: var(--sidebar-text);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-label: var(--sidebar-label);
+  --color-sidebar-active: var(--sidebar-active-bg);
+  --color-sidebar-hover: var(--sidebar-hover-bg);
+  --color-sidebar-active-icon: var(--sidebar-active-icon);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-divider: var(--sidebar-divider);
+  --color-sidebar-success: var(--sidebar-success);
+  --color-sidebar-platform: var(--sidebar-platform-bg);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-scrim: var(--scrim);
@@ -134,6 +146,13 @@
     font-family: var(--font-source-sans), system-ui, sans-serif;
   }
 
+  /* The ring's colour is always set, so a colour transition never fades it in from the text colour. */
+  *,
+  ::before,
+  ::after {
+    outline-color: var(--focus);
+  }
+
   /* One focus ring everywhere. Components never remove it; fields add their own border colour as well. */
   :focus-visible {
     outline: 2px solid var(--focus);
@@ -166,6 +185,15 @@
   &:hover {
     color: var(--brand-800);
   }
+}
+
+/*
+ * On a navy area: everything inside gets the brass focus ring, because the usual blue one cannot be seen there, and a
+ * scroll bar that fits. Put it on the container, not on each control.
+ */
+@utility on-navy {
+  --focus: var(--sidebar-focus);
+  scrollbar-color: var(--sidebar-icon) transparent;
 }
 
 /* A small uppercase section label. */

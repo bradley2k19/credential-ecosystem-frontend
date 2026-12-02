@@ -20,6 +20,10 @@ interface View {
   before?: (page: Page) => Promise<void>;
   /** Parts that are not the interface: the certificate drawn from the institution's own design. */
   exclude?: string;
+  /** Only this part, for a page whose content is not migrated yet. */
+  include?: string;
+  /** The widths to check at; 375 and 1440 by default. */
+  widths?: number[];
 }
 
 const CERTIFICATE = "[data-certificate-page]";
@@ -79,6 +83,20 @@ const views: View[] = [
   },
 ];
 
+// The navy navigation in all its forms, for every role: the sidebar, the rail, and the phone drawer.
+const roleHomes: { role: Role; home: string }[] = [
+  { role: "institution", home: "/institution/dashboard" },
+  { role: "institution_staff", home: "/staff/students" },
+  { role: "student", home: "/student/dashboard" },
+  { role: "employer", home: "/employer/dashboard" },
+  { role: "admin", home: "/admin/dashboard" },
+];
+views.push(...roleHomes.flatMap(({ role, home }): View[] => [
+  { name: `navigation: ${role} sidebar`, url: home, role, include: "aside", widths: [1440], before: (page) => page.locator("aside[data-sidebar-state=expanded]").waitFor() },
+  { name: `navigation: ${role} rail`, url: home, role, include: "aside", widths: [900], before: (page) => page.locator("aside[data-sidebar-state=rail]").waitFor() },
+  { name: `navigation: ${role} phone menu`, url: home, role, include: "dialog[open]", widths: [375], before: (page) => page.getByRole("button", { name: "Open menu" }).click() },
+]));
+
 async function openView(page: Page, view: View) {
   await installMockApi(page, mockState(view.state));
   if (view.role) await signInAs(page, view.role, view.user);
@@ -91,14 +109,15 @@ test.describe("axe, WCAG 2.2 AA", () => {
   // Colours are checked as they end up, not in the middle of a transition.
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-  for (const width of [375, 1440]) {
-    for (const view of views) {
+  for (const width of [375, 900, 1440]) {
+    for (const view of views.filter((item) => (item.widths ?? [375, 1440]).includes(width))) {
       test(`${view.name} at ${width} px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });
         await openView(page, view);
         await page.evaluate(() => document.fonts.ready);
         const builder = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]);
         if (view.exclude) builder.exclude(view.exclude);
+        if (view.include) builder.include(view.include);
         const { violations } = await builder.analyze();
         expect(violations.map((violation) => `${violation.id}: ${violation.help}\n  ${violation.nodes.slice(0, 4).map((node) => `${node.target.join(" ")} ${node.failureSummary?.split("\n").slice(1, 3).join(" ")}`).join("\n  ")}`)).toEqual([]);
       });

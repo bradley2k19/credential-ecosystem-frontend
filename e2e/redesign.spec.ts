@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { installFakeWallet, installMockApi, mockState, OTHER_WALLET, signInAs, UIDS, WALLET, type MockState, type Role } from "./support/mockApi";
 
 /**
@@ -226,6 +226,69 @@ test.describe("the sidebar", () => {
     await page.waitForURL("**/institution/dashboard");
     await expect(menu).toBeHidden();
     expect(await saved(page)).toBeNull();
+  });
+
+  const NAVY = "rgb(24, 35, 88)";
+  const BRASS_LIGHT = "rgb(217, 196, 155)";
+  const BLUE = "rgb(51, 70, 184)";
+  const background = (locator: Locator) => locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+  /** The focus ring of the focused element: its colour, and whether a scrolling parent cuts any of it off. */
+  const focusRing = (page: Page) => page.evaluate(() => {
+    const element = document.activeElement as HTMLElement;
+    const style = getComputedStyle(element);
+    const reach = Number.parseFloat(style.outlineWidth) + Number.parseFloat(style.outlineOffset);
+    const box = element.getBoundingClientRect();
+    let cutOff = false;
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+      if (!/(auto|scroll|hidden|clip)/.test(`${getComputedStyle(parent).overflowX}${getComputedStyle(parent).overflowY}`)) continue;
+      const edge = parent.getBoundingClientRect();
+      if (box.left - reach < edge.left - 0.5 || box.right + reach > edge.right + 0.5 || box.top - reach < edge.top - 0.5 || box.bottom + reach > edge.bottom + 0.5) cutOff = true;
+    }
+    return { name: element.getAttribute("aria-label") ?? element.textContent?.trim() ?? "", style: style.outlineStyle, width: style.outlineWidth, offset: style.outlineOffset, colour: style.outlineColor, cutOff };
+  });
+  const brassRing = { style: "solid", width: "2px", offset: "2px", colour: BRASS_LIGHT, cutOff: false };
+
+  for (const [form, width] of [["expanded", 1280], ["rail", 900]] as const) {
+    test(`navy, ${form}: every control inside has the whole brass focus ring; the white top bar keeps the blue one`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, "/institution/students", { role: "institution" });
+      await page.locator("[data-student-row]").first().waitFor();
+      await expect(sidebar(page)).toHaveAttribute("data-sidebar-state", form);
+      expect(await background(sidebar(page))).toBe(NAVY);
+      expect(await background(page.getByRole("banner"))).toBe("rgb(255, 255, 255)");
+
+      await page.keyboard.press("Tab");
+      expect((await focusRing(page)).name).toBe("Skip to the main content");
+      // The logo, the collapse or expand button, and the ten pages.
+      const controls = await sidebar(page).locator("a, button").count();
+      expect(controls).toBe(12);
+      for (let index = 0; index < controls; index += 1) {
+        await page.keyboard.press("Tab");
+        const { name, ...ring } = await focusRing(page);
+        expect(ring, name).toEqual(brassRing);
+      }
+      await page.keyboard.press("Tab");
+      expect(await focusRing(page)).toMatchObject({ name: expect.stringMatching(/^Notifications/), colour: BLUE });
+
+      // The current page: white on a lighter navy, with a brass icon, and said to screen readers.
+      const current = sidebar(page).locator("[aria-current=page]");
+      await expect(current).toHaveCount(1);
+      await expect(current.locator("svg")).toHaveCSS("color", BRASS_LIGHT);
+    });
+  }
+
+  test("the phone drawer is navy too, with the brass focus ring on every control", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await open(page, "/staff/students", { role: "institution_staff" });
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const menu = page.getByRole("dialog", { name: "Staff navigation" });
+    expect(await background(menu)).toBe(NAVY);
+    for (const expected of ["Students", "My account", "Sign out"]) {
+      await page.keyboard.press("Tab");
+      const { name, ...ring } = await focusRing(page);
+      expect(name).toBe(expected);
+      expect(ring, name).toEqual(brassRing);
+    }
   });
 
   test("signing out from the top bar ends this tab's session", async ({ page }) => {

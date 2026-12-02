@@ -74,7 +74,7 @@ export function Foundations() {
             </div>
           ))}
           <div className="grid gap-x-6 gap-y-2 md:grid-cols-[11rem_minmax(0,1fr)]">
-            <div><p className="text-body-sm font-semibold">Public accents</p><p className="text-caption text-neutral-600">Marketing pages only. Never near a verification result.</p></div>
+            <div><p className="text-body-sm font-semibold">Public accents</p><p className="text-caption text-neutral-600">Marketing pages, and the app sidebar. Never near a verification result.</p></div>
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">{publicAccents.map(([token, use]) => <Swatch caption={`${token}: ${use}`} key={token} token={token} />)}</div>
           </div>
         </div>

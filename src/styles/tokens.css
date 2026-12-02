@@ -52,12 +52,26 @@
   --danger-700: #a3231f;
   --danger-900: #6b1210;
 
-  /* Public marketing pages only (ADDENDUM section 4). Never on a verification result or inside the app. */
+  /* Public marketing pages (ADDENDUM section 4) and the app sidebar. Never on a verification result or a page. */
   --navy: #182358;
   --brass: #b08d57; /* decoration only, never text below 24 px */
   --brass-light: #d9c49b; /* text on navy */
   --parchment: #f6f1e6;
   --parchment-line: #e3d9c4;
+
+  /* App sidebar, rail and phone drawer: navy (ADDENDUM section 4b). The top bar and the rest of the app stay light. */
+  --sidebar-bg: var(--navy);
+  --sidebar-text: #dce2f8; /* 12:1 */
+  --sidebar-icon: #b9c4f0; /* also secondary lines and controls */
+  --sidebar-label: #8c9be3; /* group labels: 5.8:1 */
+  --sidebar-active-bg: rgb(255 255 255 / 0.12);
+  --sidebar-hover-bg: rgb(255 255 255 / 0.08);
+  --sidebar-active-icon: var(--brass-light);
+  --sidebar-border: rgb(255 255 255 / 0.18);
+  --sidebar-divider: rgb(255 255 255 / 0.15);
+  --sidebar-success: #9fd6b2; /* "Verified institution" */
+  --sidebar-platform-bg: rgb(176 141 87 / 0.12); /* the administrator's identity card */
+  --sidebar-focus: var(--brass-light); /* the blue ring cannot be seen on navy */
 
   /* Semantic aliases */
   --background: var(--neutral-25);

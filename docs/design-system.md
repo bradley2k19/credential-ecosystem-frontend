@@ -9,7 +9,7 @@ First version, written at Checkpoint 1. Components marked "later" in the table b
 1. **Calm registry software.** Quiet surfaces, exact type, one deep blue for action. Colour is saved for meaning.
 2. **The verdict is the product.** On a verification result, nothing competes with the verdict's colour, icon and title.
 3. **Plain words.** "Public record", "wallet", "recorded". Explain a term in a popover, never with blockchain slang in a heading.
-4. **Bold where it sells, quiet where it decides.** Navy, brass and the guilloche are for public marketing pages only.
+4. **Bold where it sells, quiet where it decides.** Navy and brass belong to the public marketing pages and to the app's navigation. Pages themselves, and every verification result, stay light. The guilloche is for public pages only.
 5. **Never colour alone.** Every status has a tone, an icon and a word.
 
 ## Tokens
@@ -22,11 +22,12 @@ First version, written at Checkpoint 1. Components marked "later" in the table b
 | `brand` | Primary buttons and links 700, hover 800, focus ring 600, information 50 with 900 text |
 | `success`, `warning`, `danger` | A 50 background with the 700 text of the same hue |
 | `danger-900` as a background | Tampered only |
-| `navy`, `brass`, `brass-light`, `parchment` | Public marketing pages only |
+| `navy`, `brass`, `brass-light`, `parchment` | Public marketing pages |
+| `sidebar-*` | The navy sidebar, rail and phone drawer: `bg-sidebar`, `text-sidebar-text`, `bg-sidebar-active`... Nothing else |
 
 Type utilities carry size, line height and weight: `text-display`, `text-page`, `text-h1`, `text-h2`, `text-h3`, `text-body`, `text-body-sm`, `text-caption`, `text-code`. Add `font-serif` to display, page, h1, h2 and card titles, and `font-mono` to IDs and addresses.
 
-Utilities made for this system: `text-link` (a link in text), `eyebrow` (small uppercase label), `checkerboard` (shows transparency).
+Utilities made for this system: `text-link` (a link in text), `eyebrow` (small uppercase label), `checkerboard` (shows transparency), `on-navy` (put it on any navy container: every focus ring inside becomes brass, because the blue one cannot be seen there).
 
 ### Adding a dark theme later
 
@@ -48,7 +49,8 @@ In `src/components/ui/`, one family per file, all at module scope.
 | `ExplainPopover`, `Tooltip` | An explanation; the name of an icon |
 | `CopyButton`, `ShortId`, `SecretReveal` | Copying; a shortened ID; a one-time password |
 | `Skeleton`, `EmptyState`, `ErrorState`, `Stepper` | The states of a list; a flow with several confirmations |
-| `Logo` | The only way to show the logo |
+| `SidebarNav`, `IdentityCard` | The navigation on navy, in its three forms (`expanded`, `rail`, `touch`). Used by `AppShell` |
+| `Logo` | The only way to show the logo. `tone="white"` on navy |
 | Later | Checkbox, Radio, Segmented control, Switch, Slider, ColorField, FilterBar, DateRangeFilter, Tabs, Accordion, Dropdown menu, Toast, ImagePicker |
 
 Product components built on them: `AppShell` (with `SessionCheck`), `NotificationBell`, `VerificationResult` and `VerificationRequestError`, `WalletStatusCard`, `PublicFrame` and `AuthFrame`.
@@ -75,7 +77,7 @@ Product components built on them: `AppShell` (with `SessionCheck`), `Notificatio
 
 ## Accessibility rules
 
-- Text contrast of at least 4.5 : 1. The 2 px focus ring is global: never remove it.
+- Text contrast of at least 4.5 : 1. The 2 px focus ring is global: never remove it. It is blue on light surfaces and brass inside `on-navy`.
 - On phones every control is at least 44 px high (the components do this).
 - Icons next to text are `aria-hidden`; an icon alone needs a `label`.
 - Steps and lists say their state in words for screen readers, not only with a colour or a shape.

@@ -15,7 +15,8 @@ EDITOR_SWEEP_BASE_URL=http://localhost:3000 npm run test:redesign
 ## Accessibility and small screens
 
 `accessibility.spec.ts` runs axe (WCAG 2.2 A and AA) at 375 and 1440 px on the public pages, every verdict, the states
-that are not verdicts, the institution Overview, the Students page with its form and dialog, and the template editor.
+that are not verdicts, the institution Overview, the Students page with its form and dialog, the template editor, and
+the navy navigation of every role as a sidebar, as a rail (900 px) and as the phone menu.
 The certificate itself is left out: its colours belong to the institution's design. It also checks that no public,
 student or employer page scrolls sideways at 375 px.
 

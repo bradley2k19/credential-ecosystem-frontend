@@ -1,6 +1,9 @@
 "use client";
 
+import { Bell, FileCheck, LayoutDashboard, PenLine, UsersRound } from "lucide-react";
 import { Specimen } from "@/components/design-system/Foundations";
+import { Logo } from "@/components/ui/Logo";
+import { IdentityCard, SidebarNav, type ShellIdentity, type ShellNavItem } from "@/components/ui/SidebarNav";
 import { WalletStatusCard, WalletStatusSkeleton, type WalletState } from "@/components/WalletStatusCard";
 import { VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
 import type { CertificateVerificationResult, VerificationRender } from "@/lib/api";
@@ -27,6 +30,32 @@ export function WalletSpecimens() {
           <WalletStatusCard approved={item.approved} connectedAddress={item.connected} institutionName="Example University" key={item.state} linkedAddress={item.linked} networkName="Ethereum" onCertificateNetwork={item.onNetwork} state={item.state} />
         ))}
         <WalletStatusSkeleton />
+      </div>
+    </Specimen>
+  );
+}
+
+const navigation: ShellNavItem[] = [
+  { label: "Overview", href: "#navigation", icon: LayoutDashboard },
+  { group: "Issue", label: "Certificates", href: "#certificates", icon: FileCheck },
+  { group: "Issue", label: "Corrections", href: "#corrections", icon: PenLine, badge: 3, badgeLabel: "waiting", badgeTone: "warning" },
+  { group: "People", label: "Students", href: "#students", icon: UsersRound },
+  { group: "Settings", label: "Notifications", href: "#notifications", icon: Bell, badge: 2, badgeLabel: "unread" },
+];
+const identities: ShellIdentity[] = [
+  { name: "Example University", detail: "Verified institution", detailTone: "success", colour: "#7A1F3D" },
+  { name: "Northern College of Arts", detail: "Awaiting verification" },
+  { name: "Platform administrator", detail: "Testamur", platform: true },
+];
+
+export function NavigationSpecimen() {
+  return (
+    <Specimen id="navigation" note="Navy in all three forms: the sidebar, the 64 px rail and the phone drawer. The top bar stays white. Brass marks only the current page and the focus ring. Put “bg-sidebar on-navy” on the container: it also makes every focus ring inside brass, because the blue one cannot be seen on navy." title="Navigation sidebar">
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex w-(--sidebar-width) flex-col gap-2 rounded-lg bg-sidebar px-3 py-4 on-navy"><Logo className="mb-2 ml-2 h-[22px] w-auto self-start" tone="white" /><IdentityCard identity={identities[0]} /><SidebarNav items={navigation} label="Sample sidebar" mode="expanded" pathname="#navigation" /></div>
+        <div className="flex w-(--rail-width) flex-col items-center gap-2 rounded-lg bg-sidebar px-2 py-3 on-navy"><Logo className="size-8" tone="white" variant="mark" /><SidebarNav items={navigation} label="Sample rail" mode="rail" pathname="#navigation" /></div>
+        <div className="w-[300px] max-w-full rounded-lg bg-sidebar p-3 on-navy"><SidebarNav items={navigation} label="Sample phone menu" mode="touch" pathname="#navigation" /></div>
+        <div className="flex w-(--sidebar-width) flex-col gap-3 rounded-lg bg-sidebar p-3 on-navy">{identities.map((identity) => <IdentityCard identity={identity} key={identity.name} />)}</div>
       </div>
     </Specimen>
   );

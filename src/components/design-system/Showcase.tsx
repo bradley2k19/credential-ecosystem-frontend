@@ -3,7 +3,7 @@
 import { Ban, Ellipsis, Plus, UsersRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Foundations, Specimen } from "@/components/design-system/Foundations";
-import { VerificationSpecimens, WalletSpecimens } from "@/components/design-system/ProductSpecimens";
+import { NavigationSpecimen, VerificationSpecimens, WalletSpecimens } from "@/components/design-system/ProductSpecimens";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -30,7 +30,7 @@ const SAMPLE_UID = "7f3a2c91-4b0e-4d6a-a8e5-91c2d3e4f5a6";
 
 const contents = [
   ["logo", "Logo"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["buttons", "Buttons"], ["fields", "Fields"], ["pills", "Status pills"], ["messages", "Messages"], ["cards", "Cards and data"],
-  ["table", "Table"], ["states", "Loading, empty, error"], ["overlays", "Dialogs and popovers"], ["secret", "Sign-in slip"], ["stepper", "Stepper"], ["wallet", "Wallet status"], ["verdicts", "Verification result"],
+  ["table", "Table"], ["states", "Loading, empty, error"], ["overlays", "Dialogs and popovers"], ["secret", "Sign-in slip"], ["stepper", "Stepper"], ["navigation", "Navigation sidebar"], ["wallet", "Wallet status"], ["verdicts", "Verification result"],
 ];
 
 /** Every token and component in every state, with usage notes. Development only: see app/design-system/page.tsx. */
@@ -52,6 +52,7 @@ export function Showcase() {
         <SecretSpecimen />
       </Specimen>
       <StepperSpecimen />
+      <NavigationSpecimen />
       <WalletSpecimens />
       <VerificationSpecimens />
     </main>
