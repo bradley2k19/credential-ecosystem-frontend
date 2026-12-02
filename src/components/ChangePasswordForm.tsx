@@ -1,83 +1,131 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { clsx } from "clsx";
+import { Check, Minus } from "lucide-react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { changePassword } from "@/lib/api";
 
 export const MIN_PASSWORD_LENGTH = 8;
 
+type FieldName = "currentPassword" | "newPassword" | "confirmPassword";
+
+function readPasswords(form: HTMLFormElement) {
+  const data = new FormData(form);
+  const read = (name: FieldName) => String(data.get(name) ?? "");
+  return { current: read("currentPassword"), next: read("newPassword"), confirmation: read("confirmPassword") };
+}
+
+const rulesMet = (current: string, next: string) => ({ long: next.length >= MIN_PASSWORD_LENGTH, different: next !== "" && next !== current });
+
 /**
  * Current password, new password and confirmation, checked here first (at least 8 characters, different from the
  * current one, matching the confirmation), then by the server. Passwords are read straight from the form and never
- * kept in component state. `onChanged` receives the server's answer (with a new session token when a temporary
- * password was replaced); return a message to show, or nothing.
+ * kept in component state: only whether each rule is met is. `onChanged` receives the server's answer (with a new session
+ * token when a temporary password was replaced); return a message to show, or nothing.
  */
-export function ChangePasswordForm({ onChanged, submitLabel = "Change password" }: {
+export function ChangePasswordForm({ onChanged, submitLabel = "Change password", temporary = false }: {
   onChanged: (response: { message: string; token?: string }) => string | void | Promise<string | void>;
   submitLabel?: string;
+  /** The current password is a temporary one, on the page that asks for nothing else: larger controls, one wide button. */
+  temporary?: boolean;
 }) {
   const idPrefix = useId();
-  const [error, setError] = useState("");
+  const [problem, setProblem] = useState<{ field: FieldName | null; text: string } | null>(null);
+  const [rules, setRules] = useState({ long: false, different: false });
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const currentName = temporary ? "temporary password" : "current password";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
+    setProblem(null);
     setMessage("");
     const form = event.currentTarget;
-    const formData = new FormData(form);
-    const currentPassword = String(formData.get("currentPassword") ?? "");
-    const newPassword = String(formData.get("newPassword") ?? "");
-    const confirmPassword = String(formData.get("confirmPassword") ?? "");
+    const refuse = (field: FieldName, text: string) => {
+      setProblem({ field, text });
+      form.querySelector<HTMLInputElement>(`[name=${field}]`)?.focus();
+    };
 
-    if (!currentPassword) {
-      setError("Enter your current password.");
-      return;
-    }
-    if (newPassword.length < MIN_PASSWORD_LENGTH) {
-      setError(`Your new password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
-      return;
-    }
-    if (newPassword === currentPassword) {
-      setError("Your new password must be different from your current password.");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setError("The new password and its confirmation do not match.");
-      return;
-    }
+    const { current, next, confirmation } = readPasswords(form);
+    if (!current) return refuse("currentPassword", `Enter your ${currentName}.`);
+    if (next.length < MIN_PASSWORD_LENGTH) return refuse("newPassword", `Your new password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+    if (next === current) return refuse("newPassword", `Your new password must be different from your ${currentName}.`);
+    if (next !== confirmation) return refuse("confirmPassword", "The new password and its confirmation do not match.");
 
     setIsSubmitting(true);
     try {
-      const response = await changePassword(currentPassword, newPassword);
+      const response = await changePassword(current, next);
       form.reset();
+      setRules({ long: false, different: false });
       const shown = await onChanged(response);
       if (shown) setMessage(shown);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Your password could not be changed.");
+      const text = requestError instanceof Error ? requestError.message : "Your password could not be changed.";
+      if (/current password is incorrect/i.test(text)) refuse("currentPassword", `This is not your ${currentName}.`);
+      else setProblem({ field: null, text });
     } finally {
       setIsSubmitting(false);
     }
   }
 
+  const errorOf = (field: FieldName) => problem?.field === field && <span role="alert">{problem.text}</span>;
+  const inputSize = temporary ? "min-h-12 text-body!" : undefined;
+  const rulesId = `${idPrefix}-rules`;
   return (
-    <form className="max-w-md space-y-4" noValidate onSubmit={handleSubmit}>
-      <PasswordField autoComplete="current-password" id={`${idPrefix}-current`} label="Current password" name="currentPassword" />
-      <PasswordField autoComplete="new-password" hint={`At least ${MIN_PASSWORD_LENGTH} characters.`} id={`${idPrefix}-new`} label="New password" name="newPassword" />
-      <PasswordField autoComplete="new-password" id={`${idPrefix}-confirm`} label="Confirm new password" name="confirmPassword" />
-      {error && <p className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
-      {message && <p className="rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">{message}</p>}
-      <button className="button-primary sm:w-auto" disabled={isSubmitting} type="submit">{isSubmitting ? "Changing password..." : submitLabel}</button>
+    <form
+      className={clsx("flex flex-col gap-[18px]", !temporary && "max-w-md")}
+      noValidate
+      onChange={(event) => {
+        const { current, next } = readPasswords(event.currentTarget);
+        const met = rulesMet(current, next);
+        if (met.long !== rules.long || met.different !== rules.different) setRules(met);
+      }}
+      onSubmit={handleSubmit}
+    >
+      <Field error={errorOf("currentPassword")} id={`${idPrefix}-current`} label={temporary ? "Temporary password" : "Current password"}>
+        {(control) => <PasswordInput {...control} autoComplete="current-password" className={inputSize} name="currentPassword" what={currentName} />}
+      </Field>
+      <Field error={errorOf("newPassword")} id={`${idPrefix}-new`} label="New password">
+        {(control) => (
+          <>
+            <PasswordInput {...control} aria-describedby={clsx(control["aria-describedby"], rulesId)} autoComplete="new-password" className={inputSize} name="newPassword" what="new password" />
+            <ul className="flex flex-col gap-1 text-body-sm" id={rulesId}>
+              <Rule met={rules.long}>At least {MIN_PASSWORD_LENGTH} characters</Rule>
+              <Rule met={rules.different}>Different from the {currentName}</Rule>
+            </ul>
+          </>
+        )}
+      </Field>
+      <Field error={errorOf("confirmPassword")} id={`${idPrefix}-confirm`} label="Confirm new password">
+        {(control) => <PasswordInput {...control} autoComplete="new-password" className={inputSize} name="confirmPassword" what="confirmation" />}
+      </Field>
+      {problem?.field === null && <Alert tone="danger">{problem.text}</Alert>}
+      {message && <Alert tone="success">{message}</Alert>}
+      <Button
+        className={clsx(!temporary && "self-start max-md:w-full")}
+        loading={isSubmitting}
+        loadingText={temporary ? "Saving…" : "Changing password…"}
+        size={temporary ? "xl" : "md"}
+        type="submit"
+        variant={temporary ? "navy" : "primary"}
+      >
+        {submitLabel}
+      </Button>
     </form>
   );
 }
 
-function PasswordField({ id, label, name, autoComplete, hint }: { id: string; label: string; name: string; autoComplete: string; hint?: string }) {
+/** One rule of the new password, ticked while typing. Read out when it becomes met. */
+function Rule({ met, children }: { met: boolean; children: ReactNode }) {
+  const Icon = met ? Check : Minus;
   return (
-    <label className="block text-sm font-medium text-slate-700" htmlFor={id}>
-      {label}
-      <input autoComplete={autoComplete} className="field" id={id} name={name} required type="password" />
-      {hint && <span className="mt-1 block text-xs font-normal text-slate-500">{hint}</span>}
-    </label>
+    <li aria-atomic="true" aria-live="polite" className={clsx("flex items-center gap-1.5", met ? "text-success-700" : "text-neutral-600")}>
+      <Icon aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.5} />
+      <span>{children}{met && <span className="sr-only">: done</span>}</span>
+    </li>
   );
 }

@@ -1,9 +1,7 @@
 "use client";
 
-import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { AuthSection } from "@/components/AuthSection";
 import { ChangePasswordForm } from "@/components/ChangePasswordForm";
 import { useAuth } from "@/context/AuthContext";
 import { ROLE_HOME } from "@/lib/roleHome";
@@ -14,7 +12,7 @@ import { updateSession } from "@/lib/session";
  * password: anyone else is sent home (or to the login page when signed out).
  */
 export default function ChangePasswordPage() {
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading } = useAuth();
   const router = useRouter();
   const target = isLoading ? null : !user ? "/login" : !user.mustChangePassword ? ROLE_HOME[user.role] : null;
 
@@ -33,23 +31,14 @@ export default function ChangePasswordPage() {
     router.replace(home);
   }
 
-  function handleLogout() {
-    logout();
-    router.replace("/login");
-  }
-
   return (
-    <AuthSection subtitle="You are using a temporary password. Choose your own to continue." title="Choose a new password">
-      <p className="-mt-3 mb-6 text-sm text-slate-600">Signed in as <span className="font-medium text-slate-900">{user.email}</span></p>
-      <ChangePasswordForm onChanged={handleChanged} submitLabel="Save new password" />
-      <button
-        className="mt-6 inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-        onClick={handleLogout}
-        type="button"
-      >
-        <LogOut aria-hidden="true" className="size-4" />
-        Log out
-      </button>
-    </AuthSection>
+    <>
+      <p className="eyebrow-public text-brass-dark">One more step</p>
+      <h1 className="mt-3 font-serif text-[32px]/[38px] font-semibold md:text-[36px]/[44px]">Choose your own password</h1>
+      <p className="mt-6 text-[17px]/[26px] text-neutral-700 md:text-[18px]/[27px]">You signed in with a temporary password from your institution, so you need to set your own before you continue.</p>
+      <div className="mt-6 rounded-xl border-t-4 border-brass bg-white p-5 shadow-md md:p-7">
+        <ChangePasswordForm onChanged={handleChanged} submitLabel="Save and continue" temporary />
+      </div>
+    </>
   );
 }
