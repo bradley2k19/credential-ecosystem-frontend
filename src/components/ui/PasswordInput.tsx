@@ -5,14 +5,14 @@ import { Eye, EyeOff } from "lucide-react";
 import { useState, type ComponentProps } from "react";
 import { Input } from "@/components/ui/Field";
 
-/** A password input with a button that shows what was typed. */
-export function PasswordInput({ className, ...props }: Omit<ComponentProps<"input">, "type">) {
+/** A password input with a button that shows what was typed. `what` tells several of them apart: "Show new password". */
+export function PasswordInput({ className, what = "password", ...props }: Omit<ComponentProps<"input">, "type"> & { what?: string }) {
   const [visible, setVisible] = useState(false);
   return (
     <span className="relative block">
       <Input className={clsx("pr-12", className)} {...props} type={visible ? "text" : "password"} />
       <button
-        aria-label={visible ? "Hide password" : "Show password"}
+        aria-label={`${visible ? "Hide" : "Show"} ${what}`}
         className="absolute inset-y-0.5 right-0.5 flex w-11 items-center justify-center rounded-md text-neutral-600 hover:text-neutral-900"
         onClick={() => setVisible(!visible)}
         type="button"

@@ -11,6 +11,10 @@ const variants = {
   ghost: "border-transparent bg-transparent text-brand-700 hover:bg-brand-50 hover:text-brand-800 disabled:bg-transparent disabled:text-neutral-500",
   /** Irreversible or restricting actions, always behind a confirmation. */
   destructive: "border-transparent bg-danger-700 text-white hover:bg-danger-900 disabled:bg-danger-50 disabled:text-neutral-700 disabled:aria-busy:bg-danger-700 disabled:aria-busy:text-white",
+  /** Public marketing pages only: the main action on white or parchment, then the main and the second one on navy. */
+  navy: "border-transparent bg-navy text-white hover:bg-brand-800 disabled:bg-brand-100 disabled:text-neutral-700 disabled:aria-busy:bg-navy disabled:aria-busy:text-white",
+  onNavy: "border-transparent bg-white text-navy hover:bg-brand-50",
+  onNavyOutline: "border-white/50 bg-transparent text-white hover:bg-white/10",
   /** An action inside text. It has no box, so it has no size either. */
   link: "border-transparent bg-transparent text-brand-700 underline underline-offset-3 hover:text-brand-800 disabled:text-neutral-500",
 };
@@ -21,6 +25,8 @@ const sizes = {
   md: "min-h-10 px-4 py-2 text-body-sm max-md:min-h-12 max-md:text-body",
   /** Touch layouts, and the single action of a public form. */
   lg: "min-h-12 px-5 py-3 text-body",
+  /** The main actions of the public marketing pages and the scanner. */
+  xl: "min-h-14 px-6 py-3 text-[17px]/6",
 };
 
 export interface ButtonStyleProps {

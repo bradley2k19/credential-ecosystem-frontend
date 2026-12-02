@@ -204,7 +204,7 @@ export function AppShell({ identity, homeHref, navigationLabel, items, email, on
         <div className="flex shrink-0 flex-col gap-2.5 border-t border-sidebar-divider p-4">
           <p className="text-code break-all text-sidebar-icon">Signed in as {email}</p>
           {account && <Link className="flex min-h-11 items-center rounded-md text-body font-semibold text-white" href={account.href} onClick={() => drawerRef.current?.close()}>{account.label}</Link>}
-          <Button className="border-sidebar-border! bg-transparent! text-white! shadow-none! hover:bg-sidebar-hover!" onClick={onLogout} size="lg">Sign out</Button>
+          <Button onClick={onLogout} size="lg" variant="onNavyOutline">Sign out</Button>
         </div>
       </dialog>
     </div>
