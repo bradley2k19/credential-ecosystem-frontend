@@ -20,8 +20,8 @@ export const USERS: Record<Role, Json> = {
   admin: { id: "admin-user", email: "admin@platform.example.test", role: "admin" },
 };
 
-export const WALLET = "0x8A4f2B9c61d0E7A35f18B4C2D90e61A7C3D4e21b";
-export const OTHER_WALLET = "0x31C05aeb1c8BD4b8A6BC2e3a7a7fC1C49A0F9A07";
+export const WALLET = "0x8a4f2B9C61D0e7a35F18B4C2D90E61A7C3d4e21B";
+export const OTHER_WALLET = "0x31C05aeB1c8bd4B8a6BC2E3a7a7FC1c49A0F9A07";
 export const LONG_NAME = "Maria-Fernanda Albuquerque Santos-Villareal de la Cruz";
 
 /** One certificate ID per verification outcome. */
@@ -325,7 +325,7 @@ export async function installMockApi(page: Page, state: MockState) {
       if (method === "GET") return paged("students", state.students);
       const created = { id: `student-new-${state.students.length}`, ...body, dateOfBirth: body.dateOfBirth ?? null, user: { email: body.email } } as Json;
       state.students.unshift(created);
-      return reply({ id: created.id, fullName: created.fullName, studentNumber: created.studentNumber, email: body.email, temporaryPassword: "vK7q29TmpL4xWc3Rz8HnQ5bJ" }, 201);
+      return reply({ id: created.id, fullName: created.fullName, studentNumber: created.studentNumber, email: body.email, temporaryPassword: "vK7q29TmpL4xWc3Rz8HnQ5bJ_t-9dE2a" }, 201);
     }
     if ((match = path.match(/^\/api\/institutions\/students\/([^/]+)$/))) {
       const found = state.students.find((item) => item.id === match![1]);

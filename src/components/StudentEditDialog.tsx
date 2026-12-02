@@ -1,29 +1,43 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { Modal } from "@/components/Modal";
+import { useId, useState, type FormEvent } from "react";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
+import { Field, Input } from "@/components/ui/Field";
 import { updateInstitutionStudent, type StudentRecord } from "@/lib/api";
 
 const FUTURE_ONLY_NOTE = "Changes affect only certificates you issue from now on. Certificates already issued keep the details they were issued with. To correct an issued certificate, use the correction requests.";
 
+type FieldErrors = { fullName?: string; programName?: string; enrollmentYear?: string };
+
 /** Edits a student's record (the student number cannot change). Issued certificates are never affected. */
 export function StudentEditDialog({ student, onClose, onSaved }: { student: StudentRecord; onClose: () => void; onSaved: (student: StudentRecord) => void }) {
+  const formId = useId();
   const [fullName, setFullName] = useState(student.fullName);
   const [programName, setProgramName] = useState(student.programName);
   const [enrollmentYear, setEnrollmentYear] = useState(String(student.enrollmentYear));
   const [dateOfBirth, setDateOfBirth] = useState(student.dateOfBirth ? student.dateOfBirth.slice(0, 10) : "");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const year = Number(enrollmentYear);
-    if (!fullName.trim()) return setError("Enter the student's full name.");
-    if (!programName.trim()) return setError("Enter the programme.");
-    if (!Number.isInteger(year) || year < 1900 || year > 2100) return setError("Enter the enrolment year as a four-digit year.");
+    const problems: FieldErrors = {};
+    if (!fullName.trim()) problems.fullName = "Enter the student’s full name.";
+    if (!programName.trim()) problems.programName = "Enter the programme.";
+    if (!Number.isInteger(year) || year < 1900 || year > 2100) problems.enrollmentYear = "Enter the enrolment year as a four-digit year.";
+    setFieldErrors(problems);
+    setError("");
+    const first = (["fullName", "programName", "enrollmentYear"] as const).find((name) => problems[name]);
+    if (first) {
+      document.getElementById(`edit-${first}`)?.focus();
+      return;
+    }
 
     setIsSaving(true);
-    setError("");
     try {
       const saved = await updateInstitutionStudent(student.id, {
         fullName: fullName.trim(),
@@ -33,41 +47,48 @@ export function StudentEditDialog({ student, onClose, onSaved }: { student: Stud
       });
       onSaved({ ...student, ...saved });
     } catch (saveError) {
-      setError(saveError instanceof Error ? `The changes were not saved: ${saveError.message}` : "The changes were not saved. Please try again.");
-    } finally {
+      setError(saveError instanceof Error ? saveError.message : "Please try again.");
       setIsSaving(false);
     }
   }
 
   return (
-    <Modal isBusy={isSaving} onClose={onClose} size="lg" testId="student-edit-dialog" title={`Edit ${student.fullName}`}>
-      <p className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-950" data-future-only-note="">{FUTURE_ONLY_NOTE}</p>
-      <form className="mt-4 grid gap-4 sm:grid-cols-2" noValidate onSubmit={handleSubmit}>
-        <EditField label="Full name" onChange={setFullName} value={fullName} />
-        <label className="block text-sm font-medium text-slate-700" htmlFor="edit-studentNumber">
-          Student number
-          <input className="field bg-slate-50 text-slate-500" id="edit-studentNumber" readOnly value={student.studentNumber} />
-          <span className="mt-1 block text-xs font-normal text-slate-500">The student number cannot be changed.</span>
-        </label>
-        <EditField label="Programme" onChange={setProgramName} value={programName} />
-        <EditField label="Enrolment year" onChange={setEnrollmentYear} type="number" value={enrollmentYear} />
-        <EditField label="Date of birth (optional)" onChange={setDateOfBirth} type="date" value={dateOfBirth} />
-        {error && <p className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 sm:col-span-2" role="alert">{error}</p>}
-        <div className="flex justify-end gap-2 sm:col-span-2">
-          <button className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" disabled={isSaving} onClick={onClose} type="button">Cancel</button>
-          <button className="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60" disabled={isSaving} type="submit">{isSaving ? "Saving..." : "Save changes"}</button>
+    <Dialog
+      description={`${student.fullName} · ${student.studentNumber}`}
+      footer={(
+        <>
+          <Button disabled={isSaving} onClick={onClose}>Cancel</Button>
+          <Button form={formId} loading={isSaving} loadingText="Saving…" type="submit" variant="primary">Save changes</Button>
+        </>
+      )}
+      isBusy={isSaving}
+      onClose={onClose}
+      testId="student-edit-dialog"
+      title="Edit student"
+    >
+      <form className="flex flex-col gap-4" id={formId} noValidate onSubmit={handleSubmit}>
+        <Alert data-future-only-note="">{FUTURE_ONLY_NOTE}</Alert>
+        {error && <Alert tone="danger"><strong className="font-semibold">The changes were not saved.</strong> {error}</Alert>}
+        <Field error={fieldErrors.fullName} id="edit-fullName" label="Full name">
+          {(control) => <Input {...control} autoComplete="off" onChange={(event) => setFullName(event.target.value)} value={fullName} />}
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field hint="It cannot be changed." id="edit-studentNumber" label="Student number">
+            {(control) => <Input {...control} mono readOnly value={student.studentNumber} />}
+          </Field>
+          <Field id="edit-dateOfBirth" label="Date of birth" optional>
+            {(control) => <Input {...control} onChange={(event) => setDateOfBirth(event.target.value)} type="date" value={dateOfBirth} />}
+          </Field>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field error={fieldErrors.programName} id="edit-programName" label="Programme">
+            {(control) => <Input {...control} autoComplete="off" onChange={(event) => setProgramName(event.target.value)} value={programName} />}
+          </Field>
+          <Field error={fieldErrors.enrollmentYear} id="edit-enrollmentYear" label="Enrolment year">
+            {(control) => <Input {...control} inputMode="numeric" onChange={(event) => setEnrollmentYear(event.target.value)} type="number" value={enrollmentYear} />}
+          </Field>
         </div>
       </form>
-    </Modal>
-  );
-}
-
-function EditField({ label, value, onChange, type = "text" }: { label: string; value: string; onChange: (value: string) => void; type?: string }) {
-  const id = `edit-${label.replace(/\W+/g, "-").toLowerCase()}`;
-  return (
-    <label className="block text-sm font-medium text-slate-700" htmlFor={id}>
-      {label}
-      <input className="field" id={id} onChange={(event) => onChange(event.target.value)} type={type} value={value} />
-    </label>
+    </Dialog>
   );
 }

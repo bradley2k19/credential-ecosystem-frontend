@@ -1,6 +1,6 @@
 import { test, type Page } from "@playwright/test";
 import path from "path";
-import { installFakeWallet, installMockApi, mockState, signInAs, UIDS, type MockState, type Role } from "./support/mockApi";
+import { installFakeWallet, installMockApi, mockState, OTHER_WALLET, signInAs, UIDS, WALLET, type MockState, type Role } from "./support/mockApi";
 
 /**
  * Takes the documentation screenshots, with mocked API data: docs/screenshots/<role>/<page>-<width>.png at 375, 768
@@ -21,6 +21,21 @@ interface Shot {
   user?: Record<string, unknown>;
   wallet?: Parameters<typeof installFakeWallet>[1];
   before?: (page: Page) => Promise<void>;
+  /** Only the window, for dialogs: a full page would show what is behind them as well. */
+  windowOnly?: boolean;
+}
+
+/** Adds a student, which ends with their sign-in details shown once. */
+async function addStudent(page: Page) {
+  await page.getByRole("button", { name: "Add student" }).click();
+  const drawer = page.getByTestId("student-add-drawer");
+  await drawer.getByLabel("Full name").fill("Anousha Beeharry");
+  await drawer.getByLabel("Student number").fill("EU-2026-0413");
+  await drawer.getByLabel("Login email").fill("anousha.b@student.example.test");
+  await drawer.getByLabel("Programme").fill("Software Engineering");
+  await drawer.getByLabel("Enrolment year").fill("2026");
+  await drawer.getByRole("button", { name: "Add student" }).click();
+  await page.getByTestId("student-temporary-password").waitFor();
 }
 
 const shots: Shot[] = [
@@ -83,8 +98,39 @@ const shots: Shot[] = [
   // Institution.
   { name: "institution/overview", url: "/institution/dashboard", role: "institution", key: true, wallet: {} },
   { name: "institution/overview-wrong-network", url: "/institution/dashboard", role: "institution", wallet: { chainId: "0x1" } },
+  { name: "institution/overview-waiting-approval", url: "/institution/dashboard", role: "institution", wallet: {}, state: { issuerStatus: { hasWallet: true, isIssuer: false, walletAddress: WALLET }, corrections: [] } },
+  { name: "institution/overview-different-account", url: "/institution/dashboard", role: "institution", wallet: { account: OTHER_WALLET } },
   { name: "institution/overview-no-wallet", url: "/institution/dashboard", role: "institution", state: { issuerStatus: { hasWallet: false, isIssuer: false, walletAddress: null } } },
   { name: "institution/students", url: "/institution/students", role: "institution", key: true },
+  {
+    name: "institution/notifications-panel", url: "/institution/dashboard", role: "institution", wallet: {}, windowOnly: true,
+    before: async (page) => { await page.getByRole("button", { name: /^Notifications/ }).click(); await page.locator("[data-notification-item]").first().waitFor(); },
+  },
+  {
+    name: "institution/students-add", url: "/institution/students", role: "institution", windowOnly: true,
+    before: async (page) => {
+      await page.getByRole("button", { name: "Add student" }).click();
+      const drawer = page.getByTestId("student-add-drawer");
+      await drawer.getByLabel("Full name").fill("Kavya Doorgakant");
+      await drawer.getByLabel("Login email").fill("kavya.d@student");
+      await drawer.getByRole("button", { name: "Add student" }).click();
+    },
+  },
+  { name: "institution/students-slip", url: "/institution/students", role: "institution", before: addStudent },
+  {
+    name: "institution/students-edit", url: "/institution/students", role: "institution", windowOnly: true,
+    before: async (page) => { await page.getByRole("button", { name: "Edit Nadia Bhunjun", exact: true }).click(); },
+  },
+  {
+    name: "institution/students-no-match", url: "/institution/students", role: "institution",
+    before: async (page) => {
+      await page.getByLabel("Search students").fill("Ramdhin");
+      await page.getByText("No students match").waitFor();
+    },
+  },
+  { name: "institution/students-empty", url: "/institution/students", role: "institution", state: { students: [] } },
+  { name: "institution/students-error", url: "/institution/students", role: "institution", state: { fail: ["/api/institutions/students"] } },
+  { name: "institution/students-loading", url: "/institution/students", role: "institution", state: { hang: ["/api/institutions/students"] } },
   { name: "institution/certificates", url: "/institution/certificates", role: "institution" },
   { name: "institution/templates", url: "/institution/templates", role: "institution" },
   { name: "institution/template-editor", url: "/institution/templates/new?starter=classic", role: "institution" },
@@ -94,6 +140,9 @@ const shots: Shot[] = [
   { name: "institution/profile", url: "/institution/profile", role: "institution" },
   { name: "institution/staff", url: "/institution/staff", role: "institution" },
   { name: "institution/notifications", url: "/institution/notifications", role: "institution" },
+
+  // The style guide (development server only).
+  ...(process.env.SCREENSHOT_DESIGN_SYSTEM ? [{ name: "design-system/style-guide", url: "/design-system" }] : []),
 
   // Institution staff.
   { name: "staff/students", url: "/staff/students", role: "institution_staff" },
@@ -124,7 +173,7 @@ test.describe("documentation screenshots", () => {
         if (!shot.state?.hang) await page.waitForLoadState("networkidle");
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(500);
-        await page.screenshot({ path: path.join(outputDir, `${shot.name}-${width}.png`), fullPage: true, animations: "disabled" });
+        await page.screenshot({ path: path.join(outputDir, `${shot.name}-${width}.png`), fullPage: !shot.windowOnly, animations: "disabled" });
       }
     });
   }

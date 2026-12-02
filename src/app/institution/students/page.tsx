@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { InstitutionStudentsPanel } from "@/components/InstitutionStudentsPanel";
+
+export const metadata: Metadata = { title: "Students" };
 
 /** Only a page of this workspace can be a "return to" target, never another site. */
 function safeReturnTo(value: unknown) {
@@ -9,10 +12,11 @@ export default async function InstitutionStudentsPage({ searchParams }: { search
   const { edit, returnTo } = await searchParams;
   const editStudentId = typeof edit === "string" ? edit : undefined;
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Institution workspace</p>
-      <h1 className="mt-2 text-3xl font-semibold text-slate-950">Students</h1>
-      <InstitutionStudentsPanel editStudentId={editStudentId} key={editStudentId ?? ""} returnTo={safeReturnTo(returnTo)} />
-    </section>
+    <InstitutionStudentsPanel
+      description="Accounts you create here let students sign in, see and share their certificates."
+      editStudentId={editStudentId}
+      key={editStudentId ?? ""}
+      returnTo={safeReturnTo(returnTo)}
+    />
   );
 }

@@ -1,8 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Alert } from "@/components/ui/Alert";
+import { Card } from "@/components/ui/Card";
+import { ErrorState } from "@/components/ui/states";
+import { WalletStatusCard, WalletStatusSkeleton, type WalletState } from "@/components/WalletStatusCard";
+import { useInstitutionProfile } from "@/context/InstitutionProfileContext";
 import { getInstitutionIssuerStatus, linkInstitutionWallet, type IssuerStatus } from "@/lib/api";
-import { connectWallet, hasInjectedWallet, isSameAddress, shortenAddress, subscribeToAccountsChanged, WalletError } from "@/lib/wallet";
+import { connectWallet, hasInjectedWallet, isSameAddress, subscribeToAccountsChanged, WalletError } from "@/lib/wallet";
+import { isCertificateNetwork, networkName, readWallet, subscribeToNetworkChanged } from "@/lib/walletState";
 
 function userMessage(error: unknown) {
   if (error instanceof WalletError) return error.message;
@@ -10,81 +16,118 @@ function userMessage(error: unknown) {
   return error instanceof Error ? error.message : "The wallet operation could not be completed.";
 }
 
+/** The institution's wallet: connecting it, linking it to the account, its network, and whether it may issue. */
 export function InstitutionWalletPanel() {
+  const { profile } = useInstitutionProfile();
   const [connectedAddress, setConnectedAddress] = useState("");
+  const [chainId, setChainId] = useState<number | null>(null);
   const [status, setStatus] = useState<IssuerStatus | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isConnecting, setIsConnecting] = useState(false);
-  const [isLinking, setIsLinking] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [statusError, setStatusError] = useState("");
 
   async function refreshStatus() {
-    setError("");
+    setStatusError("");
     try {
       setStatus(await getInstitutionIssuerStatus());
-    } catch (statusError) {
-      setError(userMessage(statusError));
+    } catch (loadError) {
+      setStatusError(userMessage(loadError));
     } finally {
       setIsLoading(false);
     }
   }
 
   useEffect(() => {
-    const unsubscribe = subscribeToAccountsChanged((address) => {
+    let active = true;
+    const stopAccounts = subscribeToAccountsChanged((address) => {
       setConnectedAddress(address);
       setMessage(address ? "MetaMask account changed." : "Wallet disconnected from this site.");
       setError("");
     });
-
+    const stopNetwork = subscribeToNetworkChanged(setChainId);
+    // A wallet that is already connected to this site is recognised without asking anything.
+    void readWallet().then((wallet) => {
+      if (!active || !wallet) return;
+      setConnectedAddress(wallet.address);
+      setChainId(wallet.chainId);
+    });
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void refreshStatus();
-    return unsubscribe;
+    return () => {
+      active = false;
+      stopAccounts();
+      stopNetwork();
+    };
   }, []);
 
-  async function handleConnect() {
-    setError(""); setMessage(""); setIsConnecting(true);
+  /** Runs one wallet or account action, with its progress and its outcome. */
+  async function run(action: () => Promise<string>) {
+    setError("");
+    setMessage("");
+    setIsBusy(true);
     try {
-      const address = await connectWallet();
-      setConnectedAddress(address);
-      setMessage("Wallet connected. Link it to your institution account to continue.");
-    } catch (connectionError) {
-      setError(userMessage(connectionError));
-    } finally { setIsConnecting(false); }
+      setMessage(await action());
+    } catch (actionError) {
+      setError(userMessage(actionError));
+    } finally {
+      setIsBusy(false);
+    }
   }
 
-  async function handleLink() {
-    if (!connectedAddress) return;
-    setError(""); setMessage(""); setIsLinking(true);
-    try {
-      await linkInstitutionWallet(connectedAddress);
-      setMessage("Wallet linked to your institution account successfully.");
-      await refreshStatus();
-    } catch (linkError) {
-      setError(userMessage(linkError));
-    } finally { setIsLinking(false); }
+  /** Connects MetaMask, which also asks to switch to (or add) Polygon Amoy when needed. */
+  const connect = (done: string) => run(async () => {
+    setConnectedAddress(await connectWallet());
+    setChainId((await readWallet())?.chainId ?? null);
+    return done;
+  });
+
+  const link = () => run(async () => {
+    await linkInstitutionWallet(connectedAddress);
+    await refreshStatus();
+    return "Wallet linked to your institution.";
+  });
+
+  if (isLoading) return <WalletStatusSkeleton />;
+  if (!status) {
+    return (
+      <Card aria-label="Wallet and issuing authority" className="p-4 md:p-6">
+        <ErrorState onRetry={() => { setIsLoading(true); void refreshStatus(); }} title="We could not read your issuing authority">{statusError}</ErrorState>
+      </Card>
+    );
   }
 
-  const linkedAddress = status?.walletAddress ?? "";
-  const isLinkedToConnectedWallet = isSameAddress(linkedAddress, connectedAddress);
+  const linkedAddress = status.walletAddress ?? "";
+  const approved = status.isIssuer === true;
+  const state: WalletState = !hasInjectedWallet() ? "no_extension"
+    : !connectedAddress ? "not_connected"
+    : !linkedAddress ? "not_linked"
+    : !approved ? "waiting_approval"
+    : !isSameAddress(linkedAddress, connectedAddress) ? "different_account"
+    : !isCertificateNetwork(chainId) ? "wrong_network"
+    : "ready";
 
-  return <section className="mt-8 space-y-6 border-t border-slate-200 pt-8">
-    <div>
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Blockchain access</p>
-      <h2 className="mt-2 text-2xl font-semibold text-slate-950">Institution wallet</h2>
-      <p className="mt-2 text-slate-600">Connect a Polygon Amoy wallet before requesting issuer approval.</p>
-    </div>
-    {!hasInjectedWallet() ? <p className="rounded-md bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-800">MetaMask was not detected. <a className="font-semibold underline" href="https://metamask.io/download/" rel="noreferrer" target="_blank">Install MetaMask</a> to connect an institution wallet.</p> : <div className="space-y-4">
-      {connectedAddress ? <div className="space-y-2"><p className="rounded-md bg-slate-50 px-4 py-3 text-sm text-slate-700">Connected wallet: <span className="font-semibold">{shortenAddress(connectedAddress)}</span></p><p className="text-xs text-slate-500">To use a different wallet, switch accounts directly in MetaMask</p></div> : <button className="button-primary sm:w-auto" disabled={isConnecting} onClick={handleConnect} type="button">{isConnecting ? "Connecting..." : "Connect Wallet"}</button>}
-      {connectedAddress && !linkedAddress && <button className="button-primary sm:w-auto" disabled={isLinking} onClick={handleLink} type="button">{isLinking ? "Linking wallet..." : "Link this wallet to my account"}</button>}
-      {linkedAddress && <p className="rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Wallet linked: <span className="font-semibold">{shortenAddress(linkedAddress)}</span></p>}
-      {linkedAddress && connectedAddress && !isLinkedToConnectedWallet && <p className="rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">The connected MetaMask account is not your linked wallet (Linked: <span className="font-semibold">{shortenAddress(linkedAddress)}</span>, connected: <span className="font-semibold">{shortenAddress(connectedAddress)}</span>). Switch to the linked account in MetaMask before issuing or revoking.</p>}
-    </div>}
-    {message && <p className="rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{message}</p>}
-    {error && <p className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-    <div className="rounded-md bg-slate-50 p-5">
-      <h3 className="font-semibold text-slate-950">Issuer status</h3>
-      {isLoading ? <p className="mt-2 text-sm text-slate-600">Checking issuer status...</p> : !status?.hasWallet ? <p className="mt-2 text-sm text-slate-600">Connect and link a wallet to begin.</p> : status.isIssuer ? <p className="mt-2 text-sm font-semibold text-emerald-700">You&apos;re approved to issue certificates.</p> : <p className="mt-2 text-sm text-amber-700">Wallet linked. Waiting for platform approval before you can issue certificates.</p>}
-    </div>
-  </section>;
+  return (
+    <WalletStatusCard
+      approved={approved}
+      busy={isBusy}
+      connectedAddress={connectedAddress}
+      institutionName={profile?.name ?? "your institution"}
+      linkedAddress={linkedAddress}
+      networkName={networkName(chainId)}
+      onCertificateNetwork={connectedAddress ? isCertificateNetwork(chainId) : null}
+      onConnect={() => void connect(linkedAddress ? "Wallet connected." : "Wallet connected. Link it to your institution to continue.")}
+      onLink={() => void link()}
+      onSwitchNetwork={() => void connect("You are on Polygon Amoy.")}
+      state={state}
+    >
+      {(message || error) && (
+        <>
+          {error && <Alert tone="danger">{error}</Alert>}
+          {message && <Alert tone="success">{message}</Alert>}
+        </>
+      )}
+    </WalletStatusCard>
+  );
 }

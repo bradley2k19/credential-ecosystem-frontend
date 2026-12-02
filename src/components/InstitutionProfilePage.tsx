@@ -6,6 +6,7 @@ import { AssetImage } from "@/components/AssetImage";
 import { InstitutionSignatories } from "@/components/InstitutionSignatories";
 import { useInstitutionProfile } from "@/context/InstitutionProfileContext";
 import { removeInstitutionBrandImage, setInstitutionBrandImage, updateInstitutionProfile, type InstitutionProfileDetails } from "@/lib/api";
+import { profileCompleteness } from "@/lib/profileCompleteness";
 import { checkerboardClasses, formatBytes, prepareImageForUpload, type PreparedImage } from "@/lib/imageUpload";
 
 const hexColorPattern = /^#[0-9A-Fa-f]{6}$/;
@@ -57,13 +58,7 @@ export function InstitutionProfilePage() {
 
 /** A nudge, not a gate: every item can be completed in any order, and nothing is blocked while one is open. */
 function Completeness({ profile }: { profile: InstitutionProfileDetails }) {
-  const items = [
-    { label: "Logo uploaded", done: Boolean(profile.logoUrl), href: "#branding", action: "Upload a logo" },
-    { label: "At least one signatory", done: profile.signatoryCount > 0, href: "#signatories", action: "Add a signatory" },
-    { label: "Contact details filled", done: Boolean(profile.address && profile.contactEmail), href: "#details", action: "Add address and contact email" },
-    { label: "Wallet linked", done: Boolean(profile.walletAddress), href: "/institution/dashboard", action: "Link a wallet on the Overview page" },
-    { label: "Institution verified", done: profile.isVerified, href: "/institution/dashboard", action: "Awaiting verification by the platform administrator" },
-  ];
+  const items = profileCompleteness(profile);
   const completed = items.filter((item) => item.done).length;
 
   return (
