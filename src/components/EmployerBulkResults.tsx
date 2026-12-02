@@ -86,7 +86,7 @@ export function BulkResultsTable({ rows, isRunning, onOpenDetail, onRetry }: {
     {
       id: "action", header: "Action", headerHidden: true, align: "end",
       cell: ({ id, item, progress }) => item?.summary ? (
-        <Button aria-haspopup="dialog" className="-my-1.5 max-md:-ml-4" onClick={() => onOpenDetail(id)} size="sm" variant="ghost"><span>Full verification<span className="sr-only"> of {id}</span></span></Button>
+        <Button aria-haspopup="dialog" className="-my-1.5 whitespace-nowrap max-md:-ml-4" onClick={() => onOpenDetail(id)} size="sm" variant="ghost"><span>Full verification<span className="sr-only"> of {id}</span></span></Button>
       ) : !item && progress === "failed" && (
         <Button className="max-md:w-full" disabled={isRunning} onClick={() => onRetry(id)} size="sm"><span>Try again<span className="sr-only"> with {id}</span></span></Button>
       ),

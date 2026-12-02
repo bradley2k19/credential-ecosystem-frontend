@@ -598,6 +598,8 @@ test.describe("QR scanner", () => {
     const dialog = page.getByTestId("qr-scanner-dialog");
 
     await page.getByRole("button", { name: "Scan the QR code" }).click();
+    // The scanner is loaded when it is opened.
+    await expect(dialog).toBeVisible();
     await expect(dialog.getByTestId("qr-scanner-camera-message")).toHaveCount(0);
     expect(await cameraState(page)).toEqual({ streams: 1, live: 1 });
     await dialog.getByRole("button", { name: "Close scanner" }).click();

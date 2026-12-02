@@ -101,7 +101,7 @@ export function EmployerVerificationHistory() {
           <Field className="max-md:flex-1" label="From">{(control) => <Input {...control} max={filters.to || undefined} onChange={(event) => changeFilter({ from: event.target.value })} type="date" value={filters.from} />}</Field>
           <Field className="max-md:flex-1" label="To">{(control) => <Input {...control} min={filters.from || undefined} onChange={(event) => changeFilter({ to: event.target.value })} type="date" value={filters.to} />}</Field>
           {isFiltered && <Button onClick={() => load({ filters: noFilters })} variant="ghost">Clear filters</Button>}
-          <p className="ml-auto self-center text-code text-neutral-600" role="status">{isLoading ? "Loading…" : error || rangeProblem ? "" : formatCount(total, "check")}</p>
+          <p className="ml-auto self-center text-code text-neutral-600 max-md:ml-0 max-md:basis-full" role="status">{isLoading ? "Loading…" : error || rangeProblem ? "" : formatCount(total, "check")}</p>
           {rangeProblem && <p className="basis-full text-code text-danger-700" role="alert">{rangeProblem}</p>}
         </div>
         {error ? (
