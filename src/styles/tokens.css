@@ -55,6 +55,7 @@
   /* Public marketing pages (ADDENDUM section 4) and the app sidebar. Never on a verification result or a page. */
   --navy: #182358;
   --brass: #b08d57; /* decoration only, never text below 24 px */
+  --brass-deep: #a7844e; /* large numerals on parchment: 3.1:1, where brass has 2.7:1 */
   --brass-light: #d9c49b; /* text on navy */
   --brass-dark: #7a5a2b; /* small text on parchment and white: 5.6:1 */
   --parchment: #f6f1e6;

@@ -38,7 +38,7 @@ export default function VerifyPage() {
             <ol>
               {places.map((place, index) => (
                 <li className="grid grid-cols-[44px_minmax(0,1fr)] gap-3.5 border-t border-parchment-line py-[18px]" key={place.title}>
-                  <span aria-hidden="true" className="font-serif text-[30px]/none font-semibold text-brass">{["i", "ii", "iii"][index]}</span>
+                  <span aria-hidden="true" className="font-serif text-[30px]/none font-semibold text-brass-deep">{["i", "ii", "iii"][index]}</span>
                   <div><h3 className="text-h3">{place.title}</h3><p className="mt-1 text-body wrap-anywhere text-neutral-700">{place.text}</p></div>
                 </li>
               ))}

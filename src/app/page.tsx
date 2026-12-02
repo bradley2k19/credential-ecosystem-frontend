@@ -46,7 +46,7 @@ const audiences = [
   {
     eyebrow: "For employers",
     title: "Check a hundred graduates at once.",
-    points: ["Paste up to 100 IDs or upload a file.", "Download the results for your hiring file.", "Keep a dated record of the certificates you check. Free."],
+    points: ["Paste up to 100 IDs or upload a file.", "Download the results for your hiring file.", "Keep a dated record of every check. Free."],
     action: { href: "/register/employer", label: "Register as an employer" },
     onNavy: false,
   },
@@ -128,7 +128,7 @@ export default function HomePage() {
             <ol className="grid gap-10 md:grid-cols-3">
               {acts.map((act) => (
                 <li className="flex flex-col gap-3.5 border-t-2 border-neutral-900 pt-5" key={act.numeral}>
-                  <span aria-hidden="true" className="font-serif text-[72px]/[0.9] font-semibold text-brass lg:text-[96px]/[0.9]">{act.numeral}</span>
+                  <span aria-hidden="true" className="font-serif text-[72px]/[0.9] font-semibold text-brass-deep lg:text-[96px]/[0.9]">{act.numeral}</span>
                   <h3 className="font-serif text-[28px]/[34px] font-semibold">{act.title}</h3>
                   <p className="text-[18px]/7 text-neutral-700">{act.text}</p>
                 </li>

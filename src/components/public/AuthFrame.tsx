@@ -8,9 +8,8 @@ import { Logo } from "@/components/ui/Logo";
 import { BRAND } from "@/lib/brand";
 
 /**
- * The page around signing in, registering and changing a password: the logo, and the form in the middle. With `panel`,
- * a navy panel fills the other half from 1024 px. Use it from a server component, so the artwork is not shipped as
- * JavaScript.
+ * The page around signing in: the logo, and the form in the middle. With `panel`, a navy panel fills the other half from
+ * 1024 px. Use it from a server component, so the artwork is not shipped as JavaScript.
  */
 export function AuthFrame({ panel, children }: { panel?: ReactNode; children: ReactNode }) {
   return (
