@@ -5,10 +5,10 @@ import motion from "./display.module.css";
 
 // What each part of a certificate is for. `side` is where the note hangs; `at` is the point, in % of the sheet.
 const notes = [
-  { letter: "A", text: "Seal · who issued it", side: "left", at: "right-[54%] top-[25%]", line: "w-[150px]", wait: 700 },
-  { letter: "B", text: "Name and award · fingerprinted", side: "right", at: "left-[64%] top-[47%]", line: "w-[56px]", wait: 950 },
-  { letter: "C", text: "Signatures · authorised", side: "left", at: "right-[70%] top-[84%]", line: "w-[60px]", wait: 1200 },
-  { letter: "D", text: "QR + ID · opens the check", side: "right", at: "left-[80%] top-[98%]", line: "w-[30px]", wait: 1450 },
+  { letter: "A", text: "Seal · who issued it", side: "left", at: "right-[54%] top-[25%] -translate-y-1/2", line: "h-[1.5px] w-[150px] origin-right bg-charcoal", wait: 700 },
+  { letter: "B", text: "Name, award · fingerprinted", side: "right", at: "-right-6 top-[47%] -translate-y-1/2", line: "h-[1.5px] w-[52px] origin-left bg-charcoal", wait: 950 },
+  { letter: "C", text: "Signatures · authorised", side: "left", at: "right-[70%] top-[84%] -translate-y-1/2", line: "h-[1.5px] w-[60px] origin-right bg-charcoal", wait: 1200 },
+  { letter: "D", text: "QR + ID · opens the check", side: "down", at: "right-0 top-[82%] flex-col items-end", line: "mr-[67px] h-11 w-[1.5px] origin-top bg-brass", wait: 1450 },
 ] as const;
 
 /** The sample certificate of the home page's hero, with notes on its parts from 1280 px. Decoration. Rendered on the server. */
@@ -35,10 +35,10 @@ export function HeroCertificate({ className }: { className?: string }) {
         </svg>
       </div>
       {notes.map((note) => {
-        const text = <span className={clsx("border-[1.5px] border-paper bg-paper px-3 py-2 font-mono text-code text-charcoal", motion.fade)} style={{ "--wait": `${note.wait + 400}ms` } as CSSProperties}><b className="mr-1.5 text-brass-dark">[{note.letter}]</b>{note.text}</span>;
-        const line = <span className={clsx("h-[1.5px] bg-charcoal", note.line, note.side === "left" ? "origin-right" : "origin-left", motion.draw)} style={{ "--wait": `${note.wait + 100}ms` } as CSSProperties} />;
-        const dot = <span className={clsx("size-[9px] shrink-0 rounded-full bg-charcoal ring-2 ring-paper", motion.pin)} style={{ "--wait": `${note.wait}ms` } as CSSProperties} />;
-        return <span className={clsx("absolute hidden -translate-y-1/2 items-center whitespace-nowrap xl:flex", note.at)} key={note.letter}>{note.side === "left" ? <>{text}{line}{dot}</> : <>{dot}{line}{text}</>}</span>;
+        const text = <span className={clsx("border-[1.5px] border-paper bg-paper px-3 py-2 font-mono text-code text-charcoal", note.side === "right" ? "w-[176px]" : "whitespace-nowrap", motion.fade)} style={{ "--wait": `${note.wait + 400}ms` } as CSSProperties}><b className="mr-1.5 text-brass-dark">[{note.letter}]</b>{note.text}</span>;
+        const line = <span className={clsx("shrink-0", note.line, motion.draw)} style={{ "--wait": `${note.wait + 100}ms` } as CSSProperties} />;
+        const dot = <span className={clsx("size-[9px] shrink-0 rounded-full bg-charcoal ring-2 ring-paper", note.side === "down" && "mr-[63px]", motion.pin)} style={{ "--wait": `${note.wait}ms` } as CSSProperties} />;
+        return <span className={clsx("absolute hidden items-center xl:flex", note.at)} key={note.letter}>{note.side === "left" ? <>{text}{line}{dot}</> : <>{dot}{line}{text}</>}</span>;
       })}
     </div>
   );

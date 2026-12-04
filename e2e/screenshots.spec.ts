@@ -204,7 +204,8 @@ const shots: Shot[] = [
 ];
 
 // Without scroll bars: a full-page screenshot removes them, which would leave the page 15 px wider than the picture.
-test.use({ colorScheme: "light", launchOptions: { args: ["--hide-scrollbars"] } });
+// With reduced motion, every picture shows the page in its final state, wherever it would be scrolled to.
+test.use({ colorScheme: "light", contextOptions: { reducedMotion: "reduce" }, launchOptions: { args: ["--hide-scrollbars"] } });
 
 test.describe("documentation screenshots", () => {
   test.skip(!outputDir, "Set SCREENSHOT_DIR to take the documentation screenshots.");

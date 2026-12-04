@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Guilloche } from "@/components/public/Guilloche";
-import { MARK_CROSSBAR, MARK_TICK } from "@/components/ui/logoPaths";
 import { Revocation } from "@/components/VerificationResult";
 import type { CertificateVerificationResult, VerificationResult } from "@/lib/api";
 import { formatDate, formatDayShort, formatMoment } from "@/lib/format";
@@ -72,7 +71,7 @@ export function CheckedStrip({ uid, checkedAt, status }: { uid: string; checkedA
             <circle cx="75" cy="75" r="44" />
             <path d="M75 75m-53 0a53 53 0 1 1 106 0a53 53 0 1 1 -106 0" id="checked-ring" stroke="none" />
             <text className={motion.label} fill="var(--brass-light)" fontSize="11" stroke="none" style={{ fontSize: 11 }}><textPath href="#checked-ring" textLength="326">CHECKED · TESTAMUR · {formatDayShort(checkedAt)} · </textPath></text>
-            <g transform="translate(75 75) scale(0.78) translate(-24 -24)"><path d={MARK_CROSSBAR} fill="var(--brass-light)" stroke="none" /><path d={MARK_TICK} strokeMiterlimit={10} strokeWidth={5} /></g>
+            <g transform="translate(75 75) scale(0.78) translate(-24 -24)"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="var(--brass-light)" stroke="none" /><path d="M14 30l10 10V10" strokeMiterlimit={10} strokeWidth={5} /></g>
           </svg>
         )}
       </div>

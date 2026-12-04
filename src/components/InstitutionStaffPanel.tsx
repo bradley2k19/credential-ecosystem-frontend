@@ -352,7 +352,7 @@ function ActivityList({ page, onPageChange }: { page: number; onPageChange: (pag
             <li className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between" data-testid="activity-item" key={item.id}>
               <div className="min-w-0 text-sm">
                 <span className="font-medium text-slate-900">{item.actor.name}</span>{" "}
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${item.actor.role === "owner" ? "bg-teal-100 text-teal-800" : "bg-violet-100 text-violet-800"}`}>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${item.actor.role === "owner" ? "bg-teal-100 text-teal-800" : "bg-brand-100 text-brand-800"}`}>
                   {item.actor.role === "owner" ? "Owner" : "Staff"}
                 </span>{" "}
                 <span className="text-slate-700">{item.actionLabel.charAt(0).toLowerCase() + item.actionLabel.slice(1)}</span>
