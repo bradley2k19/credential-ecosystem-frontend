@@ -1,23 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Download } from "lucide-react";
+import { useEffect, useState } from "react";
 import { CertificateExportFeedback, useCertificateExport } from "@/components/certificate/CertificateExport";
 import { ScaledCertificate } from "@/components/certificate/ScaledCertificate";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
+import { Skeleton } from "@/components/ui/states";
 import { getInstitutionCertificate, type InstitutionCertificateDetail } from "@/lib/api";
 import { renderDataFromCertificate } from "@/lib/certificateDesign";
 import { certificatePdfFileName } from "@/lib/certificatePdf";
 
 /** A modal showing one of the institution's certificates with the shared renderer, plus its PDF download. */
 export function CertificatePreviewDialog({ certificateId, onClose }: { certificateId: string; onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [certificate, setCertificate] = useState<InstitutionCertificateDetail | null>(null);
   const [error, setError] = useState("");
   const { isExporting, result, failure, runExport } = useCertificateExport();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -41,50 +40,33 @@ export function CertificatePreviewDialog({ certificateId, onClose }: { certifica
   }
 
   return (
-    <dialog
-      aria-labelledby="certificate-preview-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-5xl rounded-2xl bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/40"
-      onCancel={(event) => { if (isExporting) event.preventDefault(); else onClose(); }}
-      ref={dialogRef}
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold text-slate-950" id="certificate-preview-title">Certificate preview</h2>
-          {certificate && (
-            <p className="mt-1 text-sm text-slate-600">
-              {certificate.student.fullName} · {certificate.certificateType} · {certificate.programName}
-              {certificate.templateName ? ` · Template: ${certificate.templateName}` : ""}
-            </p>
-          )}
-        </div>
-        <button className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50" disabled={isExporting} onClick={onClose} type="button">Close</button>
-      </div>
-
-      {error && <p className="mt-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{error}</p>}
-      {!certificate && !error && <p className="mt-4 text-sm text-slate-600">Loading certificate...</p>}
-      {certificate && (
+    <Dialog
+      description={certificate && `${certificate.student.fullName} · ${certificate.certificateType} · ${certificate.programName}${certificate.templateName ? ` · Template: ${certificate.templateName}` : ""}`}
+      footer={certificate && (
         <>
-          <div className="mt-4 rounded-md bg-slate-100 p-4">
-            <ScaledCertificate data={renderDataFromCertificate(certificate)} snapshot={certificate.renderSnapshot} />
-            {certificate.snapshotIsFallback && <p className="mt-3 text-center text-xs text-slate-500">This certificate was issued before custom templates.</p>}
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button
-              aria-busy={isExporting}
-              className="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
-              disabled={isRevoked || isExporting}
-              onClick={handleDownload}
-              type="button"
-            >
-              {isExporting ? "Preparing PDF..." : "Download PDF"}
-            </button>
-            {isRevoked && <p className="text-sm text-amber-900">This certificate has been revoked and cannot be downloaded.</p>}
-          </div>
-          <div className="mt-2">
-            <CertificateExportFeedback failure={failure} result={result} />
-          </div>
+          {isRevoked && <p className="mr-auto self-center text-body-sm text-neutral-700" id="preview-revoked">This certificate has been revoked and cannot be downloaded.</p>}
+          <Button aria-describedby={isRevoked ? "preview-revoked" : undefined} disabled={isRevoked} icon={<Download aria-hidden="true" className="size-[18px]" />} loading={isExporting} loadingText="Preparing PDF…" onClick={handleDownload} variant="primary">Download PDF</Button>
         </>
       )}
-    </dialog>
+      isBusy={isExporting}
+      onClose={onClose}
+      size="xl"
+      testId="certificate-preview"
+      title="Certificate preview"
+    >
+      <div className="flex flex-col gap-4">
+        {error && <Alert tone="danger">{error}</Alert>}
+        {!certificate && !error && <div role="status"><span className="sr-only">Loading the certificate</span><Skeleton className="aspect-[1.414] w-full rounded-none" /></div>}
+        {certificate && (
+          <>
+            <CertificateExportFeedback failure={failure} result={result} />
+            <div className="bg-paper-2 p-3 md:p-5">
+              <div className="bg-white p-2 shadow-md"><ScaledCertificate data={renderDataFromCertificate(certificate)} snapshot={certificate.renderSnapshot} /></div>
+              {certificate.snapshotIsFallback && <p className="mt-3 text-center text-code text-neutral-600">This certificate was issued before custom templates.</p>}
+            </div>
+          </>
+        )}
+      </div>
+    </Dialog>
   );
 }

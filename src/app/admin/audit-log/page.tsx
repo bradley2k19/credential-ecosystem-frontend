@@ -1,9 +1,8 @@
+import type { Metadata } from "next";
 import { AdminAuditLog } from "@/components/AdminAuditLog";
 
+export const metadata: Metadata = { title: "Audit log" };
+
 export default function AdminAuditLogPage() {
-  return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
-      <AdminAuditLog />
-    </section>
-  );
+  return <AdminAuditLog />;
 }

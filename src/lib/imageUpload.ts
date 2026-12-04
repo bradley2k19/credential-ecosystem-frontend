@@ -131,6 +131,3 @@ export async function prepareImageForUpload(file: File, purpose: ImagePurpose, o
 export function formatBytes(bytes: number) {
   return bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(bytes < 10 * 1024 ? 1 : 0)} KB`;
 }
-
-/** Light checkerboard behind image previews, so transparent areas are visible. */
-export const checkerboardClasses = "bg-white bg-[conic-gradient(#e2e8f0_25%,#ffffff_0_50%,#e2e8f0_0_75%,#ffffff_0)] bg-[length:16px_16px]";

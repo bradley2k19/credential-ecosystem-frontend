@@ -1,8 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Archive, ArchiveRestore, Star, StarOff } from "lucide-react";
+import { useId, useState, type FormEvent } from "react";
 import { ScaledCertificate } from "@/components/certificate/ScaledCertificate";
+import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { ConfirmDialog, Dialog } from "@/components/ui/Dialog";
+import { Field, Input } from "@/components/ui/Field";
 import { cloneInstitutionTemplate, type CertificateTemplateRecord, type InstitutionProfileDetails, type Signatory, type TemplateOptions } from "@/lib/api";
 import { buildPreviewSnapshot } from "@/lib/certificateDesign";
 import { TEMPLATE_NAME_MAX_LENGTH, designFromStarter, sampleRenderData, validateTemplateName } from "@/lib/templateEditor";
@@ -11,43 +15,49 @@ function errorText(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
 }
 
-/** A native modal dialog, opened on mount. Escape closes it unless an action is running. */
-function Modal({ title, isBusy = false, onClose, children, wide = false }: { title: string; isBusy?: boolean; onClose: () => void; children: ReactNode; wide?: boolean }) {
-  const titleId = useId();
-  const dialogRef = useRef<HTMLDialogElement>(null);
+export type StatusAction = "setDefault" | "clearDefault" | "archive" | "unarchive";
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
-
-  return (
-    <dialog
-      aria-labelledby={titleId}
-      className={`m-auto w-[calc(100%-2rem)] rounded-2xl bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/40 ${wide ? "max-w-5xl" : "max-w-md"}`}
-      onCancel={(event) => { if (isBusy) event.preventDefault(); else onClose(); }}
-      ref={dialogRef}
-    >
-      <h2 className="text-lg font-semibold text-slate-950" id={titleId}>{title}</h2>
-      {children}
-    </dialog>
-  );
-}
+const actions: Record<StatusAction, { title: (name: string) => string; willHappen: string; willNotHappen: string; confirm: string; working: string; cancel: string; icon: typeof Star; tone: "danger" | "default" }> = {
+  setDefault: {
+    title: (name) => `Make “${name}” the default?`,
+    willHappen: "it is chosen for the certificates you issue from now on, unless you pick another one.",
+    willNotHappen: "certificates already issued keep the design they were issued with.",
+    confirm: "Set as default", working: "Saving…", cancel: "Cancel", icon: Star, tone: "default",
+  },
+  clearDefault: {
+    title: (name) => `Stop using “${name}” as the default?`,
+    willHappen: "certificates use the built-in Classic design until you choose another default.",
+    willNotHappen: "the template stays, and so do the certificates already issued.",
+    confirm: "Remove default", working: "Saving…", cancel: "Keep as default", icon: StarOff, tone: "default",
+  },
+  archive: {
+    title: (name) => `Archive “${name}”?`,
+    willHappen: "it is hidden and cannot be used for new certificates.",
+    willNotHappen: "certificates already issued are not affected, and you can unarchive it later.",
+    confirm: "Archive", working: "Archiving…", cancel: "Keep template", icon: Archive, tone: "danger",
+  },
+  unarchive: {
+    title: (name) => `Unarchive “${name}”?`,
+    willHappen: "it is available again for editing and for new certificates.",
+    willNotHappen: "it does not become your default.",
+    confirm: "Unarchive", working: "Unarchiving…", cancel: "Leave archived", icon: ArchiveRestore, tone: "default",
+  },
+};
 
 /**
- * A short confirmation for a status-changing action. If the server refuses (for example archiving the default
+ * The confirmation of a status-changing action. If the server refuses (for example archiving the default
  * template, or the template limit), its message is shown here and the dialog stays open.
  */
-export function ConfirmActionDialog({ title, message, confirmLabel, tone = "normal", onConfirm, onClose }: {
-  title: string;
-  message: string;
-  confirmLabel: string;
-  tone?: "normal" | "danger";
+export function TemplateActionDialog({ action, name, onConfirm, onClose }: {
+  action: StatusAction;
+  name: string;
   onConfirm: () => Promise<void>;
   onClose: () => void;
 }) {
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState("");
+  const copy = actions[action];
+  const Icon = copy.icon;
 
   async function handleConfirm() {
     setIsBusy(true);
@@ -57,41 +67,39 @@ export function ConfirmActionDialog({ title, message, confirmLabel, tone = "norm
       onClose();
     } catch (actionError) {
       setError(errorText(actionError, "That did not work. Please try again."));
-    } finally {
       setIsBusy(false);
     }
   }
 
   return (
-    <Modal isBusy={isBusy} onClose={onClose} title={title}>
-      <p className="mt-2 text-sm leading-6 text-slate-600">{message}</p>
-      {error && <p className="mt-3 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{error}</p>}
-      <div className="mt-5 flex justify-end gap-2">
-        <button className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" disabled={isBusy} onClick={onClose} type="button">Cancel</button>
-        <button
-          className={`rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 ${tone === "danger" ? "bg-red-700 hover:bg-red-800" : "bg-teal-700 hover:bg-teal-800"}`}
-          disabled={isBusy}
-          onClick={() => void handleConfirm()}
-          type="button"
-        >
-          {isBusy ? "Working..." : confirmLabel}
-        </button>
-      </div>
-    </Modal>
+    <ConfirmDialog
+      cancelLabel={copy.cancel}
+      confirmLabel={copy.confirm}
+      confirmingLabel={copy.working}
+      error={error}
+      icon={<Icon />}
+      isBusy={isBusy}
+      onClose={onClose}
+      onConfirm={() => void handleConfirm()}
+      title={copy.title(name)}
+      tone={copy.tone}
+      willHappen={copy.willHappen}
+      willNotHappen={copy.willNotHappen}
+    />
   );
 }
 
 /** Asks for the clone's name, defaulting to "Copy of …", and shows the server's message for a duplicate or the limit. */
 export function CloneTemplateDialog({ template, onCloned, onClose }: { template: CertificateTemplateRecord; onCloned: (clone: CertificateTemplateRecord) => void; onClose: () => void }) {
-  const inputId = useId();
+  const formId = useId();
   const [name, setName] = useState(`Copy of ${template.name}`.slice(0, TEMPLATE_NAME_MAX_LENGTH));
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState("");
-  const nameProblem = validateTemplateName(name);
+  const problem = validateTemplateName(name) || error;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (nameProblem) return;
+    if (validateTemplateName(name)) return;
     setIsBusy(true);
     setError("");
     try {
@@ -99,25 +107,29 @@ export function CloneTemplateDialog({ template, onCloned, onClose }: { template:
       onClose();
     } catch (cloneError) {
       setError(errorText(cloneError, "The template could not be cloned."));
-    } finally {
       setIsBusy(false);
     }
   }
 
   return (
-    <Modal isBusy={isBusy} onClose={onClose} title={`Clone "${template.name}"`}>
-      <form className="mt-3" onSubmit={(event) => void handleSubmit(event)}>
-        <label className="block text-sm font-medium text-slate-700" htmlFor={inputId}>Name of the copy</label>
-        <input autoFocus className="field" id={inputId} maxLength={TEMPLATE_NAME_MAX_LENGTH} onChange={(event) => { setName(event.target.value); setError(""); }} value={name} />
-        {(nameProblem || error) && <p className="mt-1 text-sm text-red-700" role="alert">{nameProblem || error}</p>}
-        <div className="mt-5 flex justify-end gap-2">
-          <button className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" disabled={isBusy} onClick={onClose} type="button">Cancel</button>
-          <button className="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60" disabled={isBusy || Boolean(nameProblem)} type="submit">
-            {isBusy ? "Cloning..." : "Clone"}
-          </button>
-        </div>
+    <Dialog
+      footer={(
+        <>
+          <Button disabled={isBusy} onClick={onClose}>Cancel</Button>
+          <Button disabled={Boolean(validateTemplateName(name))} form={formId} loading={isBusy} loadingText="Cloning…" type="submit" variant="primary">Clone</Button>
+        </>
+      )}
+      isBusy={isBusy}
+      onClose={onClose}
+      size="sm"
+      title={`Clone “${template.name}”`}
+    >
+      <form id={formId} noValidate onSubmit={(event) => void handleSubmit(event)}>
+        <Field error={problem && <span role="alert">{problem}</span>} hint="The copy can be changed without touching the original." label="Name of the copy">
+          {(control) => <Input {...control} autoFocus maxLength={TEMPLATE_NAME_MAX_LENGTH} onChange={(event) => { setName(event.target.value); setError(""); }} value={name} />}
+        </Field>
       </form>
-    </Modal>
+    </Dialog>
   );
 }
 
@@ -130,37 +142,25 @@ export function NewTemplateDialog({ options, profile, signatories, onClose }: {
 }) {
   const data = sampleRenderData(options, "long");
   const activeIds = signatories.map((signatory) => signatory.id);
-  const classic = options.starters.find((starter) => starter.id === "classic") ?? options.starters[0];
   return (
-    <Modal onClose={onClose} title="New template" wide>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-600">Start from one of the starter layouts. Nothing is saved until you save in the editor.</p>
-        {classic && (
-          <Link className="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800" href={`/institution/templates/new?starter=${encodeURIComponent(classic.id)}`}>
-            Start from {classic.name}
-          </Link>
-        )}
-      </div>
-      <div className="mt-5 grid gap-4 sm:grid-cols-3">
+    <Dialog description="Start from one of the starter layouts. Nothing is saved until you save in the editor." footer={<Button onClick={onClose}>Cancel</Button>} onClose={onClose} size="xl" title="New template">
+      <ul className="grid gap-6 sm:grid-cols-3">
         {options.starters.map((starter) => (
-          <div className="flex flex-col rounded-lg border border-slate-200 p-3" key={starter.id}>
-            <div className="rounded-md bg-slate-100 p-2">
+          <li className="flex flex-col gap-3" key={starter.id}>
+            <div className="bg-paper-2 p-3">
               <ScaledCertificate
                 data={data}
                 snapshot={buildPreviewSnapshot(designFromStarter(starter.design, activeIds, options.limits.maxSignatories), profile, signatories, { id: null, name: starter.name })}
               />
             </div>
-            <h3 className="mt-3 font-semibold text-slate-950">{starter.name}</h3>
-            <p className="mt-1 flex-1 text-xs text-slate-600">{starter.description}</p>
-            <Link className="mt-3 rounded-md border border-teal-600 px-3 py-2 text-center text-sm font-semibold text-teal-800 hover:bg-teal-50" href={`/institution/templates/new?starter=${encodeURIComponent(starter.id)}`}>
-              Use this starter
-            </Link>
-          </div>
+            <div className="flex-1">
+              <h3 className="text-h3">{starter.name}</h3>
+              <p className="mt-0.5 text-body-sm text-neutral-700">{starter.description}</p>
+            </div>
+            <ButtonLink fullWidth href={`/institution/templates/new?starter=${encodeURIComponent(starter.id)}`} variant="primary">Start from {starter.name}</ButtonLink>
+          </li>
         ))}
-      </div>
-      <div className="mt-5 flex justify-end">
-        <button className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" onClick={onClose} type="button">Cancel</button>
-      </div>
-    </Modal>
+      </ul>
+    </Dialog>
   );
 }

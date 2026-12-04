@@ -30,23 +30,3 @@ const verdicts = { VALID: "valid", REVOKED: "revoked", TAMPERED: "tampered", PEN
 export function verdictOf(result: string) {
   return Object.hasOwn(verdicts, result) ? verdicts[result as keyof typeof verdicts] : null;
 }
-
-// Badge wording and colours for stored verification results; the colours match the full result display.
-export const verificationResultLabels: Record<string, string> = {
-  VALID: "Valid",
-  REVOKED: "Revoked",
-  NOT_FOUND: "Not found",
-  TAMPERED: "Tampered",
-  PENDING_CHAIN: "Pending chain",
-};
-
-export const verificationResultClasses: Record<string, string> = {
-  VALID: "bg-emerald-100 text-emerald-800",
-  REVOKED: "bg-amber-100 text-amber-900",
-  NOT_FOUND: "bg-slate-100 text-slate-700",
-  TAMPERED: "bg-red-100 text-red-900",
-  PENDING_CHAIN: "bg-sky-100 text-sky-900",
-};
-
-// Used by pages that are not migrated yet; new code imports from @/lib/format.
-export { formatDateShort as formatCertificateDate, formatMomentShort as formatDateTime } from "@/lib/format";

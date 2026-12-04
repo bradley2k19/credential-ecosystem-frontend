@@ -1,9 +1,13 @@
 "use client";
 
+import { clsx } from "clsx";
+import { ArrowDown, ArrowUp, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AssetImage } from "@/components/AssetImage";
 import { ChoiceField, ColorField, FieldMessages, FontPicker, PlaceholderTextField, RangeField, SelectField, TokenField, ToggleField } from "@/components/templates/EditorControls";
+import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import type { InstitutionProfileDetails, Signatory, TemplateOptions } from "@/lib/api";
 import { formatDesignDate, type Align, type ColorToken, type TemplateDesign } from "@/lib/certificateDesign";
 import { todayIsoDate, type DesignSectionKey, type SectionId } from "@/lib/templateEditor";
@@ -31,36 +35,37 @@ function colorsOf(design: TemplateDesign): Record<ColorToken, string> {
 }
 
 function ProfileHint({ children }: { children: ReactNode }) {
-  return <>{children} <Link className="font-semibold text-teal-700 underline hover:text-teal-900" href={PROFILE_LINK}>Go to Profile</Link></>;
+  return <>{children} <Link className="text-link rounded-sm font-semibold" href={PROFILE_LINK}>Go to Profile</Link></>;
 }
 
-/** A collapsible settings section; its header shows an error dot when any field inside is invalid. */
-export function SettingsSection({ id, title, isOpen, hasErrors, onToggle, children }: {
+/** A collapsible settings section; its header says how many fields inside are invalid. */
+export function SettingsSection({ id, title, isOpen, problemCount, onToggle, children }: {
   id: SectionId;
   title: string;
   isOpen: boolean;
-  hasErrors: boolean;
+  problemCount: number;
   onToggle: () => void;
   children: ReactNode;
 }) {
   return (
-    <section className="border-b border-slate-200 last:border-b-0" id={`section-${id}`}>
+    <section className={clsx("border-b border-line", isOpen && "bg-paper")} id={`section-${id}`}>
       <h2>
         <button
           aria-controls={`section-${id}-content`}
           aria-expanded={isOpen}
-          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-semibold text-slate-900 hover:bg-slate-50"
+          className="flex min-h-12 w-full items-center gap-3 px-[18px] py-2.5 text-left text-[15px]/[22px] font-semibold hover:bg-paper focus-visible:-outline-offset-2"
           onClick={onToggle}
           type="button"
         >
-          <span className="flex items-center gap-2">
+          <span className="flex flex-1 items-center gap-2">
             {title}
-            {hasErrors && <span aria-label="Contains a problem" className="h-2 w-2 rounded-full bg-red-600" role="img" />}
+            {problemCount > 0 && <span aria-label="Contains a problem" className="size-2 rounded-full bg-danger-600" role="img" />}
           </span>
-          <span aria-hidden="true" className={`text-xs text-slate-500 transition ${isOpen ? "rotate-180" : ""}`}>▾</span>
+          {problemCount > 0 && <span className="text-caption font-semibold text-danger-700">{problemCount} {problemCount === 1 ? "problem" : "problems"}</span>}
+          <ChevronDown aria-hidden="true" className={clsx("size-[18px] shrink-0 text-neutral-600", isOpen && "rotate-180")} />
         </button>
       </h2>
-      <div className={isOpen ? "space-y-4 px-4 pb-5 pt-1" : "hidden"} id={`section-${id}-content`}>{children}</div>
+      <div className={isOpen ? "flex flex-col gap-4 px-[18px] pt-1 pb-6" : "hidden"} id={`section-${id}-content`}>{children}</div>
     </section>
   );
 }
@@ -68,15 +73,14 @@ export function SettingsSection({ id, title, isOpen, hasErrors, onToggle, childr
 export function PageThemeSection({ design, update, messagesFor, options, profile }: SectionProps) {
   const brand = profile.brandColor;
   const brandButton = (key: "primaryColor" | "accentColor") => (
-    <button
-      className="rounded-md border border-slate-300 px-2 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+    <Button
       disabled={!brand}
       onClick={() => brand && update("theme", { [key]: brand.toUpperCase() } as Partial<TemplateDesign["theme"]>)}
+      size="sm"
       title={brand ? `Use ${brand.toUpperCase()}` : "Set a brand colour in Profile first"}
-      type="button"
     >
       Use my brand colour
-    </button>
+    </Button>
   );
   const fontPicker = (key: "headingFont" | "bodyFont" | "nameFont", label: string) => (
     <FontPicker fonts={options.fonts} label={label} messages={messagesFor(`design.theme.${key}`)} onChange={(fontId) => update("theme", { [key]: fontId } as Partial<TemplateDesign["theme"]>)} value={design.theme[key]} />
@@ -90,7 +94,7 @@ export function PageThemeSection({ design, update, messagesFor, options, profile
       </div>
       <ColorField action={brandButton("primaryColor")} label="Primary colour" messages={messagesFor("design.theme.primaryColor")} onChange={(primaryColor) => update("theme", { primaryColor })} value={design.theme.primaryColor} />
       <ColorField action={brandButton("accentColor")} label="Accent colour" messages={messagesFor("design.theme.accentColor")} onChange={(accentColor) => update("theme", { accentColor })} value={design.theme.accentColor} />
-      {!brand && <p className="-mt-2 text-xs text-amber-800"><ProfileHint>You have not set a brand colour yet.</ProfileHint></p>}
+      {!brand && <p className="-mt-2 text-code text-warning-700"><ProfileHint>You have not set a brand colour yet.</ProfileHint></p>}
       <ColorField label="Text colour" messages={messagesFor("design.theme.textColor")} onChange={(textColor) => update("theme", { textColor })} value={design.theme.textColor} />
       <ColorField label="Muted colour" messages={messagesFor("design.theme.mutedColor")} onChange={(mutedColor) => update("theme", { mutedColor })} value={design.theme.mutedColor} />
       <ColorField label="Background colour" messages={messagesFor("design.theme.backgroundColor")} onChange={(backgroundColor) => update("theme", { backgroundColor })} value={design.theme.backgroundColor} />
@@ -127,7 +131,7 @@ export function BorderBackgroundSection({ design, update, messagesFor, options, 
         onChange={(watermark) => update("background", { watermark })}
         value={background.watermark}
       />
-      {watermarkMissing && <p className="-mt-2 text-xs text-amber-800"><ProfileHint>You have not uploaded a {background.watermark} yet, so no watermark is shown.</ProfileHint></p>}
+      {watermarkMissing && <p className="-mt-2 text-code text-warning-700"><ProfileHint>You have not uploaded a {background.watermark} yet, so no watermark is shown.</ProfileHint></p>}
       {background.watermark !== "none" && (
         <RangeField label="Watermark opacity" messages={messagesFor("design.background.watermarkOpacity")} onChange={(watermarkOpacity) => update("background", { watermarkOpacity })} range={options.limits.watermarkOpacity} value={background.watermarkOpacity} />
       )}
@@ -190,7 +194,7 @@ export function BodySection({ design, update, messagesFor, options }: SectionPro
   return (
     <>
       <PlaceholderTextField label="Body text" maxLength={options.limits.bodyTextMaxLength} messages={messagesFor("design.body.text")} multiline onChange={(text) => update("body", { text })} placeholders={options.placeholders} value={body.text} />
-      <p className="-mt-2 text-xs text-slate-500">The first {"{{student_name}}"} is shown on its own line in the name font.</p>
+      <p className="-mt-2 text-code text-neutral-600">The first {"{{student_name}}"} is shown on its own line in the name font.</p>
       <RangeField label="Body size" messages={messagesFor("design.body.sizePt")} onChange={(sizePt) => update("body", { sizePt })} range={options.limits.bodySizePt} unit="pt" value={body.sizePt} />
       <ChoiceField choices={ALIGN_CHOICES} label="Body alignment" messages={messagesFor("design.body.align")} onChange={(align) => update("body", { align })} value={body.align} />
       <RangeField label="Line height" messages={messagesFor("design.body.lineHeight")} onChange={(lineHeight) => update("body", { lineHeight })} range={options.limits.bodyLineHeight} value={body.lineHeight} />
@@ -206,12 +210,12 @@ export function DetailsSection({ design, update, messagesFor, options }: Section
   return (
     <>
       <fieldset>
-        <legend className="block text-sm font-medium text-slate-700">Date format</legend>
-        <div className="mt-1 space-y-1" role="radiogroup">
+        <legend className="block text-body-sm font-semibold">Date format</legend>
+        <div className="mt-1.5 flex flex-col gap-1.5" role="radiogroup">
           {options.dateFormats.map((format) => (
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700" key={format.id}>
-              <input checked={fields.dateFormat === format.id} className="accent-teal-700" name="date-format" onChange={() => update("fields", { dateFormat: format.id })} type="radio" />
-              <span className="font-mono text-xs text-slate-500">{format.id}</span>
+            <label className="flex cursor-pointer items-center gap-2 text-body-sm" key={format.id}>
+              <input checked={fields.dateFormat === format.id} className="size-4 accent-charcoal" name="date-format" onChange={() => update("fields", { dateFormat: format.id })} type="radio" />
+              <span className="font-mono text-caption text-neutral-600">{format.id}</span>
               <span>{formatDesignDate(today, format.id)}</span>
             </label>
           ))}
@@ -241,41 +245,41 @@ export function SignatoriesSection({ design, update, messagesFor, options, signa
 
   return (
     <>
-      <p className="text-xs text-slate-600">Up to {max} signatories, shown in this order. <Link className="font-semibold text-teal-700 underline hover:text-teal-900" href={PROFILE_LINK}>Manage signatories in Profile</Link></p>
-      {signatories.length === 0 && ids.length === 0 && <p className="rounded-md bg-slate-50 p-3 text-sm text-slate-600">You have no active signatories yet.</p>}
-      <ul className="space-y-2">
+      <p className="text-code text-neutral-700">Up to {max} signatories, shown in this order. <Link className="text-link rounded-sm font-semibold" href={PROFILE_LINK}>Manage signatories in Profile</Link></p>
+      {signatories.length === 0 && ids.length === 0 && <p className="border border-dashed border-neutral-300 bg-white p-3 text-body-sm text-neutral-700">You have no active signatories yet.</p>}
+      <ul className="border-y border-line [&>li+li]:border-t [&>li+li]:border-line">
         {ids.map((id, index) => {
           const signatory = byId.get(id);
           if (!signatory) {
             return (
-              <li className="flex items-center justify-between gap-2 rounded-md border border-red-300 bg-red-50 p-2" key={id}>
+              <li className="flex items-center justify-between gap-2 bg-danger-50 p-2.5 text-danger-900" key={id}>
                 <div>
-                  <p className="text-sm font-semibold text-red-900">No longer active</p>
-                  <p className="text-xs text-red-800">This signatory was archived. Remove it before saving.</p>
+                  <p className="text-body-sm font-semibold">No longer active</p>
+                  <p className="text-code">This signatory was archived. Remove it before saving.</p>
                 </div>
-                <button className="rounded-md border border-red-400 bg-white px-2 py-1 text-xs font-semibold text-red-800 hover:bg-red-100" onClick={() => setIds(ids.filter((item) => item !== id))} type="button">Remove</button>
+                <Button onClick={() => setIds(ids.filter((item) => item !== id))} size="sm">Remove</Button>
               </li>
             );
           }
           return (
-            <li className="flex items-center gap-2 rounded-md border border-teal-200 bg-teal-50/50 p-2" key={id}>
-              <input aria-label={`Include ${signatory.name}`} checked className="h-4 w-4 accent-teal-700" onChange={() => setIds(ids.filter((item) => item !== id))} type="checkbox" />
+            <li className="flex items-center gap-2.5 bg-white p-2" key={id}>
+              <input aria-label={`Include ${signatory.name}`} checked className="size-4 accent-charcoal" onChange={() => setIds(ids.filter((item) => item !== id))} type="checkbox" />
               <SignatoryInfo signatory={signatory} />
-              <div className="flex shrink-0 gap-1">
-                <button aria-label={`Move ${signatory.name} up`} className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-xs disabled:opacity-40" disabled={index === 0} onClick={() => move(index, -1)} type="button">↑</button>
-                <button aria-label={`Move ${signatory.name} down`} className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-xs disabled:opacity-40" disabled={index === ids.length - 1} onClick={() => move(index, 1)} type="button">↓</button>
+              <div className="flex shrink-0">
+                <IconButton disabled={index === 0} label={`Move ${signatory.name} up`} onClick={() => move(index, -1)} size="sm"><ArrowUp aria-hidden="true" /></IconButton>
+                <IconButton disabled={index === ids.length - 1} label={`Move ${signatory.name} down`} onClick={() => move(index, 1)} size="sm"><ArrowDown aria-hidden="true" /></IconButton>
               </div>
             </li>
           );
         })}
         {available.map((signatory) => (
-          <li className="flex items-center gap-2 rounded-md border border-slate-200 p-2" key={signatory.id}>
-            <input aria-label={`Include ${signatory.name}`} checked={false} className="h-4 w-4 accent-teal-700" disabled={atMax} onChange={() => setIds([...ids, signatory.id])} type="checkbox" />
+          <li className="flex items-center gap-2.5 p-2" key={signatory.id}>
+            <input aria-label={`Include ${signatory.name}`} checked={false} className="size-4 accent-charcoal" disabled={atMax} onChange={() => setIds([...ids, signatory.id])} type="checkbox" />
             <SignatoryInfo signatory={signatory} />
           </li>
         ))}
       </ul>
-      {atMax && available.length > 0 && <p className="text-xs text-slate-500">The maximum of {max} is reached. Untick one to choose another.</p>}
+      {atMax && available.length > 0 && <p className="text-code text-neutral-600">The maximum of {max} is reached. Untick one to choose another.</p>}
       <FieldMessages messages={messagesFor("design.signatories.ids")} />
       <ToggleField checked={design.signatories.showTitles} label="Show titles" onChange={(showTitles) => update("signatories", { showTitles })} />
       <ChoiceField
@@ -292,14 +296,14 @@ export function SignatoriesSection({ design, update, messagesFor, options, signa
 function SignatoryInfo({ signatory }: { signatory: Signatory }) {
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
-      <div className="flex h-8 w-14 shrink-0 items-center justify-center rounded bg-white ring-1 ring-slate-200">
+      <div className="flex h-8 w-14 shrink-0 items-center justify-center border border-line bg-white">
         {signatory.signatureUrl
           ? <AssetImage alt={`Signature of ${signatory.name}`} className="max-h-7 max-w-12 object-contain" path={signatory.signatureUrl} />
-          : <span className="text-[10px] text-slate-400">No signature</span>}
+          : <span className="text-center text-[10px]/3 text-neutral-600">No signature</span>}
       </div>
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-slate-900">{signatory.name}</p>
-        <p className="truncate text-xs text-slate-600">{signatory.title}</p>
+        <p className="truncate text-body-sm font-semibold">{signatory.name}</p>
+        <p className="truncate text-code text-neutral-600">{signatory.title}</p>
       </div>
     </div>
   );
@@ -320,9 +324,6 @@ export function VerificationSection({ design, update, messagesFor, options }: Se
   const { verification } = design;
   return (
     <>
-      <p className="rounded-md border border-sky-200 bg-sky-50 p-3 text-xs leading-5 text-sky-950">
-        The QR code, certificate ID and verification link are always included on every certificate. They cannot be removed.
-      </p>
       <ChoiceField
         choices={[{ value: "bottom-left", label: "Bottom left" }, { value: "bottom-center", label: "Bottom centre" }, { value: "bottom-right", label: "Bottom right" }]}
         label="QR position"

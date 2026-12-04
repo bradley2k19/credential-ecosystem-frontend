@@ -13,6 +13,9 @@ export interface Column<Row> {
   className?: string;
 }
 
+/** Room for the coloured edge of a row that stands out. */
+const edge = "max-md:pr-3 max-md:pl-4 md:[&>td:first-child]:pl-4 md:[&>td:last-child]:pr-3";
+
 /**
  * A table of ruled rows on the paper, and a ruled list below 768 px, with the same fields in the same order. There is one set of
  * elements, not two: only the display changes, so every row exists once for screen readers and for tests. The explicit
@@ -20,7 +23,7 @@ export interface Column<Row> {
  *
  * A table wider than its place scrolls inside it; the page itself never scrolls sideways.
  */
-export function DataTable<Row>({ caption, columns, rows, rowKey, rowProps, minWidth = 720, loading = false, skeletonRows = 8, highlightedKey }: {
+export function DataTable<Row>({ caption, columns, rows, rowKey, rowProps, rowTone, minWidth = 720, loading = false, skeletonRows = 8, highlightedKey }: {
   /** What the table lists, for screen readers. */
   caption: string;
   columns: Column<Row>[];
@@ -28,6 +31,8 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, rowProps, minWi
   rowKey: (row: Row) => string;
   /** data-* attributes of a row. */
   rowProps?: (row: Row) => Record<`data-${string}`, string>;
+  /** A row that has to stand out: something is wrong. */
+  rowTone?: (row: Row) => "danger" | undefined;
   minWidth?: number;
   loading?: boolean;
   skeletonRows?: number;
@@ -63,7 +68,7 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, rowProps, minWi
               const key = rowKey(row);
               return (
                 <tr
-                  className={clsx("row-in border-t border-line align-top max-md:flex max-md:flex-wrap max-md:gap-x-1.5 max-md:gap-y-1 max-md:py-4", key === highlightedKey ? "bg-white shadow-[inset_4px_0_0_var(--brass)] md:[&>td:first-child]:pl-4 max-md:pl-4" : "hover:bg-paper-2/60")}
+                  className={clsx("row-in border-t border-line align-top max-md:flex max-md:flex-wrap max-md:gap-x-1.5 max-md:gap-y-1 max-md:py-4", key === highlightedKey ? `bg-white shadow-[inset_4px_0_0_var(--brass)] ${edge}` : rowTone?.(row) === "danger" ? `bg-danger-50 shadow-[inset_4px_0_0_var(--danger-700)] ${edge}` : "hover:bg-paper-2/60")}
                   key={key}
                   role="row"
                   style={{ "--row": Math.min(index, 8) } as CSSProperties}

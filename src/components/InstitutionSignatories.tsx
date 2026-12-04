@@ -1,7 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { AssetImage } from "@/components/AssetImage";
+import { Archive, ArrowDown, ArrowUp, Plus } from "lucide-react";
+import { useEffect, useState, type ChangeEvent, type CSSProperties, type FormEvent } from "react";
+import { Alert } from "@/components/ui/Alert";
+import { BlockHeader } from "@/components/ui/Block";
+import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { ConfirmDialog } from "@/components/ui/Dialog";
+import { Field, Input } from "@/components/ui/Field";
+import { IconButton } from "@/components/ui/IconButton";
+import { ChosenImage, FileButton, ImageStage } from "@/components/ui/ImagePicker";
+import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { useInstitutionProfile } from "@/context/InstitutionProfileContext";
 import {
   archiveSignatory,
@@ -13,7 +22,7 @@ import {
   updateSignatory,
   type Signatory,
 } from "@/lib/api";
-import { checkerboardClasses, formatBytes, prepareImageForUpload, type PreparedImage } from "@/lib/imageUpload";
+import { prepareImageForUpload, type PreparedImage } from "@/lib/imageUpload";
 
 const MAX_SIGNATORIES = 10;
 const AUTHORISATION_TEXT = "I confirm that I am authorised to use this signature on certificates issued by this institution.";
@@ -33,6 +42,9 @@ export function InstitutionSignatories() {
   const [loadError, setLoadError] = useState("");
   const [listError, setListError] = useState("");
   const [isReordering, setIsReordering] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
+  const [message, setMessage] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -41,7 +53,7 @@ export function InstitutionSignatories() {
       .catch((requestError: unknown) => { if (active) setLoadError(errorText(requestError, "Signatories could not be loaded.")); })
       .finally(() => { if (active) setIsLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
 
   function replaceSignatory(updated: Signatory) {
     setSignatories((current) => current.map((item) => (item.id === updated.id ? updated : item)));
@@ -70,6 +82,8 @@ export function InstitutionSignatories() {
 
   function handleCreated(created: Signatory) {
     setSignatories((current) => [...current, created]);
+    setIsAdding(false);
+    setMessage(`${created.name} added.`);
     void refreshProfile();
   }
 
@@ -77,19 +91,23 @@ export function InstitutionSignatories() {
 
   return (
     <div>
-      <h2 className="text-xl font-semibold text-slate-950">Signatories</h2>
-      <p className="mt-1 text-sm text-slate-600">The people whose names and signatures appear on your certificates, in the order shown here.</p>
-
-      {loadError && <p className="mt-5 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{loadError}</p>}
-      {isLoading ? (
-        <p className="mt-5 text-sm text-slate-600">Loading signatories...</p>
-      ) : loadError ? null : (
-        <>
-          {listError && <p className="mt-5 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{listError}</p>}
+      <BlockHeader
+        aside={!isLoading && !loadError && !isAdding && signatories.length > 0 && !atLimit && <Button icon={<Plus aria-hidden="true" className="size-4" strokeWidth={2.5} />} onClick={() => { setMessage(""); setIsAdding(true); }}>Add signatory</Button>}
+        description="The people whose names and signatures appear on your certificates, in this order."
+        title="Signatories"
+      />
+      {loadError ? (
+        <ErrorState onRetry={() => { setLoadError(""); setIsLoading(true); setAttempt((current) => current + 1); }} title="The signatories could not be loaded">{loadError}</ErrorState>
+      ) : isLoading ? (
+        <div className="border-b border-line" role="status"><span className="sr-only">Loading the signatories</span>{[0, 1].map((row) => <div className="flex gap-5 border-t border-line py-5" key={row}><Skeleton className="h-20 w-44 max-sm:w-28" /><div className="flex flex-1 flex-col gap-3 pt-1"><Skeleton className="h-4 w-2/5" /><Skeleton className="h-3 w-1/4" /></div></div>)}</div>
+      ) : (
+        <div className="flex flex-col gap-5">
+          {listError && <Alert tone="danger">{listError}</Alert>}
+          {message && <Alert tone="success">{message}</Alert>}
           {signatories.length === 0 ? (
-            <p className="mt-5 rounded-md bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200">No signatories yet. Add the first one below.</p>
+            !isAdding && <EmptyState action={<Button onClick={() => setIsAdding(true)} variant="primary">Add signatory</Button>} className="border-y border-line" drawing="students" title="No signatories yet">A certificate usually has two: for example the registrar and the vice-chancellor.</EmptyState>
           ) : (
-            <ol className="mt-5 space-y-3">
+            <ol className="border-b border-line">
               {signatories.map((signatory, index) => (
                 <SignatoryRow
                   isFirst={index === 0}
@@ -105,14 +123,9 @@ export function InstitutionSignatories() {
               ))}
             </ol>
           )}
-
-          <div className="mt-6 border-t border-slate-200 pt-6">
-            <h3 className="text-base font-semibold text-slate-950">Add signatory</h3>
-            {atLimit
-              ? <p className="mt-3 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-950">You have reached the maximum of {MAX_SIGNATORIES} active signatories. Archive one to add another.</p>
-              : <AddSignatoryForm onCreated={handleCreated} />}
-          </div>
-        </>
+          {atLimit && <p className="text-body-sm text-neutral-700">You have reached the maximum of {MAX_SIGNATORIES} active signatories. Archive one to add another.</p>}
+          {isAdding && !atLimit && <AddSignatoryForm onCancel={() => setIsAdding(false)} onCreated={handleCreated} />}
+        </div>
       )}
     </div>
   );
@@ -183,102 +196,88 @@ function SignatoryRow({ signatory, position, isFirst, isLast, isReordering, onMo
     }, "The signature could not be uploaded.");
   }
 
-  const secondaryButton = "rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
-
   return (
-    <li className="rounded-lg border border-slate-200 p-4">
-      <div className="flex flex-wrap items-start gap-4">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-700" title={`Position ${position}`}>{position}</span>
-        <div className={`flex h-20 w-48 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 ${checkerboardClasses}`}>
-          {signatory.signatureUrl
-            ? <AssetImage alt={`Signature of ${signatory.name}`} className="max-h-16 max-w-[90%] object-contain" path={signatory.signatureUrl} />
-            : <span className="text-xs text-slate-500">No signature</span>}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold text-slate-950">{signatory.name}</p>
-          <p className="text-sm text-slate-600">{signatory.title}</p>
+    <li className="row-in border-t border-line py-5" style={{ "--row": position - 1 } as CSSProperties}>
+      <div className="grid gap-x-6 gap-y-4 sm:grid-cols-[2rem_11rem_minmax(0,1fr)_auto]">
+        <span className="mono-label pt-1 text-brass-dark max-sm:hidden" title={`Position ${position}`}>{String(position).padStart(2, "0")}</span>
+        <ImageStage alt={`Signature of ${signatory.name}`} className="h-20" empty="No signature" path={signatory.signatureUrl} />
+        <div className="min-w-0">
+          <p className="text-[18px]/6 font-semibold wrap-anywhere">{signatory.name}</p>
+          <p className="text-[15px]/[22px] wrap-anywhere text-neutral-700">{signatory.title}{isFirst ? " · appears first" : ""}</p>
           {mode === "view" && (
             <div className="mt-3 flex flex-wrap gap-2">
-              <button className={secondaryButton} disabled={isBusy} onClick={() => changeMode("edit")} type="button">Edit</button>
-              <button className={secondaryButton} disabled={isBusy} onClick={() => changeMode("replace")} type="button">{signatory.signatureUrl ? "Replace signature" : "Add signature"}</button>
+              <Button disabled={isBusy} onClick={() => changeMode("edit")} size="sm"><span>Edit<span className="sr-only"> {signatory.name}</span></span></Button>
+              <Button disabled={isBusy} onClick={() => changeMode("replace")} size="sm"><span>{signatory.signatureUrl ? "Replace signature" : "Add signature"}<span className="sr-only"> of {signatory.name}</span></span></Button>
               {signatory.signatureUrl && (
-                <button
-                  className={secondaryButton}
+                <Button
                   disabled={isBusy}
                   onClick={() => void run(async () => { onUpdated(await removeSignatorySignature(signatory.id)); setMessage("Signature removed."); }, "The signature could not be removed.")}
-                  type="button"
+                  size="sm"
                 >
-                  Remove signature
-                </button>
+                  <span>Remove signature<span className="sr-only"> of {signatory.name}</span></span>
+                </Button>
               )}
-              <button className="rounded-md border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50" disabled={isBusy} onClick={() => changeMode("archive")} type="button">Archive</button>
-              <button aria-label={`Move ${signatory.name} up`} className={secondaryButton} disabled={isFirst || isReordering || isBusy} onClick={() => onMove(-1)} type="button">Move up</button>
-              <button aria-label={`Move ${signatory.name} down`} className={secondaryButton} disabled={isLast || isReordering || isBusy} onClick={() => onMove(1)} type="button">Move down</button>
+              <Button className="text-danger-700!" disabled={isBusy} onClick={() => changeMode("archive")} size="sm" variant="ghost"><span>Archive<span className="sr-only"> {signatory.name}</span></span></Button>
             </div>
           )}
+        </div>
+        <div className="flex gap-1 sm:flex-col">
+          <IconButton disabled={isFirst || isReordering || isBusy} label={`Move ${signatory.name} up`} onClick={() => onMove(-1)} size="sm"><ArrowUp aria-hidden="true" /></IconButton>
+          <IconButton disabled={isLast || isReordering || isBusy} label={`Move ${signatory.name} down`} onClick={() => onMove(1)} size="sm"><ArrowDown aria-hidden="true" /></IconButton>
         </div>
       </div>
 
       {mode === "edit" && (
-        <form className="mt-4 grid gap-3 sm:grid-cols-2" noValidate onSubmit={saveEdit}>
-          <label className="block text-sm font-medium text-slate-700" htmlFor={`signatory-name-${signatory.id}`}>
-            Name
-            <input className="field" id={`signatory-name-${signatory.id}`} maxLength={100} onChange={(event) => setName(event.target.value)} required value={name} />
-          </label>
-          <label className="block text-sm font-medium text-slate-700" htmlFor={`signatory-title-${signatory.id}`}>
-            Title
-            <input className="field" id={`signatory-title-${signatory.id}`} maxLength={100} onChange={(event) => setTitle(event.target.value)} required value={title} />
-          </label>
-          <div className="flex gap-2 sm:col-span-2">
-            <button className="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60" disabled={isBusy || !name.trim() || !title.trim()} type="submit">{isBusy ? "Saving..." : "Save"}</button>
-            <button className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" disabled={isBusy} onClick={() => changeMode("view")} type="button">Cancel</button>
+        <form className="mt-5 grid gap-4 border-[1.5px] border-charcoal bg-white p-5 sm:grid-cols-2" noValidate onSubmit={saveEdit}>
+          <Field id={`signatory-name-${signatory.id}`} label="Name">{(control) => <Input {...control} autoComplete="off" maxLength={100} onChange={(event) => setName(event.target.value)} value={name} />}</Field>
+          <Field id={`signatory-title-${signatory.id}`} label="Title">{(control) => <Input {...control} autoComplete="off" maxLength={100} onChange={(event) => setTitle(event.target.value)} value={title} />}</Field>
+          <div className="flex gap-2.5 sm:col-span-2">
+            <Button disabled={!name.trim() || !title.trim()} loading={isBusy} loadingText="Saving…" type="submit" variant="primary">Save</Button>
+            <Button disabled={isBusy} onClick={() => changeMode("view")}>Cancel</Button>
           </div>
         </form>
       )}
 
       {mode === "replace" && (
-        <form className="mt-4 space-y-3" onSubmit={saveSignature}>
+        <form className="mt-5 flex flex-col gap-4 border-[1.5px] border-charcoal bg-white p-5" onSubmit={saveSignature}>
           <SignatureImagePicker idPrefix={`replace-${signatory.id}`} onChange={(image) => { setSignature(image); if (!image) setConfirmed(false); }} />
           {signature && <AuthorisationCheckbox checked={confirmed} id={`replace-confirm-${signatory.id}`} onChange={setConfirmed} />}
-          <div className="flex gap-2">
-            <button className="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={isBusy || !signature || !confirmed} type="submit">{isBusy ? "Uploading..." : "Save signature"}</button>
-            <button className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" disabled={isBusy} onClick={() => changeMode("view")} type="button">Cancel</button>
+          <div className="flex gap-2.5">
+            <Button disabled={!signature || !confirmed} loading={isBusy} loadingText="Uploading…" type="submit" variant="primary">Save signature</Button>
+            <Button disabled={isBusy} onClick={() => changeMode("view")}>Cancel</Button>
           </div>
         </form>
       )}
 
       {mode === "archive" && (
-        <div className="mt-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
-          <p className="font-semibold">Archive {signatory.name}?</p>
-          <p className="mt-1">They will no longer be offered for new certificates. The record is kept, not deleted.</p>
-          <div className="mt-3 flex gap-2">
-            <button
-              className="rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-60"
-              disabled={isBusy}
-              onClick={() => void run(async () => { await archiveSignatory(signatory.id); onArchived(signatory.id); }, "The signatory could not be archived.")}
-              type="button"
-            >
-              {isBusy ? "Archiving..." : "Archive signatory"}
-            </button>
-            <button className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" disabled={isBusy} onClick={() => changeMode("view")} type="button">Cancel</button>
-          </div>
-        </div>
+        <ConfirmDialog
+          cancelLabel="Keep signatory"
+          confirmLabel="Archive signatory"
+          confirmingLabel="Archiving…"
+          description={signatory.title}
+          error={error}
+          icon={<Archive />}
+          isBusy={isBusy}
+          onClose={() => changeMode("view")}
+          onConfirm={() => void run(async () => { await archiveSignatory(signatory.id); onArchived(signatory.id); }, "The signatory could not be archived.")}
+          title={`Archive ${signatory.name}?`}
+          willHappen="they are no longer offered for new certificates, and a template that lists them has to be edited before you issue with it."
+          willNotHappen="certificates already issued keep their name and signature. The record is kept, not deleted."
+        />
       )}
 
-      {message && <p className="mt-3 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">{message}</p>}
-      {error && <p className="mt-3 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{error}</p>}
+      {message && <Alert className="mt-4" tone="success">{message}</Alert>}
+      {error && mode !== "archive" && <Alert className="mt-4" tone="danger">{error}</Alert>}
     </li>
   );
 }
 
-function AddSignatoryForm({ onCreated }: { onCreated: (signatory: Signatory) => void }) {
+function AddSignatoryForm({ onCreated, onCancel }: { onCreated: (signatory: Signatory) => void; onCancel: () => void }) {
   const [name, setName] = useState("");
   const [title, setTitle] = useState("");
   const [signature, setSignature] = useState<PreparedImage | null>(null);
   const [confirmed, setConfirmed] = useState(false);
-  const [pickerKey, setPickerKey] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -286,69 +285,51 @@ function AddSignatoryForm({ onCreated }: { onCreated: (signatory: Signatory) => 
     if (!name.trim() || !title.trim() || (signature && !confirmed)) return;
     setIsSaving(true);
     setError("");
-    setMessage("");
     try {
       const created = await createSignatory({
         name: name.trim(),
         title: title.trim(),
         ...(signature ? { signature: toUpload(signature), confirmAuthorised: true } : {}),
       });
+      // The form closes: the list shows the new signatory.
       onCreated(created);
-      setName("");
-      setTitle("");
-      setSignature(null);
-      setConfirmed(false);
-      setPickerKey((key) => key + 1);
-      setMessage(`${created.name} added.`);
     } catch (createError) {
       setError(errorText(createError, "The signatory could not be added."));
-    } finally {
       setIsSaving(false);
     }
   }
 
   return (
-    <form className="mt-4 space-y-4" noValidate onSubmit={handleSubmit}>
+    <form aria-labelledby="new-signatory-heading" className="flex flex-col gap-5 border-[1.5px] border-charcoal bg-white p-5 md:p-6" noValidate onSubmit={handleSubmit}>
+      <h3 className="text-h3" id="new-signatory-heading">New signatory</h3>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm font-medium text-slate-700" htmlFor="new-signatory-name">
-          Name
-          <input className="field" id="new-signatory-name" maxLength={100} onChange={(event) => setName(event.target.value)} required value={name} />
-        </label>
-        <label className="block text-sm font-medium text-slate-700" htmlFor="new-signatory-title">
-          Title
-          <input className="field" id="new-signatory-title" maxLength={100} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Registrar" required value={title} />
-        </label>
+        <Field id="new-signatory-name" label="Name">{(control) => <Input {...control} autoComplete="off" autoFocus maxLength={100} onChange={(event) => setName(event.target.value)} value={name} />}</Field>
+        <Field id="new-signatory-title" label="Title">{(control) => <Input {...control} autoComplete="off" maxLength={100} onChange={(event) => setTitle(event.target.value)} placeholder="Registrar" value={title} />}</Field>
       </div>
-      <div>
-        <p className="text-sm font-medium text-slate-700">Signature image (optional)</p>
-        <SignatureImagePicker idPrefix="new-signatory" key={pickerKey} onChange={(image) => { setSignature(image); if (!image) setConfirmed(false); }} />
+      <div className="flex flex-col gap-2">
+        <p className="text-body-sm font-semibold">Signature image <span className="font-normal text-neutral-600">(optional)</span></p>
+        <SignatureImagePicker idPrefix="new-signatory" onChange={(image) => { setSignature(image); if (!image) setConfirmed(false); }} />
       </div>
       {signature && <AuthorisationCheckbox checked={confirmed} id="new-signatory-confirm" onChange={setConfirmed} />}
-      {message && <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">{message}</p>}
-      {error && <p className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{error}</p>}
-      <button
-        className="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
-        disabled={isSaving || !name.trim() || !title.trim() || Boolean(signature && !confirmed)}
-        type="submit"
-      >
-        {isSaving ? "Adding..." : "Add signatory"}
-      </button>
+      {error && <Alert tone="danger">{error}</Alert>}
+      <div className="flex flex-wrap gap-2.5 max-md:*:flex-1">
+        <Button disabled={!name.trim() || !title.trim() || Boolean(signature && !confirmed)} loading={isSaving} loadingText="Adding…" type="submit" variant="primary">Add signatory</Button>
+        <Button disabled={isSaving} onClick={onCancel}>Cancel</Button>
+      </div>
     </form>
   );
 }
 
 function AuthorisationCheckbox({ id, checked, onChange }: { id: string; checked: boolean; onChange: (checked: boolean) => void }) {
   return (
-    <label className="flex items-start gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950" htmlFor={id}>
-      <input checked={checked} className="mt-0.5 size-4 shrink-0 accent-teal-700" id={id} onChange={(event) => onChange(event.target.checked)} required type="checkbox" />
-      <span>{AUTHORISATION_TEXT} <span className="font-semibold">(required)</span></span>
-    </label>
+    <Checkbox checked={checked} className="w-full! border border-warning-300 bg-warning-50 px-4 py-3 text-warning-900" id={id} onChange={(event) => onChange(event.target.checked)} required>
+      {AUTHORISATION_TEXT} <span className="font-semibold">(required)</span>
+    </Checkbox>
   );
 }
 
 /** Picks and prepares a signature image, with an optional white-background removal and before/after preview. */
 function SignatureImagePicker({ idPrefix, onChange }: { idPrefix: string; onChange: (image: PreparedImage | null) => void }) {
-  const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [original, setOriginal] = useState<PreparedImage | null>(null);
   const [cleaned, setCleaned] = useState<PreparedImage | null>(null);
@@ -412,41 +393,15 @@ function SignatureImagePicker({ idPrefix, onChange }: { idPrefix: string; onChan
     onChange(null);
   }
 
-  const selected = removeWhite && cleaned ? cleaned : original;
-
   return (
-    <div className="mt-2 space-y-3">
-      <input accept="image/png,image/jpeg" className="sr-only" id={`${idPrefix}-file`} onChange={handleFileChange} ref={inputRef} type="file" />
-      <div className="flex flex-wrap items-center gap-2">
-        <button className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60" disabled={isProcessing} onClick={() => inputRef.current?.click()} type="button">
-          {isProcessing ? "Processing..." : original ? "Choose a different image" : "Choose signature image"}
-        </button>
-        {original && <button className="rounded-md px-3 py-2 text-sm font-semibold text-slate-600 hover:text-slate-950" onClick={clear} type="button">Remove image</button>}
-        <label className="flex items-center gap-2 text-sm text-slate-700" htmlFor={`${idPrefix}-remove-white`}>
-          <input checked={removeWhite} className="size-4 accent-teal-700" disabled={isProcessing} id={`${idPrefix}-remove-white`} onChange={(event) => void toggleRemoveWhite(event.target.checked)} type="checkbox" />
-          Remove white background
-        </label>
+    <div className="flex flex-col gap-3.5">
+      {original && <ChosenImage className="h-28" cleaned={cleaned} disabled={isProcessing} onRemoveWhite={(checked) => void toggleRemoveWhite(checked)} original={original} removeWhite={removeWhite} what="signature" />}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <FileButton disabled={isProcessing} id={`${idPrefix}-file`} onFile={(event) => void handleFileChange(event)}>{isProcessing ? "Processing…" : original ? "Choose a different image" : "Choose signature image"}</FileButton>
+        {original && <Button onClick={clear} variant="ghost">Remove image</Button>}
       </div>
-      {original && (
-        <div className={`grid gap-3 ${removeWhite && cleaned ? "sm:grid-cols-2" : ""}`}>
-          {removeWhite && cleaned && <SignaturePreview image={original} label="Before" />}
-          <SignaturePreview image={removeWhite && cleaned ? cleaned : original} label={removeWhite && cleaned ? "After" : "Preview"} />
-        </div>
-      )}
-      {selected && <p className="text-xs text-slate-600">Ready to upload: {selected.width} × {selected.height} px, {formatBytes(selected.sizeBytes)} ({selected.mimeType === "image/png" ? "PNG" : "JPEG"})</p>}
-      {error && <p className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{error}</p>}
-      <p className="text-xs text-slate-500">PNG or JPEG, scaled down to fit 600 × 250 px. A PNG with a transparent background gives the best result.</p>
+      {error && <Alert tone="danger">{error}</Alert>}
+      <p className="text-code text-neutral-600">PNG or JPEG, scaled down to fit 600 × 250 px. A PNG with a transparent background gives the best result.</p>
     </div>
-  );
-}
-
-function SignaturePreview({ image, label }: { image: PreparedImage; label: string }) {
-  return (
-    <figure>
-      <figcaption className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</figcaption>
-      <div className={`flex h-28 items-center justify-center overflow-hidden rounded-md border border-slate-200 ${checkerboardClasses}`}>
-        <AssetImage alt={`Signature ${label.toLowerCase()}`} className="max-h-24 max-w-[90%] object-contain" src={image.previewUrl} />
-      </div>
-    </figure>
   );
 }

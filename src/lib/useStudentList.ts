@@ -10,8 +10,14 @@ const SEARCH_DELAY_MS = 250;
 /** Lower case without accents, so "reunion" finds "Réunion". */
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
+/** Whether a text contains every word of a search, ignoring accents and case. */
+export function matchesWords(text: string, search: string) {
+  const searched = plain(text);
+  return plain(search.trim()).split(/\s+/).every((word) => searched.includes(word));
+}
+
 /** Every student, newest first, up to the search limit. */
-async function fetchAllStudents() {
+export async function fetchAllStudents() {
   const first = await getInstitutionStudents(1, SEARCH_BATCH);
   const students = [...first.students];
   for (let page = 2; page <= Math.min(first.pagination.totalPages, SEARCH_MAX_BATCHES); page += 1) {
@@ -58,11 +64,7 @@ export function useStudentList() {
       }
       const all = everyone ?? await fetchAllStudents();
       if (active && !everyone) setEveryone(all);
-      const words = plain(query).split(/\s+/);
-      const matches = all.students.filter((student) => {
-        const text = plain(`${student.fullName} ${student.studentNumber} ${student.user.email}`);
-        return words.every((word) => text.includes(word));
-      });
+      const matches = all.students.filter((student) => matchesWords(`${student.fullName} ${student.studentNumber} ${student.user.email}`, query));
       return { key, rows: matches.slice((page - 1) * STUDENTS_PER_PAGE, page * STUDENTS_PER_PAGE), total: matches.length, isComplete: all.isComplete };
     }
     void load()

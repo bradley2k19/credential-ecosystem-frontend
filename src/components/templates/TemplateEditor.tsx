@@ -1,5 +1,7 @@
 "use client";
 
+import { clsx } from "clsx";
+import { ChevronLeft, Download, Lock, Monitor } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { memo, useDeferredValue, useEffect, useMemo, useState } from "react";
@@ -9,6 +11,12 @@ import type { CertificateLayout } from "@/components/certificate/CertificateRend
 import { ScaledCertificate } from "@/components/certificate/ScaledCertificate";
 import { SectionContent, SettingsSection } from "@/components/templates/EditorSections";
 import { useUnsavedChangesGuard } from "@/components/templates/useUnsavedChangesGuard";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { Select } from "@/components/ui/Select";
+import { ErrorState, Skeleton } from "@/components/ui/states";
 import { useInstitutionProfile } from "@/context/InstitutionProfileContext";
 import {
   createInstitutionTemplate,
@@ -46,6 +54,7 @@ import {
   type ServerProblems,
 } from "@/lib/templateEditor";
 
+const fitPill = "rounded-full border px-3 py-1 text-code font-semibold";
 const STUDENT_PREVIEW_LIMIT = 100;
 const TEMPLATES_PATH = "/institution/templates";
 
@@ -109,19 +118,30 @@ export function TemplateEditor({ templateId, starterId }: { templateId?: string;
   const error = loadError || profileError;
   if (error) {
     return (
-      <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <p className="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{error}</p>
-        <Link className="mt-4 inline-block text-sm font-semibold text-teal-700 hover:text-teal-900" href={TEMPLATES_PATH}>&larr; Back to templates</Link>
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-5 lg:p-12">
+        <ErrorState className="w-full" onRetry={profileError ? undefined : reloadSaved} title="The template could not be loaded">{error}</ErrorState>
+        <Link className="text-link rounded-sm font-semibold" href={TEMPLATES_PATH}>Back to templates</Link>
       </div>
     );
   }
-  if (!loaded || !profile) return <p className="text-sm text-slate-600">Loading the template editor...</p>;
+  if (!loaded || !profile) {
+    return (
+      <div className="flex h-dvh flex-col max-lg:h-auto" role="status">
+        <span className="sr-only">Loading the template editor</span>
+        <div className="flex h-(--topbar-height) shrink-0 items-center gap-4 border-b border-line bg-white px-4 max-lg:hidden"><Skeleton className="h-4 w-24" /><Skeleton className="h-6 w-56" /></div>
+        <div className="flex min-h-0 flex-1 max-lg:hidden">
+          <div className="flex w-(--editor-panel-width) flex-col gap-5 border-r border-line bg-white p-5">{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((row) => <Skeleton className="h-5 w-3/5" key={row} />)}</div>
+          <div className="flex-1 p-10"><Skeleton className="mx-auto aspect-[1.414] max-h-full w-full max-w-4xl rounded-none" /></div>
+        </div>
+      </div>
+    );
+  }
   return (
     <ErrorBoundary
       fallback={({ error: drawError }) => (
         <DrawingFailure error={drawError} title="The editor could not be drawn">
-          <button className="rounded-md bg-teal-700 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800" onClick={reloadSaved} type="button">Reload last saved version</button>
-          <Link className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" href={TEMPLATES_PATH}>Back to templates</Link>
+          <Button onClick={reloadSaved} variant="primary">Reload last saved version</Button>
+          <ButtonLink href={TEMPLATES_PATH}>Back to templates</ButtonLink>
         </DrawingFailure>
       )}
       name="template editor"
@@ -320,22 +340,25 @@ function EditorWorkspace({ loaded, profile, templateId }: { loaded: LoadedTempla
 
   return (
     <>
-      <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200 lg:hidden" data-testid="template-editor-narrow">
-        <p className="font-semibold text-slate-900">Please use a larger screen to edit templates.</p>
-        <Link className="mt-3 inline-block text-sm font-semibold text-teal-700 hover:text-teal-900" href={TEMPLATES_PATH}>&larr; Back to templates</Link>
+      <div className="mx-auto flex max-w-xl flex-col items-start gap-4 border-t-2 border-charcoal pt-6 lg:hidden" data-testid="template-editor-narrow">
+        <Monitor aria-hidden="true" className="size-9" strokeWidth={1.6} />
+        <h1 className="display-heavy text-[34px]/[1.05]">Please use a larger screen to edit templates</h1>
+        <p className="text-[17px]/[26px] text-neutral-700">The editor needs at least 1024 pixels of width to show the settings and the certificate side by side. Your templates are safe; you can still view them and download sample PDFs.</p>
+        <ButtonLink className="rounded-none!" href={TEMPLATES_PATH} size="lg" variant="primary">Back to templates</ButtonLink>
       </div>
 
       {/* relative + overflow-hidden: nothing inside the editor can make the page taller than the window. */}
-      <div className="relative hidden h-[calc(100dvh-2rem)] min-h-[560px] flex-col gap-3 overflow-hidden lg:flex" data-testid="template-editor">
-        <header className="rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link className="text-sm font-semibold text-teal-700 hover:text-teal-900" href={TEMPLATES_PATH}>&larr; Templates</Link>
-            <div className="min-w-48 flex-1">
+      <div className="relative hidden h-dvh min-h-[560px] flex-col overflow-hidden lg:flex" data-testid="template-editor">
+        <header className="shrink-0 border-b border-line bg-white px-4 py-2.5">
+          <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2">
+            <Link className="text-link inline-flex items-center gap-1 rounded-sm text-body-sm font-semibold" href={TEMPLATES_PATH}><ChevronLeft aria-hidden="true" className="size-4" />Templates</Link>
+            <span aria-hidden="true" className="h-6 w-px bg-line" />
+            <div className="w-64 min-w-40 xl:w-80">
               <label className="sr-only" htmlFor="template-name">Template name</label>
               <input
                 aria-describedby={nameError ? "template-name-error" : undefined}
                 aria-invalid={Boolean(nameError)}
-                className={`w-full rounded-md border px-3 py-1.5 text-base font-semibold text-slate-950 outline-none focus:ring-2 focus:ring-teal-100 disabled:bg-slate-50 ${nameError ? "border-red-400" : "border-slate-300 focus:border-teal-600"}`}
+                className={clsx("w-full rounded-md border px-2.5 py-1.5 text-h3 hover:border-neutral-300 focus:border-brand-600 focus-visible:outline-offset-0 disabled:bg-neutral-50", nameError ? "border-danger-700" : "border-neutral-100")}
                 disabled={readOnly}
                 id="template-name"
                 maxLength={TEMPLATE_NAME_MAX_LENGTH}
@@ -347,53 +370,44 @@ function EditorWorkspace({ loaded, profile, templateId }: { loaded: LoadedTempla
                 placeholder="Template name"
                 value={name}
               />
-              {nameError && <p className="mt-0.5 text-xs text-red-700" id="template-name-error">{nameError}</p>}
+              {nameError && <p className="mt-0.5 text-code text-danger-700" id="template-name-error">{nameError}</p>}
             </div>
-            <span aria-live="polite" className={`text-xs font-semibold ${isDirty || isNew ? "text-amber-700" : "text-emerald-700"}`}>
-              {isNew ? "Not saved yet" : isDirty ? "● Unsaved changes" : justSaved ? "Saved" : "All changes saved"}
+            <span aria-live="polite" className={clsx("flex items-center gap-1.5 text-code", isDirty || isNew ? "font-semibold text-warning-700" : "text-success-700")}>
+              <span aria-hidden="true" className={clsx("size-2 rounded-full", isDirty || isNew ? "bg-warning-600" : "bg-success-600")} />
+              {isNew ? "Not saved yet" : isDirty ? "Unsaved changes" : justSaved ? "Saved" : "All changes saved"}
             </span>
-            <button className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50" disabled={!isDirty || readOnly || isSaving} onClick={handleReset} type="button">
-              Reset changes
-            </button>
-            <button aria-busy={exporter.isExporting} className="rounded-md border border-teal-600 px-3 py-1.5 text-sm font-semibold text-teal-800 hover:bg-teal-50 disabled:cursor-wait disabled:opacity-60" disabled={exporter.isExporting} onClick={handleDownload} type="button">
-              {exporter.isExporting ? "Preparing PDF..." : "Download sample PDF"}
-            </button>
-            <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-              <input checked={useAsDefault} className="h-4 w-4 accent-teal-700" disabled={readOnly} onChange={(event) => { setUseAsDefault(event.target.checked); setJustSaved(false); }} type="checkbox" />
-              Use as my default template
-            </label>
-            <button
-              className="rounded-md bg-teal-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={readOnly || isSaving || (!isNew && !isDirty)}
-              onClick={() => void handleSave()}
-              type="button"
-            >
-              {isSaving ? "Saving..." : "Save"}
-            </button>
+            <div className="ml-auto flex flex-wrap items-center gap-2.5">
+              <Button disabled={!isDirty || readOnly || isSaving} onClick={handleReset} variant="ghost">Reset changes</Button>
+              <Button icon={<Download aria-hidden="true" className="size-4" />} loading={exporter.isExporting} loadingText="Preparing PDF…" onClick={handleDownload}>Download sample PDF</Button>
+              <Checkbox checked={useAsDefault} className="px-1" disabled={readOnly} onChange={(event) => { setUseAsDefault(event.target.checked); setJustSaved(false); }}>Use as my default template</Checkbox>
+              <Button disabled={readOnly || (!isNew && !isDirty)} loading={isSaving} loadingText="Saving…" onClick={() => void handleSave()} variant="primary">Save</Button>
+            </div>
           </div>
           <CertificateExportFeedback failure={exporter.failure} result={exporter.result} />
-          {saveNotice && <p className="mt-1 text-sm text-amber-800" role="status">{saveNotice}</p>}
-          {!isNew && !readOnly && <p className="mt-1 text-xs text-slate-500">Changes affect only certificates you issue from now on. Certificates already issued keep their own design.</p>}
+          {saveNotice && <Alert className="mt-2" live="status" tone="warning">{saveNotice}</Alert>}
         </header>
 
         {readOnly && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-            <p>This template is archived, so it opens read-only and cannot be used for new certificates. Unarchive it to edit or use it again.</p>
-            <button className="rounded-md bg-amber-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-amber-800" onClick={() => void handleUnarchive()} type="button">Unarchive</button>
-            {archiveError && <p className="basis-full text-red-800" role="alert">{archiveError}</p>}
+          <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-warning-300 bg-warning-50 px-4 py-2.5 text-body-sm text-warning-900">
+            <Lock aria-hidden="true" className="size-4 shrink-0" />
+            <p className="flex-1">This template is archived, so it opens read-only and cannot be used for new certificates. Unarchive it to edit or use it again.</p>
+            <Button onClick={() => void handleUnarchive()} size="sm">Unarchive</Button>
+            {archiveError && <p className="basis-full font-semibold text-danger-700" role="alert">{archiveError}</p>}
           </div>
         )}
 
-        <div className="grid min-h-0 flex-1 grid-cols-[380px_minmax(0,1fr)] gap-4">
-          <aside aria-label="Template settings" className="relative min-h-0 overflow-y-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-200 [scrollbar-gutter:stable]">
+        <div className="grid min-h-0 flex-1 grid-cols-[var(--editor-panel-width)_minmax(0,1fr)]">
+          <aside aria-label="Template settings" className="relative flex min-h-0 flex-col border-r border-line bg-white">
+            <div className="relative min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+            {!isNew && !readOnly && <p className="border-b border-line px-[18px] py-3 text-code text-neutral-600">Changes affect only certificates you issue from now on. Certificates already issued keep their own design.</p>}
             {summaryLines.length > 0 && (
-              <div className="m-3 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900" role="alert">
+              <div className="m-3 rounded-lg border-2 border-danger-700 bg-white p-3.5 text-body-sm text-danger-900" role="alert">
                 <p className="font-semibold">{serverProblems ? "The template could not be saved:" : "Fix these problems before saving:"}</p>
-                <ul className="mt-1 list-disc space-y-1 pl-5">
+                <ul className="mt-1.5 list-disc space-y-1 pl-5">
                   {summaryLines.map((line, index) => (
                     <li key={`${index}-${line.text}`}>
                       {line.section
-                        ? <button className="text-left underline decoration-red-300 hover:decoration-red-700" onClick={() => showSection(line.section!)} type="button">{line.text}</button>
+                        ? <button className="rounded-sm text-left underline underline-offset-2 hover:decoration-2" onClick={() => showSection(line.section!)} type="button">{line.text}</button>
                         : line.text}
                     </li>
                   ))}
@@ -403,54 +417,56 @@ function EditorWorkspace({ loaded, profile, templateId }: { loaded: LoadedTempla
             <fieldset className="min-w-0" disabled={readOnly}>
               {SECTIONS.map((section) => (
                 <SettingsSection
-                  hasErrors={issues.some((issue) => issue.section === section.id)}
                   id={section.id}
                   isOpen={openSections.includes(section.id)}
                   key={section.id}
                   onToggle={() => toggleSection(section.id)}
+                  problemCount={issues.filter((issue) => issue.section === section.id).length}
                   title={section.title}
                 >
                   <SectionContent id={section.id} {...sectionProps} />
                 </SettingsSection>
               ))}
             </fieldset>
+            </div>
+            <p className="flex shrink-0 gap-2 border-t-2 border-charcoal bg-paper-2 px-[18px] py-3 text-code text-neutral-700" data-qr-notice=""><Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0" />The QR code, certificate ID and verification link are always on the certificate and cannot be removed.</p>
           </aside>
 
-          <section aria-label="Preview" className="relative min-h-0 overflow-y-auto rounded-xl bg-slate-200/70 p-4 [scrollbar-gutter:stable]">
-            <div className="sticky top-0 z-10 mb-3 flex flex-wrap items-center gap-3 rounded-lg bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200">
-              <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+          <section aria-label="Preview" className="relative flex min-h-0 flex-col overflow-y-auto bg-neutral-100 [scrollbar-gutter:stable]">
+            <div className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-paper px-5 py-2">
+              <label className="flex items-center gap-2.5 text-body-sm font-semibold">
                 Preview with
-                <select className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm" onChange={(event) => choosePreview(event.target.value as NameLength | "student")} value={previewChoice}>
+                <Select className="w-64 font-normal" onChange={(event) => choosePreview(event.target.value as NameLength | "student")} value={previewChoice}>
                   <option value="short">Sample data, short name</option>
                   <option value="long">Sample data, long name</option>
                   <option value="veryLong">Sample data, very long name</option>
                   <option value="student">One of my students</option>
-                </select>
+                </Select>
               </label>
               {previewChoice === "student" && (
-                studentsError ? <span className="text-sm text-red-700">{studentsError}</span>
-                  : students === null ? <span className="text-sm text-slate-600">Loading students...</span>
-                    : students.length === 0 ? <span className="text-sm text-slate-600">You have no students yet, so sample data is shown.</span>
+                studentsError ? <span className="text-body-sm text-danger-700">{studentsError}</span>
+                  : students === null ? <span className="text-body-sm text-neutral-600">Loading students…</span>
+                    : students.length === 0 ? <span className="text-body-sm text-neutral-600">You have no students yet, so sample data is shown.</span>
                       : (
-                        <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                        <label className="flex items-center gap-2.5 text-body-sm font-semibold">
                           Student
-                          <select className="max-w-64 rounded-md border border-slate-300 bg-white px-2 py-1 text-sm" onChange={(event) => setStudentId(event.target.value)} value={studentId}>
+                          <Select className="w-64 font-normal" onChange={(event) => setStudentId(event.target.value)} value={studentId}>
                             {students.map((item) => <option key={item.id} value={item.id}>{item.fullName} ({item.studentNumber})</option>)}
-                          </select>
-                          {studentTotal > students.length && <span className="text-xs font-normal text-slate-500">Your {students.length} most recent students</span>}
+                          </Select>
+                          {studentTotal > students.length && <span className="text-code font-normal text-neutral-600">Your {students.length} most recent students</span>}
                         </label>
                       )
               )}
-              <span className="text-xs text-slate-500">Preview only, nothing here is saved.</span>
+              <div className="ml-auto"><FitStatus layout={layout} /></div>
             </div>
-            <FitStatus layout={layout} />
+            <div className="flex-1 p-5 xl:p-7">
             {/* Only the preview is inside this boundary: if drawing fails, the settings panel keeps working,
                 and any change to the design or the preview data tries to draw it again. */}
             <ErrorBoundary
               fallback={({ error: drawError }) => (
                 <DrawingFailure error={drawError} title="The preview could not be drawn">
-                  <button className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" onClick={resetPreview} type="button">Reset preview</button>
-                  <button className="rounded-md bg-teal-700 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800" onClick={reloadSavedVersion} type="button">Reload last saved version</button>
+                  <Button onClick={resetPreview}>Reset preview</Button>
+                  <Button onClick={reloadSavedVersion} variant="primary">Reload last saved version</Button>
                 </DrawingFailure>
               )}
               name="certificate preview"
@@ -458,6 +474,7 @@ function EditorWorkspace({ loaded, profile, templateId }: { loaded: LoadedTempla
             >
               <PreviewPane data={previewData} key={previewAttempt} onLayout={setLayout} snapshot={previewSnapshot} />
             </ErrorBoundary>
+            </div>
           </section>
         </div>
       </div>
@@ -476,22 +493,18 @@ const PreviewPane = memo(function PreviewPane({ snapshot, data, onLayout }: {
 }) {
   const page = pageSizeMm(normalizeDesign(snapshot.design).page);
   return (
-    <div className="mx-auto" data-testid="certificate-preview" style={{ maxWidth: `calc((100dvh - 15rem) * ${page.width / page.height})` }}>
+    <div className="mx-auto" data-testid="certificate-preview" style={{ maxWidth: `calc((100dvh - 11.5rem) * ${page.width / page.height})` }}>
       <ScaledCertificate data={data} onLayout={onLayout} snapshot={snapshot} />
     </div>
   );
 });
 
-/** The renderer's auto-fit result: nothing at 100%, the reduced size, or a warning when it still overflows. */
+/** The renderer's auto-fit result, as a pill: it fits, the reduced size, or a warning when it still overflows. */
 function FitStatus({ layout }: { layout: CertificateLayout | null }) {
   if (!layout) return null;
   if (layout.overflow) {
-    return (
-      <p className="mb-3 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800" role="alert">
-        This content does not fit the page. Shorten the text, remove a signatory or reduce sizes.
-      </p>
-    );
+    return <p className={clsx(fitPill, "border-danger-700 bg-danger-50 text-danger-700")} role="alert">This content does not fit the page. Shorten the text, remove a signatory or reduce sizes.</p>;
   }
-  if (layout.fontScale < 1) return <p className="mb-3 text-sm text-amber-800" role="status">Text reduced to {Math.round(layout.fontScale * 100)}% to fit the page</p>;
-  return null;
+  if (layout.fontScale < 1) return <p className={clsx(fitPill, "border-warning-300 bg-warning-50 text-warning-700")} role="status">Text reduced to {Math.round(layout.fontScale * 100)}% to fit the page</p>;
+  return <p className={clsx(fitPill, "border-success-100 bg-success-50 text-success-700")}>Fits the page</p>;
 }

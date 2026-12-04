@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useDeferredValue, useMemo } from "react";
 import { ScaledCertificate } from "@/components/certificate/ScaledCertificate";
+import { Alert } from "@/components/ui/Alert";
+import { Field } from "@/components/ui/Field";
+import { Select } from "@/components/ui/Select";
 import type { CertificateTemplateRecord, InstitutionProfileDetails, Signatory, StudentRecord, TemplateOptions } from "@/lib/api";
 import { buildPreviewSnapshot, type CertificateRenderData } from "@/lib/certificateDesign";
 import { designFromStarter, sampleRenderData } from "@/lib/templateEditor";
@@ -40,18 +43,22 @@ export function TemplatePicker({ templates, value, onChange, disabled, loadError
   const hasDefault = templates?.some((template) => template.isDefault) ?? false;
   const none = templates !== null && templates.length === 0;
   return (
-    <div className="sm:col-span-2">
-      <label className="block text-sm font-medium text-slate-700" htmlFor="certificate-template">
-        Certificate template
-        <select
-          className="field"
+    <Field
+      className="sm:col-span-2"
+      error={loadError && `Your templates could not be loaded (${loadError}). The certificate will use your default template, or Classic if you have none.`}
+      hint={none && <>Certificates use the built-in Classic design. <Link className="text-link rounded-sm font-semibold" href={TEMPLATES_PATH}>Create your own templates</Link></>}
+      id="certificate-template"
+      label="Certificate template"
+    >
+      {(control) => (
+        <Select
+          {...control}
           disabled={disabled || templates === null || none}
-          id="certificate-template"
           onChange={(event) => onChange(event.target.value)}
           value={templates === null ? "" : value}
         >
           {templates === null ? (
-            <option value="">{loadError ? "Your default template" : "Loading templates..."}</option>
+            <option value="">{loadError ? "Your default template" : "Loading templates…"}</option>
           ) : (
             <>
               {!hasDefault && <option value="">{BUILT_IN_TEMPLATE_NAME}</option>}
@@ -60,15 +67,9 @@ export function TemplatePicker({ templates, value, onChange, disabled, loadError
               ))}
             </>
           )}
-        </select>
-      </label>
-      {none && (
-        <p className="mt-1 text-xs text-slate-600">
-          Certificates use the built-in Classic design. <Link className="font-semibold text-teal-700 underline hover:text-teal-900" href={TEMPLATES_PATH}>Create your own templates</Link>
-        </p>
+        </Select>
       )}
-      {loadError && <p className="mt-1 text-xs text-amber-800">Your templates could not be loaded ({loadError}). The certificate will use your default template, or Classic if you have none.</p>}
-    </div>
+    </Field>
   );
 }
 
@@ -85,7 +86,7 @@ export function templateProblemText(message: string) {
 /** Shown when issuing was refused because of the template; the form keeps everything the user entered. */
 export function TemplateProblem({ message, templateId }: { message: string; templateId: string }) {
   return (
-    <div className="mt-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm leading-6 text-red-900" role="alert">
+    <Alert tone="danger">
       <p className="font-semibold">The certificate was not issued because of a problem with its template.</p>
       <p>{templateProblemText(message)}</p>
       <p className="mt-1">
@@ -95,7 +96,7 @@ export function TemplateProblem({ message, templateId }: { message: string; temp
         </a>
         , or choose another template, then issue again.
       </p>
-    </div>
+    </Alert>
   );
 }
 
@@ -158,27 +159,30 @@ export function IssuancePreview({ choices, templateId, profile, form, student }:
   const optionalSamples = sampleFields.filter((field) => field === "classification" || field === "graduation date");
 
   return (
-    <details className="mt-6 rounded-md border border-slate-200 bg-slate-50" open>
-      <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-900">Preview</summary>
-      <div className="space-y-3 px-4 pb-4">
-        <p className="text-sm text-slate-600">The final certificate is created from your profile and this template at the moment you issue it.</p>
+    <section aria-labelledby="preview-title" className="flex min-w-0 flex-col gap-4 bg-paper-2 p-4 md:p-6 lg:sticky lg:top-20">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 className="mono-label text-brass-dark" id="preview-title">Live preview</h3>
+        <span className="text-code text-neutral-600">Updates as you type</span>
+      </div>
+      <div className="bg-white p-2 shadow-md md:p-3" data-testid="issuance-preview">
+        <ScaledCertificate data={deferredData} snapshot={deferredSnapshot} />
+      </div>
+      <div className="flex flex-col gap-2.5 text-code text-neutral-700">
+        <p className="mono-label text-neutral-600">{template ? template.name : BUILT_IN_TEMPLATE_NAME}</p>
         {sampleFields.length > 0 && (
-          <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="preview-sample-note">
+          <p className="border-l-[3px] border-warning-600 pl-3 text-warning-900" data-testid="preview-sample-note">
             Showing sample data for: {sampleFields.join(", ")}.
             {optionalSamples.length > 0 && ` If you leave ${optionalSamples.join(" or ")} empty, it is left off the certificate.`}
           </p>
         )}
         {inactiveSignatory && template && (
-          <p className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-xs text-red-900" role="alert">
+          <Alert tone="danger">
             This template lists a signatory who is no longer active, so issuing with it will be refused.{" "}
             <a className="font-semibold underline" href={`${TEMPLATES_PATH}/${template.id}`} rel="noreferrer" target="_blank">Edit the template (opens in a new tab)</a>
-          </p>
+          </Alert>
         )}
-        <p className="text-xs text-slate-500">The certificate ID and QR code shown here are examples until the certificate is issued.</p>
-        <div className="mx-auto max-w-3xl" data-testid="issuance-preview">
-          <ScaledCertificate data={deferredData} snapshot={deferredSnapshot} />
-        </div>
+        <p>The final certificate is created from your profile and this template at the moment you issue it. The certificate ID and QR code shown here are examples until then.</p>
       </div>
-    </details>
+    </section>
   );
 }

@@ -50,14 +50,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 /** The message shown when drawing fails: what happened, the technical details collapsed, and ways forward. */
 export function DrawingFailure({ title, error, children }: { title: string; error: Error; children: ReactNode }) {
   return (
-    <div className="rounded-lg border border-red-300 bg-white p-5 text-sm text-slate-800 shadow-sm" role="alert">
-      <p className="text-base font-semibold text-red-800">{title}</p>
-      <p className="mt-1 text-slate-600">Your settings are kept. Try again, or go back to the last saved version.</p>
-      <details className="mt-3 text-xs text-slate-600">
-        <summary className="cursor-pointer font-semibold">Technical details</summary>
-        <p className="mt-1 break-words font-mono">{error.name}: {error.message}</p>
+    <div className="mx-auto max-w-xl rounded-lg border-2 border-dashed border-neutral-300 bg-white p-6 text-[15px]/[23px]" role="alert">
+      <p className="text-h3">{title}</p>
+      <p className="mt-1 text-neutral-700">Your settings are kept. Try again, or go back to the last saved version.</p>
+      <details className="mt-3 text-code text-neutral-700">
+        <summary className="w-fit cursor-pointer rounded-sm font-semibold">Technical details</summary>
+        <p className="mt-1 font-mono wrap-anywhere">{error.name}: {error.message}</p>
       </details>
-      <div className="mt-4 flex flex-wrap gap-2">{children}</div>
+      <div className="mt-5 flex flex-wrap gap-2.5">{children}</div>
     </div>
   );
 }

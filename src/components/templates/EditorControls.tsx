@@ -1,18 +1,25 @@
 "use client";
 
+import { clsx } from "clsx";
+import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { controlStyles } from "@/components/ui/Field";
+import { Select } from "@/components/ui/Select";
 import type { NumericRange, TemplateOptions } from "@/lib/api";
 import type { ColorToken } from "@/lib/certificateDesign";
 import { certificateFontClasses, certificateFontFamily } from "@/lib/certificateFonts";
 import { rangeStep } from "@/lib/templateEditor";
 
 const HEX_PATTERN = /^#[0-9A-Fa-f]{6}$/;
+const labelClass = "block text-body-sm font-semibold text-neutral-900";
+const smallBox = "rounded-md border bg-white px-2 py-1.5 text-body-sm text-neutral-900 focus:border-brand-600 focus-visible:outline-offset-0";
+const boxBorder = (messages: string[]) => (messages.length ? "border-danger-700" : "border-neutral-300");
 
 /** Messages shown under a field: the field's own validation problems. */
 export function FieldMessages({ messages, id }: { messages: string[]; id?: string }) {
   if (messages.length === 0) return null;
   return (
-    <ul className="mt-1 space-y-0.5 text-xs text-red-700" id={id}>
+    <ul className="mt-1 flex flex-col gap-0.5 text-code text-danger-700" id={id}>
       {messages.map((message) => <li key={message}>{capitalise(message)}</li>)}
     </ul>
   );
@@ -23,7 +30,7 @@ function capitalise(text: string) {
 }
 
 function FieldLabel({ children, htmlFor, id }: { children: ReactNode; htmlFor?: string; id?: string }) {
-  return <label className="block text-sm font-medium text-slate-700" htmlFor={htmlFor} id={id}>{children}</label>;
+  return <label className={labelClass} htmlFor={htmlFor} id={id}>{children}</label>;
 }
 
 function decimals(step: number) {
@@ -62,7 +69,7 @@ export function RangeField({ label, value, range, unit, onChange, messages = [] 
       <div className="mt-1 flex items-center gap-3">
         <input
           aria-label={`${label} slider`}
-          className="min-w-0 flex-1 accent-teal-700"
+          className="min-w-0 flex-1 cursor-pointer accent-charcoal"
           max={range.max}
           min={range.min}
           onChange={(event) => onChange(Number(Number(event.target.value).toFixed(decimals(step))))}
@@ -74,7 +81,7 @@ export function RangeField({ label, value, range, unit, onChange, messages = [] 
           <input
             aria-describedby={messages.length ? `${id}-messages` : undefined}
             aria-invalid={messages.length > 0}
-            className={`w-20 rounded-md border px-2 py-1.5 text-right text-sm text-slate-900 outline-none focus:ring-2 focus:ring-teal-100 ${messages.length ? "border-red-400" : "border-slate-300 focus:border-teal-600"}`}
+            className={clsx(smallBox, boxBorder(messages), "w-20 text-right tabular-nums")}
             id={`${id}-number`}
             max={range.max}
             min={range.min}
@@ -86,10 +93,10 @@ export function RangeField({ label, value, range, unit, onChange, messages = [] 
             type="number"
             value={text}
           />
-          {unit && <span className="w-6 text-xs text-slate-500">{unit}</span>}
+          {unit && <span className="w-6 font-mono text-caption text-neutral-600">{unit}</span>}
         </div>
       </div>
-      <p className="mt-0.5 text-xs text-slate-500">From {range.min} to {range.max}{unit ? ` ${unit}` : ""}</p>
+      <p className="mt-0.5 text-caption text-neutral-600">From {range.min} to {range.max}{unit ? ` ${unit}` : ""}</p>
       <FieldMessages id={`${id}-messages`} messages={messages} />
     </div>
   );
@@ -110,7 +117,7 @@ export function ColorField({ label, value, onChange, messages = [], action }: {
       <div className="mt-1 flex items-center gap-2">
         <input
           aria-label={`${label} picker`}
-          className="h-9 w-11 shrink-0 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
+          className="h-9 w-11 shrink-0 cursor-pointer rounded-md border border-neutral-300 bg-white p-0.5"
           onChange={(event) => onChange(event.target.value.toUpperCase())}
           type="color"
           value={HEX_PATTERN.test(value) ? value.toLowerCase() : "#000000"}
@@ -118,7 +125,7 @@ export function ColorField({ label, value, onChange, messages = [], action }: {
         <input
           aria-describedby={messages.length ? `${id}-messages` : undefined}
           aria-invalid={messages.length > 0}
-          className={`w-28 rounded-md border px-2 py-1.5 font-mono text-sm uppercase text-slate-900 outline-none focus:ring-2 focus:ring-teal-100 ${messages.length ? "border-red-400" : "border-slate-300 focus:border-teal-600"}`}
+          className={clsx(smallBox, boxBorder(messages), "w-28 font-mono uppercase")}
           id={`${id}-hex`}
           maxLength={7}
           onChange={(event) => onChange(event.target.value.trim())}
@@ -143,14 +150,14 @@ export function ChoiceField<T extends string>({ label, value, choices, onChange,
   const id = useId();
   return (
     <fieldset>
-      <legend className="block text-sm font-medium text-slate-700">{label}</legend>
-      <div className="mt-1 inline-flex flex-wrap rounded-md border border-slate-300 bg-white p-0.5" role="radiogroup">
+      <legend className={labelClass}>{label}</legend>
+      <div className="mt-1.5 flex flex-wrap gap-0.5 rounded-lg bg-neutral-100 p-[3px]" role="radiogroup">
         {choices.map((choice) => (
           // relative: the visually hidden radio is absolutely positioned, and must be placed inside its label.
           // Without it the radio was positioned against the page, made the page taller than the window, and
           // focusing it on click scrolled the whole window away from the editor.
           <label
-            className={`relative cursor-pointer rounded px-3 py-1.5 text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal-300 ${choice.value === value ? "bg-teal-700 text-white" : "text-slate-700 hover:bg-slate-100"}`}
+            className={clsx("relative flex-1 cursor-pointer rounded-md px-2 py-1.5 text-center text-code whitespace-nowrap has-focus-visible:outline-2 has-focus-visible:outline-offset-1", choice.value === value ? "bg-white font-semibold text-neutral-900 shadow-sm" : "text-neutral-700 hover:bg-white/60")}
             key={choice.value}
           >
             <input checked={choice.value === value} className="sr-only" name={id} onChange={() => onChange(choice.value)} type="radio" value={choice.value} />
@@ -176,16 +183,16 @@ export function TokenField({ label, value, colors, onChange, messages = [] }: {
   const id = useId();
   return (
     <fieldset>
-      <legend className="block text-sm font-medium text-slate-700">{label}</legend>
-      <div className="mt-1 flex flex-wrap gap-2" role="radiogroup">
+      <legend className={labelClass}>{label}</legend>
+      <div className="mt-1.5 flex flex-wrap gap-2" role="radiogroup">
         {(Object.keys(TOKEN_LABELS) as ColorToken[]).map((token) => (
           // relative keeps the visually hidden radio inside its label (see ChoiceField).
           <label
-            className={`relative flex cursor-pointer items-center gap-1.5 rounded-md border px-2 py-1 text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal-300 ${token === value ? "border-teal-700 bg-teal-50 font-semibold text-teal-900" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}
+            className={clsx("relative flex cursor-pointer items-center gap-1.5 rounded-md border bg-white px-2 py-1.5 text-code has-focus-visible:outline-2 has-focus-visible:outline-offset-1", token === value ? "border-charcoal font-semibold text-neutral-900 shadow-[inset_0_0_0_1px_var(--charcoal)]" : "border-neutral-300 text-neutral-700 hover:bg-neutral-50")}
             key={token}
           >
             <input checked={token === value} className="sr-only" name={id} onChange={() => onChange(token)} type="radio" value={token} />
-            <span aria-hidden="true" className="h-4 w-4 rounded-sm ring-1 ring-slate-300" style={{ backgroundColor: HEX_PATTERN.test(colors[token]) ? colors[token] : "transparent" }} />
+            <span aria-hidden="true" className="size-4 rounded-sm border border-neutral-300" style={{ backgroundColor: HEX_PATTERN.test(colors[token]) ? colors[token] : "transparent" }} />
             {TOKEN_LABELS[token]}
           </label>
         ))}
@@ -198,11 +205,11 @@ export function TokenField({ label, value, colors, onChange, messages = [] }: {
 export function ToggleField({ label, checked, onChange, hint }: { label: string; checked: boolean; onChange: (checked: boolean) => void; hint?: ReactNode }) {
   return (
     <div>
-      <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
-        <input checked={checked} className="h-4 w-4 rounded border-slate-300 accent-teal-700" onChange={(event) => onChange(event.target.checked)} type="checkbox" />
+      <label className="flex cursor-pointer items-center gap-2 text-body-sm font-semibold">
+        <input checked={checked} className="size-4 accent-charcoal" onChange={(event) => onChange(event.target.checked)} type="checkbox" />
         {label}
       </label>
-      {hint && <p className="ml-6 mt-0.5 text-xs text-amber-800">{hint}</p>}
+      {hint && <p className="mt-0.5 ml-6 text-code text-warning-700">{hint}</p>}
     </div>
   );
 }
@@ -218,9 +225,9 @@ export function SelectField<T extends string>({ label, value, choices, onChange,
   return (
     <div>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <select className="field py-2 text-sm" id={id} onChange={(event) => onChange(event.target.value as T)} value={value}>
+      <Select className="mt-1.5" id={id} onChange={(event) => onChange(event.target.value as T)} value={value}>
         {choices.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
-      </select>
+      </Select>
       <FieldMessages messages={messages} />
     </div>
   );
@@ -279,12 +286,12 @@ export function FontPicker({ label, value, fonts, onChange, messages = [] }: {
 
   return (
     <div className={`relative ${certificateFontClasses}`} ref={rootRef}>
-      <span className="block text-sm font-medium text-slate-700" id={`${id}-label`}>{label}</span>
+      <span className={labelClass} id={`${id}-label`}>{label}</span>
       <button
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-labelledby={`${id}-label ${id}-button`}
-        className={`mt-1 flex w-full items-center justify-between gap-2 rounded-md border bg-white px-3 py-2 text-left text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100 ${messages.length ? "border-red-400" : "border-slate-300"}`}
+        className={clsx("mt-1.5 flex min-h-10 w-full items-center justify-between gap-2 rounded-md border bg-white px-3 py-1.5 text-left text-neutral-900 focus:border-brand-600 focus-visible:outline-offset-0", boxBorder(messages))}
         id={`${id}-button`}
         onClick={() => (isOpen ? setIsOpen(false) : open())}
         onKeyDown={(event) => { if (event.key === "ArrowDown") { event.preventDefault(); open(); } }}
@@ -294,14 +301,14 @@ export function FontPicker({ label, value, fonts, onChange, messages = [] }: {
         <span className="truncate text-base" style={{ fontFamily: certificateFontFamily(value) }}>{current?.label ?? value}</span>
         <span className="flex shrink-0 items-center gap-2">
           {current && <RoleTag role={current.role} />}
-          <span aria-hidden="true" className="text-xs text-slate-500">▾</span>
+          <ChevronDown aria-hidden="true" className="size-4 text-neutral-600" />
         </span>
       </button>
       {isOpen && (
         <ul
           aria-activedescendant={`${id}-option-${activeIndex}`}
           aria-labelledby={`${id}-label`}
-          className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-md border border-slate-200 bg-white py-1 shadow-lg outline-none"
+          className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-md border border-neutral-200 bg-white py-1 shadow-md outline-none"
           onKeyDown={handleListKeyDown}
           ref={listRef}
           role="listbox"
@@ -310,17 +317,17 @@ export function FontPicker({ label, value, fonts, onChange, messages = [] }: {
           {fonts.map((font, index) => (
             <li
               aria-selected={font.id === value}
-              className={`flex cursor-pointer items-center justify-between gap-2 px-3 py-2 ${index === activeIndex ? "bg-teal-50" : ""}`}
+              className={clsx("flex cursor-pointer items-center justify-between gap-2 px-3 py-2", index === activeIndex && "bg-neutral-50")}
               id={`${id}-option-${index}`}
               key={font.id}
               onClick={() => choose(index)}
               onMouseEnter={() => setActiveIndex(index)}
               role="option"
             >
-              <span className="truncate text-lg text-slate-900" style={{ fontFamily: certificateFontFamily(font.id) }}>{font.label}</span>
+              <span className="truncate text-h3 font-normal! text-neutral-900" style={{ fontFamily: certificateFontFamily(font.id) }}>{font.label}</span>
               <span className="flex shrink-0 items-center gap-2">
                 <RoleTag role={font.role} />
-                {font.id === value && <span aria-hidden="true" className="text-sm text-teal-700">✓</span>}
+                {font.id === value && <Check aria-hidden="true" className="size-4" strokeWidth={2.5} />}
               </span>
             </li>
           ))}
@@ -332,7 +339,7 @@ export function FontPicker({ label, value, fonts, onChange, messages = [] }: {
 }
 
 function RoleTag({ role }: { role: keyof typeof ROLE_LABELS }) {
-  return <span className="rounded bg-slate-100 px-1.5 py-0.5 font-sans text-[11px] font-semibold uppercase tracking-wide text-slate-600">{ROLE_LABELS[role]}</span>;
+  return <span className="mono-label text-[10px]! text-neutral-600">{ROLE_LABELS[role]}</span>;
 }
 
 /**
@@ -367,7 +374,7 @@ export function PlaceholderTextField({ label, value, onChange, maxLength, placeh
   const shared = {
     "aria-describedby": `${id}-count${messages.length ? ` ${id}-messages` : ""}`,
     "aria-invalid": messages.length > 0,
-    className: `field text-sm ${messages.length ? "border-red-400" : ""}`,
+    className: clsx(controlStyles, "mt-1.5", multiline ? "min-h-28 resize-y" : "min-h-10", messages.length > 0 && "border-danger-700"),
     id,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
     ref: inputRef,
@@ -381,7 +388,7 @@ export function PlaceholderTextField({ label, value, onChange, maxLength, placeh
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
         <select
           aria-label={`Insert placeholder into ${label.toLowerCase()}`}
-          className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700"
+          className="max-w-40 rounded-md border border-neutral-300 bg-white px-2 py-1 text-code text-neutral-900"
           onChange={(event) => { if (event.target.value) insert(event.target.value); event.target.value = ""; }}
           value=""
         >
@@ -392,7 +399,7 @@ export function PlaceholderTextField({ label, value, onChange, maxLength, placeh
       {multiline
         ? <textarea {...shared} onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }} rows={5} />
         : <input {...shared} />}
-      <p className={`mt-0.5 text-right text-xs ${over ? "font-semibold text-red-700" : "text-slate-500"}`} id={`${id}-count`}>{value.length} / {maxLength} characters</p>
+      <p className={clsx("mt-1 text-right font-mono text-caption", over ? "font-semibold text-danger-700" : "text-neutral-600")} id={`${id}-count`}>{value.length} / {maxLength} characters</p>
       <FieldMessages id={`${id}-messages`} messages={messages} />
     </div>
   );

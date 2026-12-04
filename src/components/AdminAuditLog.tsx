@@ -2,9 +2,18 @@
 
 import { ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Block } from "@/components/ui/Block";
+import { Button } from "@/components/ui/Button";
+import { ShortId } from "@/components/ui/CopyButton";
+import { DataTable, type Column } from "@/components/ui/DataTable";
+import { FilterChips } from "@/components/ui/FilterChips";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { Pagination } from "@/components/ui/Pagination";
+import { EmptyState, ErrorState } from "@/components/ui/states";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { getAdminAuditLogs, type AdminAuditLog as AdminAuditLogEntry } from "@/lib/api";
+import { formatCount, formatDayShort, formatTime, shortenMiddle } from "@/lib/format";
 import { EXPLORER_TX_URL } from "@/lib/onChain";
-import { formatDateTime } from "@/lib/verification";
 
 const PAGE_SIZE = 20;
 
@@ -18,17 +27,41 @@ const actionLabels: Record<string, string> = {
   VERIFICATION_STATUS_MISMATCH: "Security: status mismatch",
 };
 
-const outcomeClasses: Record<string, string> = {
-  CONFIRMED: "bg-emerald-100 text-emerald-800",
-  PENDING: "bg-amber-100 text-amber-900",
-  FAILED: "bg-red-100 text-red-900",
-};
+const filters = [
+  { value: "", label: "All" },
+  { value: "VERIFICATION_STATUS_MISMATCH", label: "Security events" },
+  { value: "INSTITUTION_VERIFIED", label: "Verified" },
+  { value: "INSTITUTION_UNVERIFIED", label: "Unverified" },
+  { value: "ISSUER_GRANTED", label: "Access granted" },
+  { value: "ISSUER_REVOKED", label: "Access revoked" },
+];
+
+const outcomes = { CONFIRMED: "confirmed", PENDING: "pending", FAILED: "failed" } as const;
+
+const columns: Column<AdminAuditLogEntry>[] = [
+  {
+    id: "when", header: "When", className: "md:whitespace-nowrap",
+    cell: (entry) => <span className="max-md:text-code max-md:text-neutral-700"><span className="md:block">{formatDayShort(entry.createdAt)}</span><span className="md:hidden">, </span><span className="md:font-mono md:text-code md:text-neutral-700">{formatTime(entry.createdAt)}</span></span>,
+  },
+  {
+    id: "action", header: "Action",
+    cell: (entry) => entry.system
+      ? <span className="inline-flex items-center gap-2 text-[17px]/6 font-semibold text-danger-900"><ShieldAlert aria-hidden="true" className="size-[18px] shrink-0 text-danger-700" />{actionLabels[entry.action] ?? entry.action}</span>
+      : <span className="text-[17px]/6 font-semibold">{actionLabels[entry.action] ?? entry.action}</span>,
+  },
+  { id: "institution", header: "Institution", className: "wrap-anywhere", cell: (entry) => entry.institution?.name ?? "Unknown institution" },
+  { id: "by", header: "By", className: "break-all", cell: (entry) => entry.system ? <span className="font-semibold">The system</span> : <span className="font-mono text-code text-neutral-700">{entry.adminEmail ?? "Unknown"}</span> },
+  { id: "details", header: "Details", cell: (entry) => entry.system ? <SecurityDetails entry={entry} /> : <AuditDetails entry={entry} /> },
+];
+
+const securityProps = (entry: AdminAuditLogEntry): Record<`data-${string}`, string> => (entry.system ? { "data-security-entry": "" } : {});
 
 export function AdminAuditLog() {
   const [entries, setEntries] = useState<AdminAuditLogEntry[]>([]);
   const [actionFilter, setActionFilter] = useState("");
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -38,14 +71,14 @@ export function AdminAuditLog() {
       .then((response) => {
         if (!active) return;
         setEntries(response.auditLogs);
-        setTotalPages(Math.max(response.pagination.totalPages, 1));
+        setTotal(response.pagination.total);
       })
       .catch((requestError: unknown) => {
         if (active) setError(requestError instanceof Error ? requestError.message : "The audit log could not be loaded.");
       })
       .finally(() => { if (active) setIsLoading(false); });
     return () => { active = false; };
-  }, [actionFilter, page]);
+  }, [actionFilter, attempt, page]);
 
   function startLoading() {
     setIsLoading(true);
@@ -64,78 +97,28 @@ export function AdminAuditLog() {
   }
 
   return (
-    <section>
-      <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Platform administration</p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-950">Audit log</h1>
-        <p className="mt-2 text-slate-600">Every administrator action and security alert, most recent first.</p>
-      </div>
-
-      <label className="mt-6 block max-w-xs text-sm font-medium text-slate-700" htmlFor="audit-action">
-        Action
-        <select className="field" id="audit-action" onChange={(event) => changeAction(event.target.value)} value={actionFilter}>
-          <option value="">All actions</option>
-          {Object.entries(actionLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-      </label>
-
-      {error && <p className="mt-6 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{error}</p>}
-      {isLoading ? (
-        <p className="mt-6 text-sm text-slate-600">Loading audit log...</p>
-      ) : error ? null : entries.length === 0 ? (
-        <p className="mt-6 rounded-md bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200">
-          {actionFilter ? "No actions match this filter." : "No admin actions or security alerts recorded yet."}
-        </p>
-      ) : (
-        <>
-          <div className="mt-6 overflow-x-auto rounded-md border border-slate-200 bg-white">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-600">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Time</th>
-                  <th className="px-4 py-3 font-semibold">Admin</th>
-                  <th className="px-4 py-3 font-semibold">Action</th>
-                  <th className="px-4 py-3 font-semibold">Institution</th>
-                  <th className="px-4 py-3 font-semibold">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {entries.map((entry) => entry.system ? (
-                  // A security alert the system recorded itself: set apart from administrator actions.
-                  <tr className="bg-red-50 align-top" data-security-entry="" key={entry.id}>
-                    <td className="whitespace-nowrap border-l-4 border-red-600 px-4 py-3 text-red-900">{formatDateTime(entry.createdAt)}</td>
-                    <td className="px-4 py-3 italic text-red-900">System</td>
-                    <td className="whitespace-nowrap px-4 py-3">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-xs font-semibold text-white">
-                        <ShieldAlert aria-hidden="true" className="size-3.5" />
-                        {actionLabels[entry.action] ?? entry.action}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-red-950">{entry.institution?.name ?? "—"}</td>
-                    <td className="px-4 py-3 text-red-950"><SecurityDetails entry={entry} /></td>
-                  </tr>
-                ) : (
-                  <tr className="align-top" key={entry.id}>
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDateTime(entry.createdAt)}</td>
-                    <td className="break-all px-4 py-3 text-slate-700">{entry.adminEmail ?? "Unknown"}</td>
-                    <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-900">{actionLabels[entry.action] ?? entry.action}</td>
-                    <td className="px-4 py-3 text-slate-700">{entry.institution?.name ?? "Unknown institution"}</td>
-                    <td className="px-4 py-3 text-slate-700"><AuditDetails entry={entry} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="mt-4 flex items-center justify-between gap-4 text-sm text-slate-600">
-            <span>Page {page} of {totalPages}</span>
-            <div className="flex gap-2">
-              <button className="rounded-md border border-slate-300 px-3 py-2 font-medium hover:bg-white disabled:opacity-50" disabled={page <= 1} onClick={() => changePage(page - 1)} type="button">Previous</button>
-              <button className="rounded-md border border-slate-300 px-3 py-2 font-medium hover:bg-white disabled:opacity-50" disabled={page >= totalPages} onClick={() => changePage(page + 1)} type="button">Next</button>
-            </div>
-          </div>
-        </>
-      )}
-    </section>
+    <div className="flex flex-col gap-8">
+      <PageHeader description="Every administrator action and system security event, newest first. Times are Mauritius time (MUT, UTC+4)." lines={["Who did what,", <>and <Accent>when.</Accent></>]} />
+      <Block>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-4 pb-6">
+          <FilterChips label="Action" onChange={changeAction} options={filters} value={actionFilter} />
+          <p className="mono-label text-neutral-600" role="status">{isLoading ? "Loading…" : error ? "" : formatCount(total, "entry", "entries")}</p>
+        </div>
+        {error ? (
+          <ErrorState onRetry={() => { startLoading(); setAttempt((current) => current + 1); }} title="The audit log could not be loaded">{error}</ErrorState>
+        ) : !isLoading && entries.length === 0 ? (
+          <EmptyState action={actionFilter && <Button onClick={() => changeAction("")}>Show all</Button>} className="border-y border-line" drawing={actionFilter ? "search" : "inbox"} title={actionFilter === "VERIFICATION_STATUS_MISMATCH" ? "No security events" : actionFilter ? "No such actions yet" : "Nothing recorded yet"}>
+            {!actionFilter && "Administrator actions and security events are listed here."}
+          </EmptyState>
+        ) : (
+          <>
+            {/* A security event that the system recorded itself is set apart from administrator actions. */}
+            <DataTable caption="Audit log, newest first" columns={columns} loading={isLoading} minWidth={940} rowKey={(entry) => entry.id} rowProps={securityProps} rows={entries} rowTone={(entry) => (entry.system ? "danger" : undefined)} />
+            {total > 0 && <Pagination disabled={isLoading} onPageChange={changePage} page={page} pageSize={PAGE_SIZE} total={total} />}
+          </>
+        )}
+      </Block>
+    </div>
   );
 }
 
@@ -144,11 +127,8 @@ function SecurityDetails({ entry }: { entry: AdminAuditLogEntry }) {
   const certificateUid = entry.certificate?.uid ?? entry.details.certificateUid ?? null;
   const databaseStatus = typeof entry.details.databaseStatus === "string" ? entry.details.databaseStatus : null;
   return (
-    <div className="space-y-1 text-xs">
-      <p>
-        <span className="font-semibold">Certificate </span>
-        <span className="break-all font-mono">{certificateUid ?? "unknown"}</span>
-      </p>
+    <div className="flex flex-col items-start gap-1 text-body-sm">
+      {certificateUid ? <ShortId value={certificateUid} what="certificate ID" /> : <span>Unknown certificate</span>}
       <p>
         Database: {databaseStatus ? databaseStatus.charAt(0) + databaseStatus.slice(1).toLowerCase() : "unknown"}
         {" · "}
@@ -160,21 +140,19 @@ function SecurityDetails({ entry }: { entry: AdminAuditLogEntry }) {
 
 function AuditDetails({ entry }: { entry: AdminAuditLogEntry }) {
   const { outcome, transactionHash, failure } = entry.details;
-  if (!outcome && !transactionHash) return <span className="text-slate-400">—</span>;
+  if (!outcome && !transactionHash) return <span className="text-neutral-600 max-md:hidden">—</span>;
 
   return (
-    <div className="space-y-1">
-      {typeof outcome === "string" && (
-        <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${outcomeClasses[outcome] ?? "bg-slate-100 text-slate-700"}`}>
-          {outcome.charAt(0) + outcome.slice(1).toLowerCase()}
-        </span>
-      )}
+    <div className="flex flex-col items-start gap-1.5">
+      {typeof outcome === "string" && (Object.hasOwn(outcomes, outcome)
+        ? <StatusPill set="onChain" value={outcomes[outcome as keyof typeof outcomes]} />
+        : <span>{outcome.charAt(0) + outcome.slice(1).toLowerCase()}</span>)}
       {typeof transactionHash === "string" && transactionHash && (
-        <a className="block font-mono text-xs font-semibold text-teal-700 underline" href={`${EXPLORER_TX_URL}${transactionHash}`} rel="noreferrer" target="_blank" title={transactionHash}>
-          {`${transactionHash.slice(0, 10)}…${transactionHash.slice(-6)}`}
+        <a className="text-link rounded-sm font-mono text-code font-semibold" href={`${EXPLORER_TX_URL}${transactionHash}`} rel="noreferrer" target="_blank" title={transactionHash}>
+          {shortenMiddle(transactionHash, 10, 6)}<span className="sr-only"> (transaction, opens in a new tab)</span>
         </a>
       )}
-      {typeof failure === "string" && failure && <p className="text-xs text-red-800">{failure}</p>}
+      {typeof failure === "string" && failure && <p className="text-code text-danger-700">{failure}</p>}
     </div>
   );
 }
