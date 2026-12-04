@@ -39,7 +39,7 @@ export default function RegisterEmployerPage() {
         doneNext={(
           <>
             <p className="text-[17px]/[26px] text-neutral-700"><strong className="font-semibold text-neutral-900">Your account is ready.</strong> Sign in to check certificates one at a time, or up to 100 at once, and to keep a record of every check.</p>
-            <ButtonLink className="max-sm:w-full" href="/login" size="lg" variant="navy">Sign in</ButtonLink>
+            <ButtonLink className="max-sm:w-full" href="/login" size="lg" variant="primary">Sign in</ButtonLink>
           </>
         )}
         doneTop={<RegisteredMark>Account created</RegisteredMark>}

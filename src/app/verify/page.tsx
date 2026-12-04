@@ -21,7 +21,7 @@ export default function VerifyPage() {
     <div className={clsx(publicSerif.variable, "flex min-h-dvh flex-col bg-parchment")}>
       <PublicHeader current="verify" />
       <main className="flex-1">
-        <div className="relative overflow-hidden bg-navy text-white on-navy">
+        <div className="relative overflow-hidden bg-charcoal text-white on-charcoal">
           <Guilloche className="absolute -top-[260px] left-1/2 size-[560px] max-w-none -translate-x-1/2 md:-top-[300px] md:size-[900px]" opacity={0.4} />
           <div className="relative mx-auto flex max-w-[880px] flex-col items-center gap-2.5 px-5 pt-8 pb-24 text-center md:gap-[18px] md:px-8 md:pt-[88px] md:pb-[150px]">
             <p className="eyebrow-public text-brass-light">Free · No account<span className="max-md:hidden"> · Instant</span></p>

@@ -24,10 +24,10 @@ const scales: { name: string; use: string; steps: string[] }[] = [
 ];
 
 const publicAccents = [
-  ["navy", "Hero bands, side panels"],
+  ["charcoal", "Header and hero of public pages, sidebar, primary buttons"], ["charcoal-800", "Hover, raised surfaces on charcoal"], ["paper", "Every page"], ["paper-2", "Alternate sections"], ["line", "Rules"],
   ["brass", "Rules, borders, guilloche. Never text."],
   ["brass-deep", "Large numerals on parchment, from 24 px"],
-  ["brass-light", "Text on navy (8.5 : 1)"],
+  ["brass-light", "Text on charcoal (8.5 : 1)"],
   ["brass-dark", "Small labels on parchment and white"],
   ["parchment", "Public page background"],
 ];
@@ -58,12 +58,12 @@ const layers = ["sticky 10", "sidebar 20", "dropdown 30", "drawer 40", "dialog 5
 export function Foundations() {
   return (
     <>
-      <Specimen id="logo" note="One component, inline SVG, no font loaded. Horizontal at least 120 px wide, the mark at least 20 px, the tile down to 16 px. White only on navy. Never recolour it: green, red and amber mean verdicts." title="Logo">
+      <Specimen id="logo" note="One component, inline SVG, no font loaded. Horizontal at least 120 px wide, the mark at least 20 px, the tile down to 16 px. White only on charcoal. Never recolour it: green, red and amber mean verdicts." title="Logo">
         <div className="grid items-center gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex h-28 items-center justify-center rounded-lg border border-neutral-100 bg-white"><Logo className="h-7 w-auto" /></div>
           <div className="flex h-28 items-center justify-center rounded-lg border border-neutral-100 bg-white"><Logo className="w-40" variant="stacked" /></div>
           <div className="flex h-28 items-center justify-center gap-5 rounded-lg border border-neutral-100 bg-white"><Logo className="size-10" variant="mark" /><Logo className="size-10" tone="ink" variant="mark" /><Logo className="size-10" variant="tile" /><Logo className="size-4" variant="tile" /></div>
-          <div className="flex h-28 items-center justify-center rounded-lg bg-navy"><Logo className="h-7 w-auto" tone="white" /></div>
+          <div className="flex h-28 items-center justify-center rounded-lg bg-charcoal"><Logo className="h-7 w-auto" tone="reversed" /></div>
         </div>
       </Specimen>
 

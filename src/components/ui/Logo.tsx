@@ -1,11 +1,14 @@
 import { MARK_CROSSBAR, MARK_TICK, NAME_HORIZONTAL, NAME_STACKED, TAGLINE_STACKED } from "@/components/ui/logoPaths";
 import { BRAND } from "@/lib/brand";
 
-type LogoTone = "brand" | "white" | "ink";
+type LogoTone = "brand" | "reversed" | "white" | "ink";
 
 const tones: Record<LogoTone, { mark: string; name: string; tagline: string; rule: string }> = {
-  brand: { mark: "var(--brand-700)", name: "var(--brand-900)", tagline: "var(--brand-700)", rule: "var(--brand-300)" },
-  white: { mark: "#ffffff", name: "#ffffff", tagline: "var(--brass-light)", rule: "var(--brass)" },
+  brand: { mark: "var(--charcoal)", name: "var(--charcoal)", tagline: "var(--brass-dark)", rule: "var(--brass)" },
+  /** On charcoal. */
+  reversed: { mark: "var(--brass-light)", name: "var(--paper)", tagline: "var(--brass-light)", rule: "var(--brass)" },
+  /** One colour, on any dark surface that is not ours. */
+  white: { mark: "#ffffff", name: "#ffffff", tagline: "#ffffff", rule: "#ffffff" },
   ink: { mark: "var(--neutral-900)", name: "var(--neutral-900)", tagline: "var(--neutral-900)", rule: "var(--neutral-900)" },
 };
 
@@ -13,7 +16,7 @@ const tones: Record<LogoTone, { mark: string; name: string; tagline: string; rul
  * The Testamur logo as inline SVG. Set its height (or width) with `className`; it always scales evenly.
  *
  * - `horizontal`: mark and name. At least 120 px wide.
- * - `stacked`: mark, name and "We testify", for formal places. White is for navy backgrounds only.
+ * - `stacked`: mark, name and "We testify", for formal places. Use `reversed` on charcoal.
  * - `mark`: the T alone. At least 20 px.
  * - `tile`: the app icon, down to 16 px. Ignores `tone`.
  *
@@ -32,8 +35,8 @@ export function Logo({ variant = "horizontal", tone = "brand", className, decora
   if (variant === "tile") {
     return (
       <svg className={className} viewBox="0 0 48 48" {...label}>
-        <rect fill="var(--brand-700)" height="48" rx="11" width="48" />
-        <g transform="translate(24 23.5) scale(0.66) translate(-24 -26)"><Mark colour="#ffffff" strokeWidth={5.5} /></g>
+        <rect fill="var(--charcoal)" height="48" rx="11" width="48" />
+        <g transform="translate(24 23.5) scale(0.66) translate(-24 -26)"><Mark colour="var(--brass-light)" strokeWidth={5.5} /></g>
       </svg>
     );
   }

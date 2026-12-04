@@ -173,7 +173,7 @@ test.describe("starting a check", () => {
     const state = await open(page, "/");
     const form = page.getByRole("search", { name: "Verify a certificate" });
     const input = form.getByLabel("Certificate ID");
-    await form.getByRole("button", { name: "Verify" }).click();
+    await form.getByRole("button", { name: "Check it" }).click();
     await expect(form.getByText("Enter a certificate ID to verify.")).toBeVisible();
     await expect(input).toBeFocused();
     await input.fill("CERT-7F3A");
@@ -365,9 +365,9 @@ test.describe("the sidebar", () => {
     expect(await saved(page)).toBeNull();
   });
 
-  const NAVY = "rgb(24, 35, 88)";
+  const CHARCOAL = "rgb(21, 23, 28)";
   const BRASS_LIGHT = "rgb(217, 196, 155)";
-  const BLUE = "rgb(51, 70, 184)";
+  const DARK_RING = "rgb(46, 49, 56)";
   const background = (locator: Locator) => locator.evaluate((element) => getComputedStyle(element).backgroundColor);
   /** The focus ring of the focused element: its colour, and whether a scrolling parent cuts any of it off. */
   const focusRing = (page: Page) => page.evaluate(() => {
@@ -386,12 +386,12 @@ test.describe("the sidebar", () => {
   const brassRing = { style: "solid", width: "2px", offset: "2px", colour: BRASS_LIGHT, cutOff: false };
 
   for (const [form, width] of [["expanded", 1280], ["rail", 900]] as const) {
-    test(`navy, ${form}: every control inside has the whole brass focus ring; the white top bar keeps the blue one`, async ({ page }) => {
+    test(`charcoal, ${form}: every control inside has the whole brass focus ring; the white top bar keeps the dark one`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await open(page, "/institution/students", { role: "institution" });
       await page.locator("[data-student-row]").first().waitFor();
       await expect(sidebar(page)).toHaveAttribute("data-sidebar-state", form);
-      expect(await background(sidebar(page))).toBe(NAVY);
+      expect(await background(sidebar(page))).toBe(CHARCOAL);
       expect(await background(page.getByRole("banner"))).toBe("rgb(255, 255, 255)");
 
       await page.keyboard.press("Tab");
@@ -405,21 +405,21 @@ test.describe("the sidebar", () => {
         expect(ring, name).toEqual(brassRing);
       }
       await page.keyboard.press("Tab");
-      expect(await focusRing(page)).toMatchObject({ name: expect.stringMatching(/^Notifications/), colour: BLUE });
+      expect(await focusRing(page)).toMatchObject({ name: expect.stringMatching(/^Notifications/), colour: DARK_RING });
 
-      // The current page: white on a lighter navy, with a brass icon, and said to screen readers.
+      // The current page: white on a lighter charcoal, with a brass icon, and said to screen readers.
       const current = sidebar(page).locator("[aria-current=page]");
       await expect(current).toHaveCount(1);
       await expect(current.locator("svg")).toHaveCSS("color", BRASS_LIGHT);
     });
   }
 
-  test("the phone drawer is navy too, with the brass focus ring on every control", async ({ page }) => {
+  test("the phone drawer is charcoal too, with the brass focus ring on every control", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await open(page, "/staff/students", { role: "institution_staff" });
     await page.getByRole("button", { name: "Open menu" }).click();
     const menu = page.getByRole("dialog", { name: "Staff navigation" });
-    expect(await background(menu)).toBe(NAVY);
+    expect(await background(menu)).toBe(CHARCOAL);
     for (const expected of ["Students", "My account", "Sign out"]) {
       await page.keyboard.press("Tab");
       const { name, ...ring } = await focusRing(page);

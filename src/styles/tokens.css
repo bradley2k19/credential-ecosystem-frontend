@@ -8,26 +8,26 @@
 :root {
   /* Neutral */
   --neutral-0: #ffffff;
-  --neutral-25: #f8f9fb; /* app background, table headers */
-  --neutral-50: #f2f4f7;
-  --neutral-100: #e6e9ef; /* card borders, dividers */
-  --neutral-200: #d3d8e1; /* secondary button borders */
-  --neutral-300: #b3bbc8; /* input borders */
-  --neutral-500: #6a7385; /* lightest text allowed: 4.7:1 on white */
-  --neutral-600: #4c5566; /* secondary text */
-  --neutral-700: #363e4d; /* body text on tints */
-  --neutral-900: #141a26; /* primary text, ink */
+  --neutral-25: #f3eee4;
+  --neutral-50: #eae3d5;
+  --neutral-100: #e0d8c8;
+  --neutral-200: #cfc5b2;
+  --neutral-300: #b5aa94;
+  --neutral-500: #66604f;
+  --neutral-600: #5a554b;
+  --neutral-700: #3a3a3f;
+  --neutral-900: #15171c;
 
-  /* Brand: registry blue */
-  --brand-50: #eef1fc;
-  --brand-100: #dce2f8;
-  --brand-200: #b9c4f0;
-  --brand-300: #8c9be3;
-  --brand-500: #4a5fd0;
-  --brand-600: #3346b8; /* focus ring */
-  --brand-700: #283a9c; /* primary buttons, links, logo mark */
-  --brand-800: #1f2e7a; /* hover */
-  --brand-900: #182358; /* logo name */
+  /* Brand: charcoal, with warm tints */
+  --brand-50: #f0eadf;
+  --brand-100: #e3d9c4;
+  --brand-200: #cdbf9f;
+  --brand-300: #a08a62;
+  --brand-500: #5a554b;
+  --brand-600: #2e3138;
+  --brand-700: #15171c;
+  --brand-800: #2e3138;
+  --brand-900: #15171c;
 
   /* Success: Valid, Active, Confirmed */
   --success-50: #ebf7ef;
@@ -52,20 +52,27 @@
   --danger-700: #a3231f;
   --danger-900: #6b1210;
 
-  /* Public marketing pages (ADDENDUM section 4) and the app sidebar. Never on a verification result or a page. */
-  --navy: #182358;
-  --brass: #b08d57; /* decoration only, never text below 24 px */
-  --brass-deep: #a7844e; /* large numerals on parchment: 3.1:1, where brass has 2.7:1 */
-  --brass-light: #d9c49b; /* text on navy */
-  --brass-dark: #7a5a2b; /* small text on parchment and white: 5.6:1 */
-  --parchment: #f6f1e6;
-  --parchment-line: #e3d9c4;
+  /* Direction D: charcoal, paper and brass (ADDENDUM section 8). Charcoal frames; work and verdicts sit on paper. */
+  --charcoal: #15171c; /* 15.5:1 on paper */
+  --charcoal-800: #2e3138; /* hover, raised surfaces on charcoal */
+  --paper: #f3eee4; /* every page */
+  --paper-2: #eae3d5; /* alternate sections */
+  --line: #cfc5b2; /* rules */
+  --on-charcoal: #f3eee4;
+  --on-charcoal-muted: #c9c1b1;
+  --brass: #b08d57; /* lines, decoration, buttons and large text on charcoal. Never text on paper (2.7:1) */
+  --brass-deep: #9a7841; /* the accent word and large numerals on paper: 3.4:1, and 3.1:1 on paper-2 */
+  --brass-light: #d9c49b; /* text, icons and the focus ring on charcoal: 10.5:1 */
+  --brass-dark: #7a5a2b; /* small labels on paper: 5.5:1 */
+  --navy: var(--charcoal); /* old name: do not use in new code */
+  --parchment: var(--paper);
+  --parchment-line: var(--line);
 
-  /* App sidebar, rail and phone drawer: navy (ADDENDUM section 4b). The top bar and the rest of the app stay light. */
-  --sidebar-bg: var(--navy);
-  --sidebar-text: #dce2f8; /* 12:1 */
-  --sidebar-icon: #b9c4f0; /* also secondary lines and controls */
-  --sidebar-label: #8c9be3; /* group labels: 5.8:1 */
+  /* App sidebar, rail and phone drawer: charcoal (ADDENDUM section 8.3). The top bar and the rest of the app stay light. */
+  --sidebar-bg: var(--charcoal);
+  --sidebar-text: #e3d9c4;
+  --sidebar-icon: #cdbf9f;
+  --sidebar-label: #a08a62;
   --sidebar-active-bg: rgb(255 255 255 / 0.12);
   --sidebar-hover-bg: rgb(255 255 255 / 0.08);
   --sidebar-active-icon: var(--brass-light);
@@ -73,14 +80,14 @@
   --sidebar-divider: rgb(255 255 255 / 0.15);
   --sidebar-success: #9fd6b2; /* "Verified institution" */
   --sidebar-platform-bg: rgb(176 141 87 / 0.12); /* the administrator's identity card */
-  --sidebar-focus: var(--brass-light); /* the blue ring cannot be seen on navy */
+  --sidebar-focus: var(--brass-light); /* the dark ring cannot be seen on charcoal */
 
   /* Semantic aliases */
   --background: var(--neutral-25);
   --surface: var(--neutral-0);
   --foreground: var(--neutral-900);
   --focus: var(--brand-600);
-  --scrim: rgb(20 26 38 / 0.5); /* behind dialogs and drawers */
+  --scrim: rgb(21 23 28 / 0.5); /* behind dialogs and drawers */
 
   /* Radii */
   --corner-sm: 4px; /* badges inside text, checkboxes */
@@ -89,9 +96,9 @@
   --corner-xl: 14px; /* dialogs */
 
   /* Shadows */
-  --elevation-sm: 0 1px 2px rgb(20 26 38 / 0.05);
-  --elevation-md: 0 12px 32px rgb(20 26 38 / 0.14);
-  --elevation-lg: 0 24px 48px rgb(20 26 38 / 0.3);
+  --elevation-sm: 0 1px 2px rgb(21 23 28 / 0.05);
+  --elevation-md: 0 12px 32px rgb(21 23 28 / 0.14);
+  --elevation-lg: 0 24px 48px rgb(21 23 28 / 0.3);
 
   /* Layers: z-(--z-dropdown) and so on. Native dialogs sit in the browser's top layer, above all of these. */
   --z-base: 0;

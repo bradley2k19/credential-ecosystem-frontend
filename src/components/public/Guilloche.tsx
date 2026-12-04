@@ -13,7 +13,7 @@ function ring(rx: number, ry: number, count: number) {
 const PATTERN = ring(470, 150, 44) + ring(380, 120, 36) + ring(290, 96, 30) + ring(190, 70, 24);
 
 /**
- * The fine looping lines of a printed certificate, in brass on navy or parchment. Public marketing pages only, never near a
+ * The fine looping lines of a printed certificate, in brass on charcoal or parchment. Public marketing pages only, never near a
  * verification result. It is static inline SVG: no animation, filter or blend mode. Rendered on the server.
  */
 export function Guilloche({ className, opacity = 0.35 }: { className?: string; opacity?: number }) {

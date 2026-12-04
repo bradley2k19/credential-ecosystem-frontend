@@ -62,7 +62,7 @@ export function StudentCertificateDetail({ certificateId }: { certificateId: str
 
   return (
     <div className="flex flex-col gap-5">
-      <Link className="-ml-1 inline-flex min-h-8 items-center gap-1 self-start rounded-sm pr-2 text-body-sm font-semibold text-brand-700 hover:text-brand-800 hover:underline max-md:min-h-11" href="/student/dashboard"><ChevronLeft aria-hidden="true" className="size-[18px]" />My certificates</Link>
+      <Link className="-ml-1 inline-flex min-h-8 items-center gap-1 self-start rounded-sm pr-2 text-body-sm font-semibold text-link max-md:min-h-11" href="/student/dashboard"><ChevronLeft aria-hidden="true" className="size-[18px]" />My certificates</Link>
       {error ? (
         <ErrorState onRetry={() => { setError(""); setAttempt((current) => current + 1); }} title="This certificate could not be loaded">{error}</ErrorState>
       ) : loaded ? (

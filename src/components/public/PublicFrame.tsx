@@ -8,7 +8,7 @@ import { BRAND } from "@/lib/brand";
 
 /**
  * The quiet frame of the public verification pages: no sidebar, no session needed, so anyone who scans a QR code can use
- * them. No navy, brass or guilloche here, so nothing competes with a verdict. Rendered on the server.
+ * them. No charcoal, brass or guilloche here, so nothing competes with a verdict. Rendered on the server.
  */
 export function PublicFrame({ children }: { children: ReactNode }) {
   return (

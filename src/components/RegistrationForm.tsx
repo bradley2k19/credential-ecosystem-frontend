@@ -107,7 +107,7 @@ export function RegistrationForm({ type, groups, declaration, submitLabel, doneT
       ))}
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-neutral-100 pt-5">
         <p className="max-w-[340px] flex-1 basis-56 text-code text-neutral-600">{declaration}</p>
-        <Button className="max-sm:w-full" loading={isSubmitting} loadingText="Creating your account…" size="xl" type="submit" variant="navy">{submitLabel}</Button>
+        <Button className="max-sm:w-full" loading={isSubmitting} loadingText="Creating your account…" size="xl" type="submit" variant="primary">{submitLabel}</Button>
       </div>
     </form>
   );

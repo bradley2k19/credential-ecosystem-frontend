@@ -13,9 +13,9 @@ export default function ChangePasswordLayout({ children }: { children: ReactNode
   return (
     <div className={clsx(publicSerif.variable, "relative flex min-h-dvh flex-col overflow-hidden bg-parchment")}>
       <Guilloche className="absolute -right-[300px] -bottom-[300px] size-[760px] max-w-none max-md:hidden" opacity={0.3} />
-      <header className="relative bg-navy text-white on-navy">
+      <header className="relative bg-charcoal text-white on-charcoal">
         <div className="public-column flex h-16 items-center justify-between gap-4">
-          <Logo className="h-5 w-auto shrink-0 md:h-[22px]" tone="white" />
+          <Logo className="h-5 w-auto shrink-0 md:h-[22px]" tone="reversed" />
           <SignedInAs />
         </div>
       </header>

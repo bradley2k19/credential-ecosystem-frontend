@@ -48,7 +48,13 @@
   --color-danger-700: var(--danger-700);
   --color-danger-900: var(--danger-900);
 
-  --color-navy: var(--navy);
+  --color-charcoal: var(--charcoal);
+  --color-charcoal-800: var(--charcoal-800);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-line: var(--line);
+  --color-on-charcoal: var(--on-charcoal);
+  --color-on-charcoal-muted: var(--on-charcoal-muted);
   --color-brass: var(--brass);
   --color-brass-deep: var(--brass-deep);
   --color-brass-light: var(--brass-light);
@@ -73,9 +79,25 @@
   --color-scrim: var(--scrim);
 
   /*
-   * Bridge for pages that are not migrated yet: their teal accent becomes the brand blue, so the app does not show
-   * two accents during the redesign. Remove in the final pass, when no teal-* class is left.
+   * Bridge for pages that are not migrated yet: their teal accent becomes charcoal, their cool greys the warm ones,
+   * and their light blue (pending) the amber of that status. Remove in the final pass, when no such class is left.
    */
+  --color-slate-50: var(--neutral-25);
+  --color-slate-100: var(--neutral-50);
+  --color-slate-200: var(--neutral-100);
+  --color-slate-300: var(--neutral-300);
+  --color-slate-400: var(--neutral-500);
+  --color-slate-500: var(--neutral-500);
+  --color-slate-600: var(--neutral-600);
+  --color-slate-700: var(--neutral-700);
+  --color-slate-800: var(--neutral-900);
+  --color-slate-900: var(--neutral-900);
+  --color-slate-950: var(--neutral-900);
+  --color-sky-50: var(--warning-50);
+  --color-sky-100: var(--warning-100);
+  --color-sky-200: var(--warning-300);
+  --color-sky-900: var(--warning-900);
+  --color-sky-950: var(--warning-900);
   --color-teal-50: var(--brand-50);
   --color-teal-100: var(--brand-100);
   --color-teal-200: var(--brand-100);
@@ -138,6 +160,12 @@
 }
 
 @layer base {
+  /* Links on pages that are not migrated yet: charcoal alone would not tell them from the text. */
+  a[class*="text-teal-"]:not([class*="border"], [class*="rounded-md"]) {
+    text-decoration: underline 2px var(--brass);
+    text-underline-offset: 4px;
+  }
+
   :root {
     color-scheme: light;
   }
@@ -182,18 +210,20 @@
 /* A link inside running text: always underlined. */
 @utility text-link {
   color: var(--brand-700);
-  text-decoration-line: underline;
-  text-underline-offset: 3px;
+  text-decoration: underline;
+  text-decoration-color: var(--brass);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
   &:hover {
-    color: var(--brand-800);
+    text-decoration-thickness: 3px;
   }
 }
 
 /*
- * On a navy area: everything inside gets the brass focus ring, because the usual blue one cannot be seen there, and a
+ * On a charcoal area: everything inside gets the brass focus ring, because the usual dark one cannot be seen there, and a
  * scroll bar that fits. Put it on the container, not on each control.
  */
-@utility on-navy {
+@utility on-charcoal {
   --focus: var(--sidebar-focus);
   scrollbar-color: var(--sidebar-icon) transparent;
 }
@@ -208,7 +238,7 @@
   color: var(--neutral-600);
 }
 
-/* The wide-set label of the public marketing pages. Add text-brass-light on navy, text-brass-dark elsewhere. */
+/* The wide-set label of the public marketing pages. Add text-brass-light on charcoal, text-brass-dark elsewhere. */
 @utility eyebrow-public {
   font-size: 12px;
   line-height: 16px;
@@ -225,6 +255,17 @@
   padding-inline: 1rem;
   @media (width >= 48rem) {
     padding-inline: 2rem;
+  }
+}
+
+/* The wider content width of the home page and the verification result. */
+@utility display-column {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 3rem;
   }
 }
 

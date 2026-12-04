@@ -1,0 +1,249 @@
+/*
+ * Display type and motion of the home page and the verification result (ADDENDUM sections 8.4 to 8.6).
+ *
+ * Motion rules: CSS only; transform, opacity and clip-path only; everything inside `prefers-reduced-motion: no-preference`,
+ * so it is all off for anybody who asks for less; scroll effects also inside `@supports (animation-timeline: view())`. Without
+ * them every element is in its final place: nothing is hidden by a rule outside those blocks.
+ */
+
+/* ----- Type ----- */
+.heavy {
+  font-family: var(--font-display-sans), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.accent {
+  font-family: var(--font-display-italic), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.label {
+  font-family: var(--font-display-label), ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+/* One line of a headline in its mask. The padding keeps descenders out of the mask's edge. */
+.line,
+.scrollLine {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+.line > span,
+.scrollLine > span {
+  display: inline-block;
+}
+
+/* ----- Drawn lines, complete without any animation ----- */
+.rail {
+  position: relative;
+}
+.rail::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: -24px;
+  width: 3px;
+  background: var(--brass);
+  transform-origin: top;
+}
+.rule {
+  position: relative;
+}
+.rule::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -1px;
+  height: 1.5px;
+  background: var(--charcoal);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+@media (width < 48rem) {
+  .rail::before {
+    left: -12px;
+    width: 2px;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(112%);
+  }
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes settleIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(1deg);
+  }
+}
+@keyframes growX {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes growY {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes pin {
+  from {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.12);
+  }
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.7) rotate(-22deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-9deg);
+  }
+}
+@keyframes typeIn {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0.35;
+    transform: translateY(-60px);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateY(-110px) rotate(-3deg);
+  }
+}
+@keyframes pass {
+  to {
+    transform: translateX(-18%);
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(50deg);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* ----- On load. `--wait` delays one element. ----- */
+@media (prefers-reduced-motion: no-preference) {
+  .line > span {
+    animation: rise 0.9s cubic-bezier(0.2, 0.7, 0, 1) var(--wait, 0s) backwards;
+  }
+  .fade {
+    animation: fadeUp 0.8s cubic-bezier(0.2, 0.7, 0, 1) var(--wait, 0s) backwards;
+  }
+  .sheet {
+    animation: settleIn 0.9s cubic-bezier(0.2, 0.7, 0, 1) 0.25s backwards;
+  }
+  .draw {
+    animation: growX 0.7s cubic-bezier(0.2, 0.7, 0, 1) var(--wait, 0s) backwards;
+  }
+  .pin {
+    animation: pin 0.5s cubic-bezier(0.2, 0.7, 0, 1) var(--wait, 0s) backwards;
+  }
+  .stamp {
+    animation: stamp 0.7s cubic-bezier(0.2, 0.7, 0, 1) 0.4s backwards;
+  }
+}
+
+/* ----- On scroll (home page only) ----- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scrollLine {
+      view-timeline: --line block;
+    }
+    .scrollLine > span {
+      animation: rise linear backwards;
+      animation-timeline: --line;
+      animation-range: entry 0% cover 35%;
+    }
+    .typed {
+      animation: typeIn linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 25%;
+    }
+    .reveal {
+      animation: fadeUp linear backwards;
+      animation-timeline: view();
+      animation-range: entry var(--from, 0%) cover 28%;
+    }
+    .number {
+      animation: slideIn linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    .rail::before {
+      animation: growY linear backwards;
+      animation-timeline: view();
+      animation-range: cover 15% cover 75%;
+    }
+    .rule::before {
+      animation: growX linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    .leave {
+      animation: leave linear forwards;
+      animation-timeline: view();
+      animation-range: exit 35% exit 100%;
+    }
+    .drift {
+      animation: drift linear forwards;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    .pass {
+      animation: pass linear both;
+      animation-timeline: view();
+    }
+    .turn {
+      animation: turn linear both;
+      animation-timeline: view();
+    }
+    .settle {
+      animation: settle linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+}

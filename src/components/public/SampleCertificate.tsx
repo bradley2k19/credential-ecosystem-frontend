@@ -1,8 +1,10 @@
 /** Drawings of a certificate for the public pages. Decoration, with made-up names. Rendered on the server. */
 
 // The colours of this imaginary university's certificate, not of the product.
-const FRAME = "#7a1f3d";
-const INK = "#2b1b12";
+export const SAMPLE_FRAME = "#7a1f3d";
+export const SAMPLE_INK = "#2b1b12";
+const FRAME = SAMPLE_FRAME;
+const INK = SAMPLE_INK;
 
 /** Something that looks like a QR code and is not one: the three corner squares, and modules from a fixed rule. */
 const QR_SIZE = 25;
@@ -17,38 +19,8 @@ const QR_PATH = (() => {
   return path;
 })();
 
-function QrDrawing({ x, y, size }: { x: number; y: number; size: number }) {
+export function QrDrawing({ x, y, size }: { x: number; y: number; size: number }) {
   return <path d={QR_PATH} fill={INK} fillRule="evenodd" transform={`translate(${x} ${y}) scale(${size / QR_SIZE})`} />;
-}
-
-/** The home page's certificate with the green seal of a valid result on it. */
-export function SampleCertificate({ className }: { className?: string }) {
-  return (
-    <div aria-hidden="true" className={className}>
-      <svg className="h-auto w-full -rotate-3 overflow-visible" fontFamily="Georgia, serif" textAnchor="middle" viewBox="0 0 500 354">
-        <rect fill="#000" fillOpacity="0.22" height="354" width="500" x="6" y="14" />
-        <rect fill="var(--parchment)" height="354" width="500" />
-        <path d="M17.5 17.5h465v319h-465z" fill="none" stroke={FRAME} strokeWidth="3" />
-        <path d="M26.5 26.5h447v301h-447z" fill="none" stroke={FRAME} />
-        <circle cx="250" cy="88" fill="none" r="20" stroke={FRAME} strokeWidth="2" />
-        <path d="m250 77 2.9 7 7.6.6-5.8 4.9 1.8 7.4-6.5-4-6.5 4 1.8-7.4-5.8-4.9 7.6-.6z" fill={FRAME} />
-        <text fill={FRAME} fontSize="21" letterSpacing="2.1" x="250" y="136">EXAMPLE UNIVERSITY</text>
-        <text fill={INK} fontSize="11" x="250" y="158">This is to certify that</text>
-        <text fill={INK} fontSize="23" fontStyle="italic" x="250" y="187">Aisha Ramdin</text>
-        <text fill={INK} fontSize="11" x="250" y="208">has been awarded the degree of</text>
-        <text fill={INK} fontSize="18" fontWeight="bold" x="250" y="234">Bachelor of Science (Honours)</text>
-        <path d="M130 290h100M270 290h100" stroke={INK} />
-        <QrDrawing size={50} x={44} y={260} />
-        <g fontFamily="var(--font-source-sans), sans-serif" textAnchor="start" transform="translate(394 244) rotate(-12)">
-          <circle fill="#fff" fillOpacity="0.94" r="98" stroke="var(--success-700)" strokeWidth="5" />
-          <circle fill="none" r="58" stroke="var(--success-700)" strokeWidth="2" />
-          <path d="M-77 0a77 77 0 1 1 154 0a77 77 0 1 1 -154 0" fill="none" id="seal-ring" />
-          <text fill="var(--success-700)" fontSize="15" fontWeight="600"><textPath href="#seal-ring" textLength="478">VALID · MATCHES ITS PUBLIC RECORD · </textPath></text>
-          <path d="m-25 1 17 17 34-36" fill="none" stroke="var(--success-700)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="10" />
-        </g>
-      </svg>
-    </div>
-  );
 }
 
 /** The bottom of a certificate, with the ID beside the QR code marked. Real certificates print it exactly there. */

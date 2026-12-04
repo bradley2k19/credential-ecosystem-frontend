@@ -111,7 +111,7 @@ export function ChangePasswordForm({ onChanged, submitLabel = "Change password",
         loadingText={temporary ? "Saving…" : "Changing password…"}
         size={temporary ? "xl" : "md"}
         type="submit"
-        variant={temporary ? "navy" : "secondary"}
+        variant={temporary ? "primary" : "secondary"}
       >
         {submitLabel}
       </Button>

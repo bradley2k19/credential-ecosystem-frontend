@@ -201,7 +201,7 @@ export function QrScannerDialog({ onClose, onScan, title = "Scan the QR code" }:
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       ref={dialogRef}
     >
-      <div className="flex h-[60px] shrink-0 items-center justify-between bg-neutral-900 pr-2 pl-4 text-white on-navy">
+      <div className="flex h-[60px] shrink-0 items-center justify-between bg-neutral-900 pr-2 pl-4 text-white on-charcoal">
         <h2 className="text-h3" id={titleId}>{title}</h2>
         <IconButton className="text-white! hover:bg-white/10!" label="Close scanner" onClick={onClose}><X aria-hidden="true" /></IconButton>
       </div>

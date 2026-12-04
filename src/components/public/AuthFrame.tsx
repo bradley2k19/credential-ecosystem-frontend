@@ -8,7 +8,7 @@ import { Logo } from "@/components/ui/Logo";
 import { BRAND } from "@/lib/brand";
 
 /**
- * The page around signing in: the logo, and the form in the middle. With `panel`, a navy panel fills the other half from
+ * The page around signing in: the logo, and the form in the middle. With `panel`, a charcoal panel fills the other half from
  * 1024 px. Use it from a server component, so the artwork is not shipped as JavaScript.
  */
 export function AuthFrame({ panel, children }: { panel?: ReactNode; children: ReactNode }) {
@@ -21,7 +21,7 @@ export function AuthFrame({ panel, children }: { panel?: ReactNode; children: Re
         </main>
       </div>
       {/* Not an <aside>: the pages here have no sidebar, and it only repeats what the home page says. */}
-      {panel && <div className="relative hidden w-[47%] shrink-0 items-center justify-center overflow-hidden bg-navy px-12 py-14 text-white lg:flex">{panel}</div>}
+      {panel && <div className="relative hidden w-[47%] shrink-0 items-center justify-center overflow-hidden bg-charcoal px-12 py-14 text-white lg:flex">{panel}</div>}
     </div>
   );
 }
@@ -38,7 +38,7 @@ export function SignInPanel() {
     <>
       <Guilloche className="absolute top-1/2 left-1/2 size-[900px] max-w-none -translate-x-1/2 -translate-y-1/2" />
       <div className="relative flex max-w-[460px] flex-col items-center gap-7 text-center">
-        <div className="bg-navy px-8 py-6"><Logo className="w-[258px]" tone="white" variant="stacked" /></div>
+        <div className="bg-charcoal px-8 py-6"><Logo className="w-[258px]" tone="reversed" variant="stacked" /></div>
         <h2 className="font-serif text-[32px]/[40px] font-semibold">A certificate you can check yourself, in seconds.</h2>
         <ul className="flex flex-col items-center gap-3.5 text-[17px]/[25px] text-brand-100">
           {promises.map(([name, text]) => (

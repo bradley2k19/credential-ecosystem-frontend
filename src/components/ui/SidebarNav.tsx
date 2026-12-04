@@ -39,10 +39,10 @@ export interface ShellIdentity {
 }
 
 /**
- * Colours of a control on the navy sidebar, for IconButton and the like. The container carries `on-navy`, which makes
- * the focus ring brass: the usual blue one cannot be seen on navy.
+ * Colours of a control on the charcoal sidebar, for IconButton and the like. The container carries `on-charcoal`, which makes
+ * the focus ring brass: the usual dark one cannot be seen on charcoal.
  */
-export const onNavyControl = "text-sidebar-icon! hover:bg-sidebar-hover! hover:text-white!";
+export const onCharcoalControl = "text-sidebar-icon! hover:bg-sidebar-hover! hover:text-white!";
 
 function isActive(item: ShellNavItem, pathname: string) {
   return [item.href, ...(item.activeUnder ?? [])].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
@@ -60,8 +60,8 @@ function groupItems(items: ShellNavItem[]) {
 }
 
 /**
- * The navigation on navy: icons and labels (`expanded`), icons with tooltips (`rail`), or large rows for the phone
- * drawer (`touch`). Put it in a container with `bg-sidebar on-navy`.
+ * The navigation on charcoal: icons and labels (`expanded`), icons with tooltips (`rail`), or large rows for the phone
+ * drawer (`touch`). Put it in a container with `bg-sidebar on-charcoal`.
  */
 export function SidebarNav({ items, pathname, mode, label, className, onNavigate }: {
   items: ShellNavItem[];
@@ -93,7 +93,7 @@ function SidebarLink({ item, active, mode, onNavigate }: { item: ShellNavItem; a
   const rail = mode === "rail";
   const badge = item.badge && item.badge > 0 ? (item.badge > 99 ? "99+" : String(item.badge)) : "";
   const badgeText = badge ? `, ${badge} ${item.badgeLabel ?? "new"}` : "";
-  const badgeColours = item.badgeTone === "warning" ? "bg-warning-50 text-warning-700" : "bg-brass-light text-navy";
+  const badgeColours = item.badgeTone === "warning" ? "bg-warning-50 text-warning-700" : "bg-brass-light text-charcoal";
 
   const link = (
     <Link
@@ -126,7 +126,7 @@ function SidebarLink({ item, active, mode, onNavigate }: { item: ShellNavItem; a
   return rail ? <Tooltip label={`${item.label}${badgeText}`}>{link}</Tooltip> : link;
 }
 
-/** Whether white initials are readable on the organisation's colour (4.5:1 or more); otherwise the brand blue is used. */
+/** Whether white initials are readable on the organisation's colour (4.5:1 or more); otherwise the brand colour is used. */
 function isDark(colour: string) {
   const channels = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(colour)?.slice(1).map((hex) => {
     const value = Number.parseInt(hex, 16) / 255;
@@ -135,17 +135,17 @@ function isDark(colour: string) {
   return channels ? 1.05 / (0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2] + 0.05) >= 4.5 : false;
 }
 
-/** The identity card, on navy. */
+/** The identity card, on charcoal. */
 export function IdentityCard({ identity }: { identity: ShellIdentity }) {
   return (
     <div className={clsx("flex items-center gap-2.5 rounded-lg border p-2.5", identity.platform ? "border-brass bg-sidebar-platform" : "border-sidebar-border")} data-shell-identity="">
       {identity.logoPath ? (
         <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white"><AssetImage alt="" className="max-h-7 max-w-7 object-contain" path={identity.logoPath} /></span>
       ) : (
-        // The thin border keeps the square visible when the organisation's own colour is close to navy.
+        // The thin border keeps the square visible when the organisation's own colour is close to charcoal.
         <span
           aria-hidden="true"
-          className={clsx("flex size-8 shrink-0 items-center justify-center rounded-md text-code font-semibold", identity.platform ? "bg-brass text-navy" : "border border-sidebar-border bg-brand-700 text-white")}
+          className={clsx("flex size-8 shrink-0 items-center justify-center rounded-md text-code font-semibold", identity.platform ? "bg-brass text-charcoal" : "border border-sidebar-border bg-brand-700 text-white")}
           style={identity.colour && isDark(identity.colour) ? { backgroundColor: identity.colour } : undefined}
         >
           {initialsOf(identity.name)}

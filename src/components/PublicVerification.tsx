@@ -1,12 +1,12 @@
 "use client";
 
 import { RotateCw, Unlink } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { CheckedStrip, PublicVerdict } from "@/components/public/PublicVerdict";
 import { PublicVerifyForm } from "@/components/PublicVerifyForm";
 import { Button } from "@/components/ui/Button";
-import { ButtonLink } from "@/components/ui/ButtonLink";
 import { VerificationChecking } from "@/components/VerificationChecking";
-import { NoAnswer, VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
+import { NoAnswer, VerificationRequestError } from "@/components/VerificationResult";
 import { ApiError, verifyCertificate, type CertificateVerificationResult } from "@/lib/api";
 import { normaliseCertificateUid, validateCertificateUid } from "@/lib/verification";
 
@@ -61,46 +61,37 @@ export function PublicVerification({ certificateUid, method }: { certificateUid:
 
   if (invalidReason) {
     return (
-      <NoAnswer heading="h1" icon={Unlink} title="This link has no valid certificate ID">
-        <p className="text-[15px]/[22px] text-neutral-700">Nothing was checked, so <strong className="font-semibold">this tells you nothing about any certificate.</strong> Scan the QR code again, or enter the ID printed on the certificate.</p>
-        <div className="w-full text-left"><PublicVerifyForm /></div>
-      </NoAnswer>
+      <Centred>
+        <NoAnswer heading="h1" icon={Unlink} title="This link has no valid certificate ID">
+          <p className="text-[15px]/[22px] text-neutral-700">Nothing was checked, so <strong className="font-semibold">this tells you nothing about any certificate.</strong> Scan the QR code again, or enter the ID printed on the certificate.</p>
+          <div className="w-full text-left"><PublicVerifyForm /></div>
+        </NoAnswer>
+      </Centred>
     );
   }
 
   return (
     // One live region for the whole check, so the verdict is read out when it replaces "Checking".
     <div aria-live="polite">
+      <CheckedStrip checkedAt={state.status === "done" ? state.checkedAt : undefined} status={state.status === "loading" ? "Checking now" : "Not checked"} uid={uid} />
       {state.status === "loading" ? (
-        <VerificationChecking heading="h1" />
+        <Centred><VerificationChecking heading="h1" /></Centred>
       ) : state.status === "error" ? (
-        <VerificationRequestError checkedUid={uid} heading="h1" message={state.message} onRetry={handleRetry} rateLimited={state.rateLimited} retryAfterSeconds={state.retryAfterSeconds} />
+        <Centred><VerificationRequestError heading="h1" message={state.message} onRetry={handleRetry} rateLimited={state.rateLimited} retryAfterSeconds={state.retryAfterSeconds} /></Centred>
       ) : (
-        <div className="relative">
-          {(state.result.result === "valid" || state.result.result === "revoked") && (
-            <ButtonLink className="absolute top-0 right-0 max-md:hidden" href="/verify">Check another certificate</ButtonLink>
+        <PublicVerdict
+          actions={state.result.result === "not_found" ? (
+            <PublicVerifyForm initialUid={uid} onSameUid={handleRetry} />
+          ) : state.result.result === "pending-chain" && (
+            <Button className="self-start max-md:w-full" icon={<RotateCw aria-hidden="true" className="size-[18px]" />} onClick={handleRetry} size="lg" variant="primary">Check again</Button>
           )}
-          <VerificationResult
-            actions={state.result.result === "not_found" ? (
-              <PublicVerifyForm initialUid={uid} onSameUid={handleRetry} />
-            ) : state.result.result === "pending-chain" ? (
-              <>
-                <Button fullWidth icon={<RotateCw aria-hidden="true" className="size-[18px]" />} onClick={handleRetry} size="lg" variant="primary">Check again</Button>
-                <ButtonLink fullWidth href="/verify" size="lg">Check another certificate</ButtonLink>
-              </>
-            ) : state.result.result === "tampered" ? (
-              <ButtonLink fullWidth href="/verify" size="lg">Check another certificate</ButtonLink>
-            ) : undefined}
-            checkedAt={state.checkedAt}
-            checkedUid={uid}
-            heading="h1"
-            result={state.result}
-          />
-          {(state.result.result === "valid" || state.result.result === "revoked") && (
-            <ButtonLink className="mt-4 md:hidden" fullWidth href="/verify" size="lg">Check another certificate</ButtonLink>
-          )}
-        </div>
+          result={state.result}
+        />
       )}
     </div>
   );
+}
+
+function Centred({ children }: { children: ReactNode }) {
+  return <div className="display-column py-9 md:py-16">{children}</div>;
 }

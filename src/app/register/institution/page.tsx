@@ -42,7 +42,7 @@ export default function RegisterInstitutionPage() {
                 <li>install MetaMask, which you need to issue.</li>
               </ul>
             </div>
-            <ButtonLink className="max-sm:w-full" href="/login" size="lg" variant="navy">Sign in and set up</ButtonLink>
+            <ButtonLink className="max-sm:w-full" href="/login" size="lg" variant="primary">Sign in and set up</ButtonLink>
           </>
         )}
         doneTop={<RegisteredMark>Registration received</RegisteredMark>}

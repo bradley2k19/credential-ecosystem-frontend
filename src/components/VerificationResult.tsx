@@ -90,7 +90,7 @@ const verdicts: Record<VerificationOutcome, {
 };
 
 /**
- * One verification outcome: the public page, the employer's page and the bulk dialog all use it. It adapts to the width
+ * One verification outcome, on the employer's page and in the bulk dialog (the public page has PublicVerdict). It adapts to the width
  * of its container, not of the window. `heading` is the level of the verdict's title on the page around it; `actions`
  * go under the verdict (check again, another ID...).
  */
@@ -210,7 +210,7 @@ function NoDrawing({ children }: { children: ReactNode }) {
 }
 
 /** A revoked certificate's reason, and what the blockchain says about the revocation. */
-function Revocation({ result }: { result: CertificateVerificationResult }) {
+export function Revocation({ result }: { result: CertificateVerificationResult }) {
   return (
     <div className="flex flex-col gap-2.5 border-t border-danger-100 px-4 py-3.5 text-body-sm @3xl:px-6">
       <p><span className="text-neutral-600">Reason given by the issuer</span><span className="sr-only">: </span><span className="block font-semibold wrap-anywhere">{result.revokedReason || "No reason was given."}</span></p>

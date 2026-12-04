@@ -50,12 +50,12 @@ const identities: ShellIdentity[] = [
 
 export function NavigationSpecimen() {
   return (
-    <Specimen id="navigation" note="Navy in all three forms: the sidebar, the 64 px rail and the phone drawer. The top bar stays white. Brass marks only the current page and the focus ring. Put “bg-sidebar on-navy” on the container: it also makes every focus ring inside brass, because the blue one cannot be seen on navy." title="Navigation sidebar">
+    <Specimen id="navigation" note="Charcoal in all three forms: the sidebar, the 64 px rail and the phone drawer. The top bar stays white. Brass marks only the current page and the focus ring. Put “bg-sidebar on-charcoal” on the container: it also makes every focus ring inside brass, because the dark one cannot be seen on charcoal." title="Navigation sidebar">
       <div className="flex flex-wrap items-start gap-6">
-        <div className="flex w-(--sidebar-width) flex-col gap-2 rounded-lg bg-sidebar px-3 py-4 on-navy"><Logo className="mb-2 ml-2 h-[22px] w-auto self-start" tone="white" /><IdentityCard identity={identities[0]} /><SidebarNav items={navigation} label="Sample sidebar" mode="expanded" pathname="#navigation" /></div>
-        <div className="flex w-(--rail-width) flex-col items-center gap-2 rounded-lg bg-sidebar px-2 py-3 on-navy"><Logo className="size-8" tone="white" variant="mark" /><SidebarNav items={navigation} label="Sample rail" mode="rail" pathname="#navigation" /></div>
-        <div className="w-[300px] max-w-full rounded-lg bg-sidebar p-3 on-navy"><SidebarNav items={navigation} label="Sample phone menu" mode="touch" pathname="#navigation" /></div>
-        <div className="flex w-(--sidebar-width) flex-col gap-3 rounded-lg bg-sidebar p-3 on-navy">{identities.map((identity) => <IdentityCard identity={identity} key={identity.name} />)}</div>
+        <div className="flex w-(--sidebar-width) flex-col gap-2 rounded-lg bg-sidebar px-3 py-4 on-charcoal"><Logo className="mb-2 ml-2 h-[22px] w-auto self-start" tone="reversed" /><IdentityCard identity={identities[0]} /><SidebarNav items={navigation} label="Sample sidebar" mode="expanded" pathname="#navigation" /></div>
+        <div className="flex w-(--rail-width) flex-col items-center gap-2 rounded-lg bg-sidebar px-2 py-3 on-charcoal"><Logo className="size-8" tone="reversed" variant="mark" /><SidebarNav items={navigation} label="Sample rail" mode="rail" pathname="#navigation" /></div>
+        <div className="w-[300px] max-w-full rounded-lg bg-sidebar p-3 on-charcoal"><SidebarNav items={navigation} label="Sample phone menu" mode="touch" pathname="#navigation" /></div>
+        <div className="flex w-(--sidebar-width) flex-col gap-3 rounded-lg bg-sidebar p-3 on-charcoal">{identities.map((identity) => <IdentityCard identity={identity} key={identity.name} />)}</div>
       </div>
     </Specimen>
   );

@@ -9,8 +9,8 @@ import { BRAND } from "@/lib/brand";
 const numerals = ["I", "II", "III", "IV"];
 
 /**
- * The split page around a registration form: what it is for and what happens next on navy, the form on white. On phones
- * the navy part is only the header. Once the form is done (it then contains `data-registered`), the white side turns to
+ * The split page around a registration form: what it is for and what happens next on charcoal, the form on white. On phones
+ * the charcoal part is only the header. Once the form is done (it then contains `data-registered`), the white side turns to
  * parchment. Rendered on the server.
  */
 export function RegisterFrame({ eyebrow, promise, steps, title, intro, other, children }: {
@@ -26,9 +26,9 @@ export function RegisterFrame({ eyebrow, promise, steps, title, intro, other, ch
 }) {
   return (
     <div className={clsx(publicSerif.variable, "flex min-h-dvh flex-col bg-white lg:flex-row")}>
-      <div className="relative shrink-0 overflow-hidden bg-navy px-4 text-white on-navy lg:w-[42%] lg:max-w-[600px] lg:px-14 lg:pt-10 lg:pb-16">
+      <div className="relative shrink-0 overflow-hidden bg-charcoal px-4 text-white on-charcoal lg:w-[42%] lg:max-w-[600px] lg:px-14 lg:pt-10 lg:pb-16">
         <Guilloche className="absolute -bottom-[360px] -left-[330px] hidden size-[820px] max-w-none lg:block" opacity={0.32} />
-        <div className="relative flex h-[60px] items-center lg:h-auto"><Link aria-label={`${BRAND.name} home`} className="rounded-sm" href="/"><Logo className="h-5 w-auto lg:h-6" decorative tone="white" /></Link></div>
+        <div className="relative flex h-[60px] items-center lg:h-auto"><Link aria-label={`${BRAND.name} home`} className="rounded-sm" href="/"><Logo className="h-5 w-auto lg:h-6" decorative tone="reversed" /></Link></div>
         <div className="relative mt-14 hidden lg:block">
           <p className="eyebrow-public text-brass-light">{eyebrow}</p>
           <p className="mt-4 font-serif text-[clamp(36px,3.6vw,52px)]/[1.1] font-semibold">{promise}</p>
@@ -68,7 +68,7 @@ export function RegisteredMark({ children }: { children: ReactNode }) {
       <svg aria-hidden="true" fill="none" height="94" viewBox="0 0 94 94" width="94">
         <circle cx="47" cy="47" r="45" stroke="var(--brass)" strokeWidth="3" />
         <circle cx="47" cy="47" r="36" stroke="var(--brass)" />
-        <path d="m30 50 11 10 22-29" stroke="var(--navy)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="6" />
+        <path d="m30 50 11 10 22-29" stroke="var(--charcoal)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="6" />
       </svg>
       <p className="eyebrow-public text-brass-dark">{children}</p>
     </>

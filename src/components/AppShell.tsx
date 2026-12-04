@@ -8,7 +8,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNod
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { Logo } from "@/components/ui/Logo";
-import { IdentityCard, onNavyControl, SidebarNav, type ShellIdentity, type ShellNavItem } from "@/components/ui/SidebarNav";
+import { IdentityCard, onCharcoalControl, SidebarNav, type ShellIdentity, type ShellNavItem } from "@/components/ui/SidebarNav";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { BRAND } from "@/lib/brand";
 
@@ -87,8 +87,8 @@ const assumeWide = () => true;
 const noPreference = () => null;
 
 /**
- * The frame of every signed-in page: the navy sidebar (248 px, or a 64 px rail of icons with tooltips), the white top
- * bar, and on phones a navy drawer. Each role's layout supplies the identity card, the navigation and the tools.
+ * The frame of every signed-in page: the charcoal sidebar (248 px, or a 64 px rail of icons with tooltips), the white top
+ * bar, and on phones a charcoal drawer. Each role's layout supplies the identity card, the navigation and the tools.
  *
  * Which state the sidebar has:
  * 1. from 1024 px, the saved preference (expanded when there is none); toggling saves it;
@@ -138,17 +138,17 @@ export function AppShell({ identity, homeHref, navigationLabel, items, email, on
       <a className="sr-only rounded-md bg-white px-4 py-2 text-body-sm font-semibold text-brand-700 shadow-md focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-(--z-tooltip)" href="#main-content">Skip to the main content</a>
 
       <aside
-        className={clsx("sticky top-0 z-(--z-sidebar) hidden h-dvh shrink-0 flex-col overflow-x-hidden bg-sidebar on-navy transition-[width] duration-(--duration-base) ease-standard md:flex", expanded ? "w-(--sidebar-width)" : "w-(--rail-width)")}
+        className={clsx("sticky top-0 z-(--z-sidebar) hidden h-dvh shrink-0 flex-col overflow-x-hidden bg-sidebar on-charcoal transition-[width] duration-(--duration-base) ease-standard md:flex", expanded ? "w-(--sidebar-width)" : "w-(--rail-width)")}
         data-sidebar-state={expanded ? "expanded" : "rail"}
         id={sidebarId}
       >
         <div className={clsx("flex min-h-0 flex-1 flex-col", rail ? "items-center gap-1 px-2 py-3" : "gap-2 px-3 py-4")}>
           {rail ? (
-            <Link aria-label={`${BRAND.name} home`} className="mb-2 rounded-lg" href={homeHref}><Logo className="size-8" decorative tone="white" variant="mark" /></Link>
+            <Link aria-label={`${BRAND.name} home`} className="mb-2 rounded-lg" href={homeHref}><Logo className="size-8" decorative tone="reversed" variant="mark" /></Link>
           ) : (
             <div className="flex items-center justify-between pl-2">
-              <Link aria-label={`${BRAND.name} home`} className="rounded-sm" href={homeHref}><Logo className="h-[22px] w-auto" decorative tone="white" /></Link>
-              <IconButton aria-controls={sidebarId} aria-expanded className={onNavyControl} label="Collapse sidebar" onClick={toggleSidebar} size="sm"><PanelLeft aria-hidden="true" /></IconButton>
+              <Link aria-label={`${BRAND.name} home`} className="rounded-sm" href={homeHref}><Logo className="h-[22px] w-auto" decorative tone="reversed" /></Link>
+              <IconButton aria-controls={sidebarId} aria-expanded className={onCharcoalControl} label="Collapse sidebar" onClick={toggleSidebar} size="sm"><PanelLeft aria-hidden="true" /></IconButton>
             </div>
           )}
           {identity && !rail && <IdentityCard identity={identity} />}
@@ -158,7 +158,7 @@ export function AppShell({ identity, homeHref, navigationLabel, items, email, on
 
           {rail && (
             <Tooltip label="Expand sidebar">
-              <IconButton aria-controls={sidebarId} aria-expanded={false} className={onNavyControl} label="Expand sidebar" onClick={toggleSidebar}><PanelLeftOpen aria-hidden="true" /></IconButton>
+              <IconButton aria-controls={sidebarId} aria-expanded={false} className={onCharcoalControl} label="Expand sidebar" onClick={toggleSidebar}><PanelLeftOpen aria-hidden="true" /></IconButton>
             </Tooltip>
           )}
         </div>
@@ -173,7 +173,7 @@ export function AppShell({ identity, homeHref, navigationLabel, items, email, on
           <div className="flex items-center gap-2 md:ml-auto">
             {toolbar ?? <span aria-hidden="true" className="size-11 md:hidden" />}
             {account && (
-              <Link aria-current={pathname === account.href ? "page" : undefined} className="hidden rounded-sm text-body-sm font-semibold text-brand-700 hover:text-brand-800 hover:underline md:block" href={account.href}>{account.label}</Link>
+              <Link aria-current={pathname === account.href ? "page" : undefined} className="hidden rounded-sm text-body-sm font-semibold text-link md:block" href={account.href}>{account.label}</Link>
             )}
             {(toolbar || account) && <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-neutral-100 md:block" />}
             <span className="hidden max-w-64 truncate text-body-sm text-neutral-700 md:block" title={email}>{email}</span>
@@ -188,7 +188,7 @@ export function AppShell({ identity, homeHref, navigationLabel, items, email, on
 
       <dialog
         aria-label={navigationLabel}
-        className="m-0 h-dvh max-h-none w-[300px] max-w-[85vw] bg-sidebar p-0 text-white shadow-md on-navy backdrop:bg-scrim open:flex open:flex-col md:hidden"
+        className="m-0 h-dvh max-h-none w-[300px] max-w-[85vw] bg-sidebar p-0 text-white shadow-md on-charcoal backdrop:bg-scrim open:flex open:flex-col md:hidden"
         id={drawerId}
         // A click on the dialog element itself (not its contents) is a click on the backdrop, outside the drawer.
         onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}
@@ -196,15 +196,15 @@ export function AppShell({ identity, homeHref, navigationLabel, items, email, on
         ref={drawerRef}
       >
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-sidebar-divider pr-1.5 pl-4">
-          <Logo className="h-5 w-auto" tone="white" />
-          <IconButton className={onNavyControl} label="Close menu" onClick={() => drawerRef.current?.close()}><X aria-hidden="true" /></IconButton>
+          <Logo className="h-5 w-auto" tone="reversed" />
+          <IconButton className={onCharcoalControl} label="Close menu" onClick={() => drawerRef.current?.close()}><X aria-hidden="true" /></IconButton>
         </div>
         {identity && <div className="shrink-0 px-3 pt-3"><IdentityCard identity={identity} /></div>}
         <SidebarNav className="min-h-0 flex-1 scroll-py-2 overflow-y-auto p-3" items={items} label={navigationLabel} mode="touch" onNavigate={() => drawerRef.current?.close()} pathname={pathname} />
         <div className="flex shrink-0 flex-col gap-2.5 border-t border-sidebar-divider p-4">
           <p className="text-code break-all text-sidebar-icon">Signed in as {email}</p>
           {account && <Link className="flex min-h-11 items-center rounded-md text-body font-semibold text-white" href={account.href} onClick={() => drawerRef.current?.close()}>{account.label}</Link>}
-          <Button onClick={onLogout} size="lg" variant="onNavyOutline">Sign out</Button>
+          <Button onClick={onLogout} size="lg" variant="onCharcoalOutline">Sign out</Button>
         </div>
       </dialog>
     </div>
