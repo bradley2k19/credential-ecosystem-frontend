@@ -11,51 +11,54 @@
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;family=Source+Code+Pro:wght@400&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#283A9C}a:hover{color:#1F2E7A}
+a{color:#15171C}a:hover{color:#2E3138}
 .serif{font-family:'Source Serif 4',Georgia,serif;font-weight:600}
 .mono{font-family:'Source Code Pro',monospace}
-.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;font-size:15px;color:#363E4D;text-decoration:none;min-height:40px;box-sizing:border-box}
-.card{background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px}
+.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;font-size:15px;color:#E3D9C4;text-decoration:none;min-height:40px;box-sizing:border-box}
+.card{background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:16px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
 .btn{font-family:inherit;font-size:15px;font-weight:600;border-radius:6px;padding:10px 16px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;cursor:pointer}
+
+.nav a:hover{background:rgba(255,255,255,0.08);color:#FFFFFF}
+.navy a:focus-visible,.navy button:focus-visible{outline:2px solid #D9C49B;outline-offset:2px}
 </style>
 </helmet>
-<div style="width:100%;min-height:1240px;background:#F8F9FB;font-family:'Source Sans 3',system-ui,sans-serif;color:#141A26;display:flex;flex-wrap:wrap">
-  <aside aria-label="Student navigation" style="flex:1 1 240px;max-width:240px;background:#FFFFFF;border-right:1px solid #E6E9EF;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
-    <span style="display:flex;align-items:center;gap:10px;padding:4px 6px 8px"><svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span class="serif" style="font-size:15px;letter-spacing:0.18em;text-transform:uppercase;color:#182358">Testamur</span></span>
+<div style="width:100%;min-height:1240px;background:#F3EEE4;font-family:'Source Sans 3',system-ui,sans-serif;color:#15171C;display:flex;flex-wrap:wrap">
+  <aside class="navy" aria-label="Student navigation" style="flex:1 1 240px;max-width:240px;background:#15171C;color:#FFFFFF;border-right:1px solid #15171C;padding:16px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+    <span style="display:flex;align-items:center;gap:10px;padding:4px 6px 8px"><svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#FFFFFF"></path><path d="M14 30l10 10V10" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-miterlimit="10"></path></svg><span class="serif" style="font-size:15px;letter-spacing:0.18em;text-transform:uppercase;color:#FFFFFF">Testamur</span></span>
     <nav class="nav" style="display:flex;flex-direction:column;gap:2px">
-      <a href="#" aria-current="page" style="background:#EEF1FC;color:#1F2E7A;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="m9 15 2 2 4-4"></path></svg>My certificates</a>
-      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>Verification history</a>
-      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path></svg>Corrections</a>
-      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg><span style="flex:1">Notifications</span><span style="font-size:12px;font-weight:600;background:#EEF1FC;color:#283A9C;border-radius:999px;padding:0 8px;line-height:20px">1</span></a>
-      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>Profile</a>
+      <a href="#" aria-current="page" style="background:rgba(255,255,255,0.12);color:#FFFFFF;font-weight:600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D9C49B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="m9 15 2 2 4-4"></path></svg>My certificates</a>
+      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CDBF9F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>Verification history</a>
+      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CDBF9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path></svg>Corrections</a>
+      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CDBF9F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg><span style="flex:1">Notifications</span><span style="font-size:12px;font-weight:600;background:#D9C49B;color:#15171C;border-radius:999px;padding:0 8px;line-height:20px">1</span></a>
+      <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CDBF9F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>Profile</a>
     </nav>
   </aside>
 
   <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
-    <header style="height:60px;background:#FFFFFF;border-bottom:1px solid #E6E9EF;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 24px">
-      <button aria-label="Notifications, 1 unread" style="position:relative;width:40px;height:40px;border:none;background:none;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#363E4D" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg><span style="position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:999px;background:#A3231F;border:2px solid #FFFFFF"></span></button>
-      <span style="font-size:14px;color:#363E4D;margin:0 8px">aisha.r@student.example.ac.mu</span>
-      <button style="font-family:inherit;font-size:14px;font-weight:600;color:#363E4D;background:none;border:1px solid #D3D8E1;border-radius:6px;padding:7px 12px;cursor:pointer">Sign out</button>
+    <header style="height:60px;background:#FFFFFF;border-bottom:1px solid #E0D8C8;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 24px">
+      <button aria-label="Notifications, 1 unread" style="position:relative;width:40px;height:40px;border:none;background:none;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A3A3F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg><span style="position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:999px;background:#A3231F;border:2px solid #FFFFFF"></span></button>
+      <span style="font-size:14px;color:#3A3A3F;margin:0 8px">aisha.r@student.example.ac.mu</span>
+      <button style="font-family:inherit;font-size:14px;font-weight:600;color:#3A3A3F;background:none;border:1px solid #CFC5B2;border-radius:6px;padding:7px 12px;cursor:pointer">Sign out</button>
     </header>
 
     <main style="padding:28px 32px 48px;max-width:1180px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
-      <a href="#" style="display:flex;align-items:center;gap:4px;font-size:15px;font-weight:600;text-decoration:none;align-self:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>My certificates</a>
+      <a href="#" style="display:flex;align-items:center;gap:4px;font-size:15px;font-weight:600;text-decoration:none;align-self:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15171C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>My certificates</a>
       <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
         <div style="display:flex;flex-direction:column;gap:8px">
           <h1 class="serif" style="margin:0;font-size:32px;line-height:40px">Bachelor of Science (Honours)</h1>
-          <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill" style="background:#EBF7EF;color:#116B39;border-color:#CDEBD7"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Active</span><span class="pill" style="background:#EBF7EF;color:#116B39;border-color:#CDEBD7"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>On public record</span><span style="font-size:14px;color:#4C5566">Example University · issued 14 July 2026</span></span>
+          <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill" style="background:#EBF7EF;color:#116B39;border-color:#CDEBD7"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Active</span><span class="pill" style="background:#EBF7EF;color:#116B39;border-color:#CDEBD7"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>On public record</span><span style="font-size:14px;color:#5A554B">Example University · issued 14 July 2026</span></span>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn" style="background:#FFFFFF;color:#141A26;border-color:#D3D8E1"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>Copy verification link</button>
-          <button class="btn" style="background:#283A9C;color:#FFFFFF"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>Download PDF</button>
+          <button class="btn" style="background:#FFFFFF;color:#15171C;border-color:#CFC5B2"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#15171C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>Copy verification link</button>
+          <button class="btn" style="background:#15171C;color:#FFFFFF"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>Download PDF</button>
         </div>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
-        <div style="flex:1.6 1 520px;min-width:0;background:#E6E9EF;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#363E4D"><span>Your certificate, as issued</span><button class="btn" style="background:#FFFFFF;color:#283A9C;border-color:#D3D8E1;min-height:36px;padding:6px 12px;font-size:14px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>Enlarge</button></div>
-          <div style="position:relative;background:#FFFDF7;aspect-ratio:1.414/1;box-shadow:0 1px 3px rgba(20,26,38,0.18)">
+        <div style="flex:1.6 1 520px;min-width:0;background:#E0D8C8;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#3A3A3F"><span>Your certificate, as issued</span><button class="btn" style="background:#FFFFFF;color:#15171C;border-color:#CFC5B2;min-height:36px;padding:6px 12px;font-size:14px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15171C" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>Enlarge</button></div>
+          <div style="position:relative;background:#FFFDF7;aspect-ratio:1.414/1;box-shadow:0 1px 3px rgba(21,23,28,0.18)">
             <div style="position:absolute;inset:14px;border:3px solid #7A1F3D;outline:1px solid #7A1F3D;outline-offset:-8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;font-family:Georgia,serif;color:#2B1B12;padding:20px">
               <span style="width:40px;height:40px;border-radius:999px;border:2px solid #7A1F3D"></span>
               <span style="font-size:22px;letter-spacing:0.1em;color:#7A1F3D">EXAMPLE UNIVERSITY</span>
@@ -74,25 +77,25 @@ a{color:#283A9C}a:hover{color:#1F2E7A}
           <section class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px" aria-labelledby="sh">
             <h2 id="sh" style="margin:0;font-size:17px">Share it</h2>
             <div style="display:flex;gap:14px;align-items:center">
-              <div role="img" aria-label="QR code for this certificate" style="width:92px;height:92px;flex:none;background:repeating-linear-gradient(90deg,#141A26 0 4px,#FFFFFF 4px 7px);border:6px solid #FFFFFF;outline:1px solid #E6E9EF"></div>
+              <div role="img" aria-label="QR code for this certificate" style="width:92px;height:92px;flex:none;background:repeating-linear-gradient(90deg,#15171C 0 4px,#FFFFFF 4px 7px);border:6px solid #FFFFFF;outline:1px solid #E0D8C8"></div>
               <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
-                <span style="font-size:13px;color:#4C5566">Certificate ID</span>
-                <span style="display:flex;gap:6px;align-items:center"><span class="mono" title="CERT-7F3A2C91-4B0E-4D6A-A8E5-91C2" style="font-size:13px;background:#F2F4F7;border-radius:4px;padding:2px 8px">CERT-7F3A…91C2</span><button aria-label="Copy certificate ID" style="width:32px;height:32px;border:none;background:none;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#283A9C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button></span>
-                <span style="font-size:13px;line-height:18px;color:#4C5566">Anyone can scan the code or enter the ID to check it.</span>
+                <span style="font-size:13px;color:#5A554B">Certificate ID</span>
+                <span style="display:flex;gap:6px;align-items:center"><span class="mono" title="CERT-7F3A2C91-4B0E-4D6A-A8E5-91C2" style="font-size:13px;background:#EAE3D5;border-radius:4px;padding:2px 8px">CERT-7F3A…91C2</span><button aria-label="Copy certificate ID" style="width:32px;height:32px;border:none;background:none;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15171C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="14" height="14" rx="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg></button></span>
+                <span style="font-size:13px;line-height:18px;color:#5A554B">Anyone can scan the code or enter the ID to check it.</span>
               </div>
             </div>
           </section>
           <dl class="card" style="margin:0;padding:18px;display:grid;grid-template-columns:120px minmax(0,1fr);row-gap:10px;column-gap:12px;font-size:15px;line-height:21px">
-            <dt style="color:#4C5566">Student</dt><dd style="margin:0;font-weight:600">Aisha Ramdin</dd>
-            <dt style="color:#4C5566">Programme</dt><dd style="margin:0;font-weight:600">Computer Science</dd>
-            <dt style="color:#4C5566">Classification</dt><dd style="margin:0;font-weight:600">First Class Honours</dd>
-            <dt style="color:#4C5566">Issued</dt><dd style="margin:0;font-weight:600">14 July 2026</dd>
-            <dt style="color:#4C5566">Graduated</dt><dd style="margin:0;font-weight:600">2 August 2026</dd>
+            <dt style="color:#5A554B">Student</dt><dd style="margin:0;font-weight:600">Aisha Ramdin</dd>
+            <dt style="color:#5A554B">Programme</dt><dd style="margin:0;font-weight:600">Computer Science</dd>
+            <dt style="color:#5A554B">Classification</dt><dd style="margin:0;font-weight:600">First Class Honours</dd>
+            <dt style="color:#5A554B">Issued</dt><dd style="margin:0;font-weight:600">14 July 2026</dd>
+            <dt style="color:#5A554B">Graduated</dt><dd style="margin:0;font-weight:600">2 August 2026</dd>
           </dl>
           <section class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px" aria-labelledby="co">
             <h2 id="co" style="margin:0;font-size:17px">Correction</h2>
-            <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill" style="background:#EEF1FC;color:#283A9C;border-color:#DCE2F8"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>Approved, awaiting reissue</span></span>
-            <span style="font-size:14px;line-height:20px;color:#363E4D">You asked to correct the graduation date. The registry will issue a corrected certificate.</span>
+            <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill" style="background:#F0EADF;color:#15171C;border-color:#E3D9C4"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>Approved, awaiting reissue</span></span>
+            <span style="font-size:14px;line-height:20px;color:#3A3A3F">You asked to correct the graduation date. The registry will issue a corrected certificate.</span>
             <a href="#" style="font-size:14px;font-weight:600">View request</a>
           </section>
         </div>

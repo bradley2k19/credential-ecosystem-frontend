@@ -11,46 +11,46 @@
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;family=Source+Code+Pro:wght@400&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#283A9C}a:hover{color:#1F2E7A}
+a{color:#15171C}a:hover{color:#2E3138}
 .serif{font-family:'Source Serif 4',Georgia,serif;font-weight:600}
 .mono{font-family:'Source Code Pro',monospace}
 .caps{font-size:12px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase}
-.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;font-size:15px;color:#363E4D;text-decoration:none;min-height:40px;box-sizing:border-box}
-.card{background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px}
+.nav a{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;font-size:15px;color:#3A3A3F;text-decoration:none;min-height:40px;box-sizing:border-box}
+.card{background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:16px;font-weight:600;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
 .ok{background:#EBF7EF;color:#116B39;border-color:#CDEBD7}
 .bad{background:#FDEEEC;color:#A3231F;border-color:#F9D3CE}
 .wait{background:#FFF5E5;color:#8F4E00;border-color:#FEE6BF}
-.br{background:#EEF1FC;color:#283A9C;border-color:#DCE2F8}
-.neu{background:#F2F4F7;color:#363E4D;border-color:#E6E9EF}
+.br{background:#F0EADF;color:#15171C;border-color:#E3D9C4}
+.neu{background:#EAE3D5;color:#3A3A3F;border-color:#E0D8C8}
 .btn{font-family:inherit;font-size:15px;font-weight:600;border-radius:6px;padding:10px 16px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;cursor:pointer;text-decoration:none}
-.b1{background:#283A9C;color:#FFFFFF}
-.b2{background:#FFFFFF;color:#141A26;border-color:#D3D8E1}
-th{font-size:12px;font-weight:600;color:#4C5566;text-align:left;padding:10px 16px;background:#F8F9FB;border-bottom:1px solid #E6E9EF;white-space:nowrap}
-td{font-size:15px;line-height:21px;padding:13px 16px;border-bottom:1px solid #F2F4F7;vertical-align:top}
-.i{font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid #B3BBC8;border-radius:6px;min-height:44px;box-sizing:border-box;width:100%}
+.b1{background:#15171C;color:#FFFFFF}
+.b2{background:#FFFFFF;color:#15171C;border-color:#CFC5B2}
+th{font-size:12px;font-weight:600;color:#5A554B;text-align:left;padding:10px 16px;background:#F3EEE4;border-bottom:1px solid #E0D8C8;white-space:nowrap}
+td{font-size:15px;line-height:21px;padding:13px 16px;border-bottom:1px solid #EAE3D5;vertical-align:top}
+.i{font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid #B5AA94;border-radius:6px;min-height:44px;box-sizing:border-box;width:100%}
 </style>
 </helmet>
-<div style="width:1440px;height:900px;position:relative;background:#F8F9FB;font-family:'Source Sans 3',system-ui,sans-serif;color:#141A26;overflow:hidden">
+<div style="width:1440px;height:900px;position:relative;background:#F3EEE4;font-family:'Source Sans 3',system-ui,sans-serif;color:#15171C;overflow:hidden">
   <div aria-hidden="true" style="position:absolute;inset:0;padding:32px 32px 0 272px;display:flex;flex-direction:column;gap:16px">
-    <div style="height:40px;width:300px;background:#E6E9EF;border-radius:6px"></div>
-    <div style="height:220px;background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px"></div>
-    <div style="height:400px;background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px"></div>
+    <div style="height:40px;width:300px;background:#E0D8C8;border-radius:6px"></div>
+    <div style="height:220px;background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px"></div>
+    <div style="height:400px;background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px"></div>
   </div>
-  <div aria-hidden="true" style="position:absolute;inset:0;background:rgba(20,26,38,0.55)"></div>
+  <div aria-hidden="true" style="position:absolute;inset:0;background:rgba(21,23,28,0.55)"></div>
   <div role="dialog" aria-modal="true" aria-labelledby="dt" style="position:absolute;left:50%;top:60px;transform:translateX(-50%);width:640px;background:#FFFFFF;border-radius:14px;box-shadow:0 24px 48px rgba(0,0,0,0.3);overflow:hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #E6E9EF">
-      <span style="font-size:14px;color:#4C5566">Full verification · row 5 of 47</span>
-      <button aria-label="Close" style="width:40px;height:40px;border:none;background:none;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141A26" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #E0D8C8">
+      <span style="font-size:14px;color:#5A554B">Full verification · row 5 of 47</span>
+      <button aria-label="Close" style="width:40px;height:40px;border:none;background:none;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15171C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
     </div>
     <div style="background:#6B1210;padding:24px 22px;display:flex;gap:16px">
       <span style="width:52px;height:52px;border-radius:10px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6B1210" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86"></polygon><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg></span>
       <div style="display:flex;flex-direction:column;gap:6px"><h2 id="dt" class="serif" style="margin:0;font-size:26px;line-height:32px;color:#FFFFFF">Do not trust this certificate</h2><p style="margin:0;font-size:16px;line-height:24px;color:#F9D3CE">The stored certificate no longer matches the fingerprint recorded on the blockchain when it was issued.</p></div>
     </div>
     <div role="alert" style="padding:18px 22px;background:#FDEEEC;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:22px;color:#6B1210"><b>Data integrity warning</b><span>Its contents may have been altered after issue. We are not showing its details so that altered information cannot be mistaken for the real certificate.</span></div>
-    <div style="padding:16px 22px;border-top:1px solid #F9D3CE;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#4C5566">Certificate ID checked<span class="mono" style="font-size:14px;color:#141A26">CERT-91AC0F37-2E55-4B18-B0C4-6D7A</span></div>
-    <div style="padding:14px 22px;border-top:1px solid #E6E9EF;font-size:15px;line-height:22px"><b>Next:</b> contact the institution using details you find yourself, not ones on the certificate. Do not rely on it for hiring.</div>
-    <div style="padding:14px 18px;border-top:1px solid #E6E9EF;display:flex;justify-content:space-between;gap:10px;background:#F8F9FB">
+    <div style="padding:16px 22px;border-top:1px solid #F9D3CE;display:flex;flex-direction:column;gap:4px;font-size:13px;color:#5A554B">Certificate ID checked<span class="mono" style="font-size:14px;color:#15171C">CERT-91AC0F37-2E55-4B18-B0C4-6D7A</span></div>
+    <div style="padding:14px 22px;border-top:1px solid #E0D8C8;font-size:15px;line-height:22px"><b>Next:</b> contact the institution using details you find yourself, not ones on the certificate. Do not rely on it for hiring.</div>
+    <div style="padding:14px 18px;border-top:1px solid #E0D8C8;display:flex;justify-content:space-between;gap:10px;background:#F3EEE4">
       <button class="btn b2">Previous result</button><button class="btn b2">Next result</button>
     </div>
   </div>

@@ -22,14 +22,15 @@ Sample names, numbers and dates in the boards are fictional.
 
 | Board | Route or component | Notes |
 | --- | --- | --- |
+| `DirD.dc.html` | **Direction D (approved).** `/` home, `/verify/[certificateUid]` result layout, institution overview, brand sheet | Wins over `Home`, `VerifyDesktop` and `Overview` for looks. Scroll motion listed on the board |
 | `Main.dc.html` | Tokens | Colour scales, verdict mapping, type, spacing, radii, z-index, motion, public accents |
 | `Components.dc.html` | `src/components/ui/*` part 1 | Button, Field, controls, StatusPill (all sets), sign-in slip, stepper, Alert, ShortId, KeyValueList, StatCard, EmptyState, ConfirmDialog, WalletStatus |
 | `Components2.dc.html` | `src/components/ui/*` part 2 | FilterBar, DateRangeFilter, Tabs, Pagination, Dropdown, Tooltip, Popover, Toast, ImagePicker, Banners, ErrorBoundary, NotificationBell, Drawer, table-as-cards |
 | `LogoGuidelines.dc.html` | `Logo` component | Final logo rules (SVGs in `logo/`) |
 | `States.dc.html` | All lists and pages | Loading, empty, error, success |
 | `VerifyStates.dc.html` | Verification result component | 5 verdicts + 2 non-verdict states at 390 px |
-| `VerifyDesktop.dc.html` | `/verify/[certificateUid]` | Valid, desktop |
-| `Home.dc.html` | `/` | Bold public style |
+| `VerifyDesktop.dc.html` | `/verify/[certificateUid]` | Superseded for layout by `DirD` screen 2; content and states still apply |
+| `Home.dc.html` | `/` | Superseded by `DirD` home (kept for content reference) |
 | `VerifyEntry.dc.html` | `/verify` |  |
 | `Login.dc.html` | `/login` | Shows rate-limit alert |
 | `RegisterInstitution.dc.html` | `/register/institution` | Shows error summary + field error |
@@ -75,3 +76,10 @@ Sample names, numbers and dates in the boards are fictional.
 ## Starting prompt for Claude Code
 
 > Read `docs/ui-redesign-brief.md`, then `docs/design-reference/README.md`, `ADDENDUM.md` and `DESIGN-SPEC.md`. The addendum overrides the brief where they differ. The visual design is approved: implement it to match `docs/design-reference/boards/`, using `tokens.css` and the SVGs in `logo/`. Follow the brief’s process: audit the code and list differences from the brief, record the bundle baseline on `main`, create the `ui-redesign` branch, build Checkpoint 1, then stop and wait for my approval. Keep `docs/ui-redesign-report.md` up to date as you go.
+
+
+## Change request for a build already in progress (Direction D)
+
+If Claude Code has already built Checkpoint 1 with the blue version, replace `docs/design-reference/` with this pack and send:
+
+> The design has changed: read `docs/design-reference/ADDENDUM.md` §8 (Direction D: charcoal, paper and brass) and `boards/DirD.dc.html`. Update `tokens.css` values first (the variable names are unchanged), swap the logo assets for the new files in `logo/` (use `*-reversed.svg` on charcoal), then rebuild the home page and the verification result to match `DirD`, including the CSS scroll-driven motion in §8.6. Check every other screen against its recoloured board. Do not change behaviour, APIs, test selectors or the files the brief protects. Report contrast checks in `docs/ui-redesign-report.md`, then stop at the checkpoint for my approval.

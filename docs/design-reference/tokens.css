@@ -1,5 +1,8 @@
 /*
  * Testamur design tokens.
+ * Direction D (approved 4 Dec 2026): charcoal, warm paper and brass.
+ * Variable names are unchanged from the blue version; only values changed,
+ * plus the new Direction D tokens below.
  * Light theme only. All colours are CSS variables so a dark theme can later
  * redefine them under [data-theme="dark"] without touching components.
  * Do not add prefers-color-scheme rules (brief §3, §3.2 rule 2).
@@ -7,26 +10,26 @@
 :root {
   /* Neutral */
   --neutral-0: #FFFFFF;
-  --neutral-25: #F8F9FB;   /* app background */
-  --neutral-50: #F2F4F7;
-  --neutral-100: #E6E9EF;  /* borders, dividers */
-  --neutral-200: #D3D8E1;  /* control borders (secondary) */
-  --neutral-300: #B3BBC8;  /* input borders */
-  --neutral-500: #6A7385;  /* 4.7:1 on white */
-  --neutral-600: #4C5566;  /* secondary text */
-  --neutral-700: #363E4D;  /* body text on tints */
-  --neutral-900: #141A26;  /* primary text, ink */
+  --neutral-25: #F3EEE4;   /* paper: app and page background */
+  --neutral-50: #EAE3D5;
+  --neutral-100: #E0D8C8;  /* borders, dividers */
+  --neutral-200: #CFC5B2;  /* control borders (secondary) */
+  --neutral-300: #B5AA94;  /* input borders */
+  --neutral-500: #66604F;  /* 6.3:1 white, 5.4:1 paper, 4.9:1 paper-2 */
+  --neutral-600: #5A554B;  /* secondary text */
+  --neutral-700: #3A3A3F;  /* body text on tints */
+  --neutral-900: #15171C;  /* primary text, ink */
 
-  /* Brand: registry blue */
-  --brand-50: #EEF1FC;
-  --brand-100: #DCE2F8;
-  --brand-200: #B9C4F0;
-  --brand-300: #8C9BE3;
-  --brand-500: #4A5FD0;
-  --brand-600: #3346B8;    /* focus ring */
-  --brand-700: #283A9C;    /* primary buttons, links, logo mark */
-  --brand-800: #1F2E7A;    /* hover */
-  --brand-900: #182358;    /* logo name, navy */
+  /* Brand: charcoal with warm tints (was registry blue) */
+  --brand-50: #F0EADF;
+  --brand-100: #E3D9C4;
+  --brand-200: #CDBF9F;
+  --brand-300: #A08A62;
+  --brand-500: #5A554B;
+  --brand-600: #2E3138;    /* focus ring on paper/white */
+  --brand-700: #15171C;    /* primary buttons, links (brass underline), logo mark */
+  --brand-800: #2E3138;    /* hover (lighter, not darker) */
+  --brand-900: #15171C;    /* charcoal: logo, sidebar, hero */
 
   /* Success: Valid, Active, Confirmed */
   --success-50: #EBF7EF;
@@ -51,23 +54,33 @@
   --danger-700: #A3231F;
   --danger-900: #6B1210;
 
-  /* Public pages only (see ADDENDUM §4) */
-  --navy: #182358;
-  --brass: #B08D57;        /* decoration only */
-  --brass-light: #D9C49B;  /* text on navy */
-  --parchment: #F6F1E6;
-  --parchment-line: #E3D9C4;
+  /* Direction D palette (ADDENDUM §8) */
+  --charcoal: #15171C;
+  --charcoal-800: #2E3138;
+  --paper: #F3EEE4;
+  --paper-2: #EAE3D5;
+  --line: #CFC5B2;
+  --brass-dark: #7A5A2B;   /* small labels on paper, 5.5:1 */
+  --text-on-charcoal: #F3EEE4;
+  --text-on-charcoal-muted: #C9C1B1;
+  --navy: var(--charcoal); /* legacy alias, do not use in new code */
+  --brass: #B08D57;        /* decoration only on paper (2.7:1); buttons and large text on charcoal */
+  --brass-light: #D9C49B;  /* text, icons and focus ring on charcoal, 10.5:1 */
+  --parchment: var(--paper);
+  --parchment-line: var(--line);
 
-  /* App sidebar (navy) */
-  --sidebar-bg: var(--navy);
-  --sidebar-text: #DCE2F8;
-  --sidebar-icon: #B9C4F0;
-  --sidebar-label: #8C9BE3;
+  /* App sidebar (charcoal) */
+  --sidebar-bg: var(--charcoal);
+  --sidebar-text: #E3D9C4;
+  --sidebar-icon: #CDBF9F;
+  --sidebar-label: #A08A62;
   --sidebar-active-bg: rgba(255, 255, 255, 0.12);
   --sidebar-hover-bg: rgba(255, 255, 255, 0.08);
   --sidebar-active-icon: var(--brass-light);
   --sidebar-border: rgba(255, 255, 255, 0.18);
   --sidebar-focus: var(--brass-light);
+  --sidebar-logo-mark: var(--brass-light);
+  --sidebar-logo-name: var(--paper);
 
   /* Semantic aliases */
   --bg: var(--neutral-25);
@@ -77,6 +90,8 @@
   --text-muted: var(--neutral-600);
   --link: var(--brand-700);
   --focus: var(--brand-600);
+  --focus-on-charcoal: var(--brass-light);
+  --link-underline: var(--brass);
 
   /* Type */
   --font-serif: 'Source Serif 4', Georgia, serif;
@@ -90,6 +105,11 @@
   --text-body-sm: 400 14px/20px var(--font-sans);
   --text-caption: 400 12px/16px var(--font-sans);
   --text-mono: 400 13px/20px var(--font-mono);
+  /* Direction D public display: heavy sans with a serif italic accent word */
+  --text-hero: 700 128px/0.88 var(--font-sans);    /* letter-spacing -0.045em; 56px on phones */
+  --text-section: 700 88px/0.92 var(--font-sans);  /* letter-spacing -0.045em; 44px on phones */
+  --text-accent: italic 400 1em/1 var(--font-serif); /* the one brass word */
+  --text-label: 600 12px/16px var(--font-mono);    /* uppercase, 0.12em, brass-dark: [ 01 ] labels */
 
   /* Spacing: 8 px scale (4 allowed for tight gaps) */
   --space-1: 4px;
@@ -110,9 +130,9 @@
   --radius-pill: 999px;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(20, 26, 38, 0.05);
-  --shadow-md: 0 12px 32px rgba(20, 26, 38, 0.14);
-  --shadow-lg: 0 24px 48px rgba(20, 26, 38, 0.30);
+  --shadow-sm: 0 1px 2px rgba(21,23,28, 0.05);
+  --shadow-md: 0 12px 32px rgba(21,23,28, 0.14);
+  --shadow-lg: 0 24px 48px rgba(21,23,28, 0.30);
 
   /* Z-index */
   --z-base: 0;

@@ -1,6 +1,6 @@
 # Addendum to the UI redesign brief
 
-Decided with the project owner on 2 December 2026, after the brief was written.
+Decided with the project owner on 2 December 2026, after the brief was written, and updated on 4 December 2026 with the approved **Direction D** (§8), which replaces the blue colours everywhere.
 **Where this file and the brief disagree, this file wins.** Everything the brief says that is not changed here still applies (branch, no push, Checkpoint 1 stop, tests, bundle budget, British English, Mauritius time, files you must not touch).
 
 ## 1. The visual design is already approved
@@ -34,6 +34,8 @@ This is one more font file than the brief allowed (the serif). It was approved d
 
 ## 4. Colour additions (public pages only)
 
+> **Superseded by §8 (4 December 2026).** Navy becomes charcoal and parchment becomes paper. The guilloche rules below still apply.
+
 On top of the token set in `DESIGN-SPEC.md` §2, the **public marketing pages** (`/`, `/verify` entry, `/register/*`, `/change-password`, and the side panel of `/login`) use:
 
 | Token | Value | Use |
@@ -48,6 +50,8 @@ The **verification result** (`/verify/[certificateUid]`, the employer result and
 The guilloche pattern (fine looping lines) is plain inline SVG (a set of rotated ellipses; see `boards/Home.dc.html`). It is static: no animation, no `filter`, no blend modes. Mark it `aria-hidden="true"`.
 
 ### 4b. Navigation sidebar (all signed-in roles)
+
+> **Colours superseded by §8:** the sidebar is charcoal `#15171C`; link text `#E3D9C4`; logo mark brass light, name paper. Layout and behaviour below are unchanged.
 
 Decided after the hand-off was first written: the app sidebar, the 64 px icon rail and the phone menu drawer are **navy** (`--navy`, `#182358`), matching the public pages. The rest of the app stays light.
 
@@ -96,3 +100,52 @@ Colours and icons are the same as everywhere else. Institution, employer and adm
 5. Issuer status **Unknown** is described as “could not read the status from the blockchain just now”. Confirm.
 6. The verify-institution dialog tells the administrator to check the registration number against the official register before verifying. Keep, change or remove as the owner prefers.
 7. Every “before” string in brief §6 must be taken from the current code; the “after” wording is in `DESIGN-SPEC.md` §9.
+
+
+## 8. Direction D: charcoal, paper and brass (approved 4 December 2026)
+
+Registry blue and navy are retired. The source boards are `boards/DirD.dc.html` (brand sheet, home, verification result, institution overview) plus every other board, which has been recoloured to match. `tokens.css` keeps the old variable names with new values, so most of the change is in that one file.
+
+### 8.1 Palette
+
+| Token | Value | Use | Contrast |
+| --- | --- | --- | --- |
+| `--charcoal` (`--brand-700`, `--brand-900`) | `#15171C` | Primary buttons, links, logo, app sidebar, public hero, final call to action | 15.5 : 1 on paper |
+| `--charcoal-800` (`--brand-800`) | `#2E3138` | Hover (lighter, not darker), raised surfaces on charcoal | |
+| `--paper` (`--neutral-25`) | `#F3EEE4` | Background of every page. Cards and inputs stay white | |
+| `--paper-2` (`--neutral-50`) | `#EAE3D5` | Alternate sections, table stripes | |
+| `--line` | `#CFC5B2` | Rules and control borders | |
+| `--brass` | `#B08D57` | Decoration on paper (2.7 : 1, **never text on paper**); buttons and large text on charcoal (5.8 : 1) | |
+| `--brass-light` | `#D9C49B` | Text, icons and the focus ring on charcoal | 10.5 : 1 |
+| `--brass-dark` | `#7A5A2B` | Small monospace labels on paper | 5.5 : 1 |
+| Neutrals | warm greys | `#3A3A3F` body, `#5A554B` secondary, `#66604F` muted | all ≥ 4.9 : 1 on paper-2 |
+
+Status colours (success, warning, danger, tampered) are **unchanged**. “Not found” uses the warm neutral greys. Brass never carries a status.
+
+### 8.2 Dark areas (deliberate exception, approved by the project owner)
+
+The brief asks for no dark backgrounds by default. The owner approved these charcoal areas, and only these: the public header and hero on `/`, the fact strip is brass, the final “Try it” band, the verification result’s header, ID strip, evidence panel and “Another one?” bar, the app sidebar, icon rail and phone drawer, and primary buttons. This is **not** a dark theme: no `prefers-color-scheme` rules, no theme switch, and every working page and every verdict sits on paper.
+
+### 8.3 Components
+
+- **Buttons:** primary charcoal with white text, square corners on public pages; hover `#2E3138`. On charcoal, the primary button is brass with charcoal text. Destructive stays danger-700.
+- **Focus ring:** 2 px charcoal with 2 px paper offset on light areas; 2 px brass light on charcoal.
+- **Links:** charcoal (or paper on charcoal) with a 2 px brass underline, offset 5 px. Never colour alone.
+- **Logo:** on paper, mark and name charcoal. On charcoal, mark brass light `#D9C49B` and name paper `#F3EEE4` (`logo/*-reversed.svg`). App icon: charcoal tile, brass-light T. `*-white.svg` files remain for one-colour white use only.
+
+### 8.4 Public type (home and verification result)
+
+Headlines in Source Sans 3 700 with −0.045 em tracking (`--text-hero` 128 px, `--text-section` 88 px; about 56 and 44 px on phones), with one word in Source Serif 4 italic in brass (brass light on charcoal). Section labels `[ 01 ]` in Source Code Pro 600, 12 px, uppercase, 0.12 em, brass-dark. The app keeps the existing type scale.
+
+### 8.5 Verification result (replaces the “calm palette, no navy” rule in §4)
+
+Follow `DirD.dc.html` screen 2: charcoal header and certificate-ID strip with a brass “checked” stamp (decorative, `aria-hidden`); the verdict on paper with an 8 px verdict-colour rule, the verdict icon disc and the heavy verdict word; the evidence (stored vs public fingerprint, 8 blocks) on a charcoal panel; details as a ruled list; the certificate image on paper-2; “What to do next”; a charcoal “Another one?” bar with the search form. The other verdicts reuse this layout with their own colour, icon and words from `VerifyStates.dc.html`. Brass never appears inside the verdict block.
+
+### 8.6 Motion
+
+On load: as in `DirB2`/`DirD` (headline lines rise, certificate settles, callouts draw, evidence blocks light up, counters count). **On scroll (home only), CSS scroll-driven animations**, listed on the board: hero lifts away, section labels type in, headlines rise line by line, step numbers slide in with a brass rail filling beside them, result tiles and people cards stagger in, spec rules draw across, the “Try it” guilloche turns slowly. Rules:
+
+- CSS only (`animation-timeline: view()`), no library, no JavaScript, no scroll listeners. Wrap every scroll animation in `@supports (animation-timeline: view())` so other browsers show the page still and complete.
+- Animate only `transform`, `opacity` and `clip-path`. Nothing that hides content if the animation does not run.
+- `prefers-reduced-motion: reduce` turns all of it off (the existing rule in `tokens.css` covers this).
+- This replaces the brief’s “no decorative animation” limit for the home page only. The app stays calm: only the counters and the evidence blocks animate.

@@ -12,26 +12,26 @@
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;family=Source+Code+Pro:wght@400&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#283A9C}a:hover{color:#1F2E7A}
+a{color:#15171C}a:hover{color:#2E3138}
 </style>
 </helmet>
-<div style="width:1440px;height:2080px;box-sizing:border-box;padding:72px 80px;background:#F8F9FB;font-family:'Source Sans 3',system-ui,sans-serif;color:#141A26;display:flex;flex-direction:column;gap:56px">
+<div style="width:1440px;height:2080px;box-sizing:border-box;padding:72px 80px;background:#F3EEE4;font-family:'Source Sans 3',system-ui,sans-serif;color:#15171C;display:flex;flex-direction:column;gap:56px">
 
   <header style="display:flex;justify-content:space-between;align-items:flex-end;gap:48px">
     <div style="display:flex;flex-direction:column;gap:12px;max-width:760px">
       <div style="display:flex;align-items:center;gap:12px">
-        <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#283A9C"></path><path d="M14 30l10 10V10" fill="none" stroke="#283A9C" stroke-width="5" stroke-miterlimit="10"></path></svg><span style="font-family:'Source Serif 4',Georgia,serif;font-size:20px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#182358;white-space:nowrap">Testamur</span>
-        <span style="font-size:12px;color:#4C5566;border:1px solid #D3D8E1;border-radius:999px;padding:2px 10px">Design direction · Checkpoint 1</span>
+        <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path d="M7 7H41V16.5H39.5C39.1 13.6 38 12.2 35.4 12.2H12.6C10 12.2 8.9 13.6 8.5 16.5H7Z" fill="#15171C"></path><path d="M14 30l10 10V10" fill="none" stroke="#15171C" stroke-width="5" stroke-miterlimit="10"></path></svg><span style="font-family:'Source Serif 4',Georgia,serif;font-size:20px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#15171C;white-space:nowrap">Testamur</span>
+        <span style="font-size:12px;color:#5A554B;border:1px solid #CFC5B2;border-radius:999px;padding:2px 10px">Design direction · Checkpoint 1</span>
       </div>
       <h1 style="font-family:'Source Serif 4',Georgia,serif;margin:0;font-size:36px;line-height:44px;font-weight:600;letter-spacing:-0.01em">Calm registry software. Proof you can check yourself.</h1>
-      <p style="margin:0;font-size:16px;line-height:24px;color:#4C5566">The interface should feel like a well-kept university registry or a government service: quiet surfaces, exact type, one deep blue for action, and colour saved for meaning. No gradients, glass, neon, coins or chains. The certificate belongs to the institution; we design only the frame around it.</p>
+      <p style="margin:0;font-size:16px;line-height:24px;color:#5A554B">The interface should feel like a well-kept university registry or a government service: quiet surfaces, exact type, charcoal for action, warm paper to read on, brass as the one accent, and colour saved for meaning. No gradients, glass, neon, coins or chains. The certificate belongs to the institution; we design only the frame around it.</p>
     </div>
-    <div style="display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px;color:#4C5566;min-width:280px">
-      <span><b style="color:#141A26">Brand</b> Registry blue, brand-700 #283A9C</span>
-      <span><b style="color:#141A26">Headings and logo</b> Source Serif 4 600</span>
-      <span><b style="color:#141A26">Interface</b> Source Sans 3 400 / 600</span>
-      <span><b style="color:#141A26">IDs and addresses</b> Source Code Pro 400</span>
-      <span><b style="color:#141A26">Theme</b> Light only; tokens are CSS variables</span>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px;color:#5A554B;min-width:280px">
+      <span><b style="color:#15171C">Brand</b> Charcoal, brand-900 #15171C</span>
+      <span><b style="color:#15171C">Headings and logo</b> Source Serif 4 600</span>
+      <span><b style="color:#15171C">Interface</b> Source Sans 3 400 / 600</span>
+      <span><b style="color:#15171C">IDs and addresses</b> Source Code Pro 400</span>
+      <span><b style="color:#15171C">Theme</b> Light only; tokens are CSS variables</span>
     </div>
   </header>
 
@@ -41,37 +41,37 @@ a{color:#283A9C}a:hover{color:#1F2E7A}
       <div style="display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;align-items:center">
         <div style="display:flex;flex-direction:column;gap:2px">
           <span style="font-size:14px;font-weight:600">{{s.name}}</span>
-          <span style="font-size:12px;line-height:16px;color:#4C5566">{{s.use}}</span>
+          <span style="font-size:12px;line-height:16px;color:#5A554B">{{s.use}}</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px">
           <sc-for list="{{s.steps}}" as="c" hint-placeholder-count="8">
             <div style="display:flex;flex-direction:column;gap:6px">
-              <div style="height:52px;border-radius:8px;border:1px solid rgba(20,26,38,0.08);background:{{c.hex}}"></div>
+              <div style="height:52px;border-radius:8px;border:1px solid rgba(21,23,28,0.08);background:{{c.hex}}"></div>
               <span style="font-size:12px;line-height:16px;font-weight:600">{{c.step}}</span>
-              <span style="font-size:12px;line-height:16px;color:#4C5566;font-family:'Source Code Pro',monospace">{{c.hex}}</span>
+              <span style="font-size:12px;line-height:16px;color:#5A554B;font-family:'Source Code Pro',monospace">{{c.hex}}</span>
             </div>
           </sc-for>
         </div>
       </div>
     </sc-for>
-    <p style="margin:0;font-size:13px;line-height:20px;color:#4C5566">Text pairs that pass AA: neutral-900 / 700 / 600 / 500 on white and neutral-25; brand-700 on white (9.0:1); success-700, warning-700, danger-700 on their own 50 tint (all above 5.5:1); white on brand-700, success-700, danger-900. Blue was chosen to sit well away from the green used for “valid”.</p>
+    <p style="margin:0;font-size:13px;line-height:20px;color:#5A554B">Text pairs that pass AA: neutral-900 / 700 / 600 / 500 on white and neutral-25; charcoal on white (17.9:1) and on paper (15.5:1); success-700, warning-700, danger-700 on their own 50 tint (all above 5.5:1); white or paper on charcoal, success-700, danger-900. With no blue or green in the brand, the result colours have the page to themselves.</p>
   </section>
 
   <section style="display:flex;flex-direction:column;gap:20px">
     <div style="display:flex;justify-content:space-between;align-items:baseline">
       <h2 style="font-family:'Source Serif 4',Georgia,serif;margin:0;font-size:22px;line-height:30px;font-weight:600">Verdict mapping: colour, lightness, icon and layout all differ</h2>
-      <span style="font-size:13px;color:#4C5566">Never colour alone</span>
+      <span style="font-size:13px;color:#5A554B">Never colour alone</span>
     </div>
     <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px">
       <div style="border-radius:10px;background:#EBF7EF;border:1px solid #CDEBD7;padding:16px;display:flex;flex-direction:column;gap:10px">
         <div style="width:36px;height:36px;border-radius:999px;background:#116B39;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg></div>
         <span style="font-size:16px;font-weight:600;color:#116B39">Valid</span>
-        <span style="font-size:12px;line-height:16px;color:#363E4D">Tinted band, shield-check, certificate drawn</span>
+        <span style="font-size:12px;line-height:16px;color:#3A3A3F">Tinted band, shield-check, certificate drawn</span>
       </div>
       <div style="border-radius:10px;background:#FDEEEC;border:1px solid #F9D3CE;padding:16px;display:flex;flex-direction:column;gap:10px">
         <div style="width:36px;height:36px;border-radius:999px;background:#A3231F;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg></div>
         <span style="font-size:16px;font-weight:600;color:#A3231F">Revoked</span>
-        <span style="font-size:12px;line-height:16px;color:#363E4D">Tinted band, ban icon, REVOKED mark over the drawing</span>
+        <span style="font-size:12px;line-height:16px;color:#3A3A3F">Tinted band, ban icon, REVOKED mark over the drawing</span>
       </div>
       <div style="border-radius:10px;background:#6B1210;padding:16px;display:flex;flex-direction:column;gap:10px">
         <div style="width:36px;height:36px;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B1210" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86"></polygon><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg></div>
@@ -81,22 +81,22 @@ a{color:#283A9C}a:hover{color:#1F2E7A}
       <div style="border-radius:10px;background:#FFF5E5;border:1px solid #FEE6BF;padding:16px;display:flex;flex-direction:column;gap:10px">
         <div style="width:36px;height:36px;border-radius:999px;background:#8F4E00;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></div>
         <span style="font-size:16px;font-weight:600;color:#8F4E00">Pending-chain</span>
-        <span style="font-size:12px;line-height:16px;color:#363E4D">Amber band, clock, details only</span>
+        <span style="font-size:12px;line-height:16px;color:#3A3A3F">Amber band, clock, details only</span>
       </div>
-      <div style="border-radius:10px;background:#F2F4F7;border:1px solid #E6E9EF;padding:16px;display:flex;flex-direction:column;gap:10px">
-        <div style="width:36px;height:36px;border-radius:999px;background:#4C5566;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path><path d="m13.5 8.5-5 5"></path><path d="m8.5 8.5 5 5"></path></svg></div>
-        <span style="font-size:16px;font-weight:600;color:#363E4D">Not found</span>
-        <span style="font-size:12px;line-height:16px;color:#363E4D">Neutral grey band, search-x</span>
+      <div style="border-radius:10px;background:#EAE3D5;border:1px solid #E0D8C8;padding:16px;display:flex;flex-direction:column;gap:10px">
+        <div style="width:36px;height:36px;border-radius:999px;background:#5A554B;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path><path d="m13.5 8.5-5 5"></path><path d="m8.5 8.5 5 5"></path></svg></div>
+        <span style="font-size:16px;font-weight:600;color:#3A3A3F">Not found</span>
+        <span style="font-size:12px;line-height:16px;color:#3A3A3F">Neutral grey band, search-x</span>
       </div>
-      <div style="border-radius:10px;background:#FFFFFF;border:2px dashed #B3BBC8;padding:15px;display:flex;flex-direction:column;gap:10px">
-        <div style="width:36px;height:36px;border-radius:8px;border:2px solid #4C5566;display:flex;align-items:center;justify-content:center;box-sizing:border-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"></path><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"></path><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"></path></svg></div>
-        <span style="font-size:16px;font-weight:600;color:#363E4D">Check not completed</span>
-        <span style="font-size:12px;line-height:16px;color:#363E4D">Not a verdict: dashed, white, outlined square icon, Retry</span>
+      <div style="border-radius:10px;background:#FFFFFF;border:2px dashed #B5AA94;padding:15px;display:flex;flex-direction:column;gap:10px">
+        <div style="width:36px;height:36px;border-radius:8px;border:2px solid #5A554B;display:flex;align-items:center;justify-content:center;box-sizing:border-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A554B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"></path><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"></path><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"></path></svg></div>
+        <span style="font-size:16px;font-weight:600;color:#3A3A3F">Check not completed</span>
+        <span style="font-size:12px;line-height:16px;color:#3A3A3F">Not a verdict: dashed, white, outlined square icon, Retry</span>
       </div>
-      <div style="border-radius:10px;background:#FFFFFF;border:2px dashed #B3BBC8;padding:15px;display:flex;flex-direction:column;gap:10px">
-        <div style="width:36px;height:36px;border-radius:8px;border:2px solid #4C5566;display:flex;align-items:center;justify-content:center;box-sizing:border-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4C5566" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4"></path><path d="m12 14 3-3"></path><circle cx="12" cy="14" r="8"></circle></svg></div>
-        <span style="font-size:16px;font-weight:600;color:#363E4D">Too many checks</span>
-        <span style="font-size:12px;line-height:16px;color:#363E4D">Not a verdict: shows the wait, no auto retry</span>
+      <div style="border-radius:10px;background:#FFFFFF;border:2px dashed #B5AA94;padding:15px;display:flex;flex-direction:column;gap:10px">
+        <div style="width:36px;height:36px;border-radius:8px;border:2px solid #5A554B;display:flex;align-items:center;justify-content:center;box-sizing:border-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A554B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4"></path><path d="m12 14 3-3"></path><circle cx="12" cy="14" r="8"></circle></svg></div>
+        <span style="font-size:16px;font-weight:600;color:#3A3A3F">Too many checks</span>
+        <span style="font-size:12px;line-height:16px;color:#3A3A3F">Not a verdict: shows the wait, no auto retry</span>
       </div>
     </div>
   </section>
@@ -104,10 +104,10 @@ a{color:#283A9C}a:hover{color:#1F2E7A}
   <section style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px">
     <div style="display:flex;flex-direction:column;gap:16px">
       <h2 style="font-family:'Source Serif 4',Georgia,serif;margin:0;font-size:22px;line-height:30px;font-weight:600">Type scale</h2>
-      <div style="background:#FFFFFF;border:1px solid #E6E9EF;border-radius:12px;padding:8px 24px">
+      <div style="background:#FFFFFF;border:1px solid #E0D8C8;border-radius:12px;padding:8px 24px">
         <sc-for list="{{type}}" as="t" hint-placeholder-count="8">
-          <div style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid #F2F4F7">
-            <span style="font-size:12px;line-height:16px;color:#4C5566;font-family:'Source Code Pro',monospace">{{t.token}}</span>
+          <div style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid #EAE3D5">
+            <span style="font-size:12px;line-height:16px;color:#5A554B;font-family:'Source Code Pro',monospace">{{t.token}}</span>
             <span style="font-size:{{t.size}}px;line-height:{{t.lh}}px;font-weight:{{t.w}};font-family:{{t.fam}};color:{{t.col}}">{{t.sample}}</span>
           </div>
         </sc-for>
@@ -119,8 +119,8 @@ a{color:#283A9C}a:hover{color:#1F2E7A}
         <div style="display:flex;align-items:flex-end;gap:14px">
           <sc-for list="{{space}}" as="sp" hint-placeholder-count="9">
             <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
-              <div style="background:#B9C4F0;border-radius:2px;width:{{sp.px}}px;height:{{sp.px}}px"></div>
-              <span style="font-size:11px;line-height:14px;color:#4C5566;font-family:'Source Code Pro',monospace">{{sp.px}}</span>
+              <div style="background:#CDBF9F;border-radius:2px;width:{{sp.px}}px;height:{{sp.px}}px"></div>
+              <span style="font-size:11px;line-height:14px;color:#5A554B;font-family:'Source Code Pro',monospace">{{sp.px}}</span>
             </div>
           </sc-for>
         </div>
@@ -128,54 +128,54 @@ a{color:#283A9C}a:hover{color:#1F2E7A}
       <div style="display:flex;flex-direction:column;gap:12px">
         <h2 style="font-family:'Source Serif 4',Georgia,serif;margin:0;font-size:22px;line-height:30px;font-weight:600">Radii and depth</h2>
         <div style="display:flex;gap:16px">
-          <div style="flex:1;height:76px;background:#FFFFFF;border:1px solid #E6E9EF;border-radius:4px;display:flex;align-items:flex-end;padding:8px;box-sizing:border-box;font-size:12px;color:#4C5566">sm 4 · badges</div>
-          <div style="flex:1;height:76px;background:#FFFFFF;border:1px solid #E6E9EF;border-radius:6px;display:flex;align-items:flex-end;padding:8px;box-sizing:border-box;font-size:12px;color:#4C5566">md 6 · inputs</div>
-          <div style="flex:1;height:76px;background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px;box-shadow:0 1px 2px rgba(20,26,38,0.06);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box;font-size:12px;color:#4C5566">lg 10 · cards</div>
-          <div style="flex:1;height:76px;background:#FFFFFF;border:1px solid #E6E9EF;border-radius:14px;box-shadow:0 12px 32px rgba(20,26,38,0.14);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box;font-size:12px;color:#4C5566">xl 14 · dialogs</div>
+          <div style="flex:1;height:76px;background:#FFFFFF;border:1px solid #E0D8C8;border-radius:4px;display:flex;align-items:flex-end;padding:8px;box-sizing:border-box;font-size:12px;color:#5A554B">sm 4 · badges</div>
+          <div style="flex:1;height:76px;background:#FFFFFF;border:1px solid #E0D8C8;border-radius:6px;display:flex;align-items:flex-end;padding:8px;box-sizing:border-box;font-size:12px;color:#5A554B">md 6 · inputs</div>
+          <div style="flex:1;height:76px;background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px;box-shadow:0 1px 2px rgba(21,23,28,0.06);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box;font-size:12px;color:#5A554B">lg 10 · cards</div>
+          <div style="flex:1;height:76px;background:#FFFFFF;border:1px solid #E0D8C8;border-radius:14px;box-shadow:0 12px 32px rgba(21,23,28,0.14);display:flex;align-items:flex-end;padding:8px;box-sizing:border-box;font-size:12px;color:#5A554B">xl 14 · dialogs</div>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
-        <div style="background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:20px;color:#363E4D">
-          <b style="color:#141A26;font-size:14px">Z-index</b>
+        <div style="background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:20px;color:#3A3A3F">
+          <b style="color:#15171C;font-size:14px">Z-index</b>
           <span>base 0 · sticky 10 · sidebar 20</span>
           <span>dropdown 30 · drawer 40</span>
           <span>dialog 50 · toast 60 · tooltip 70</span>
         </div>
-        <div style="background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:20px;color:#363E4D">
-          <b style="color:#141A26;font-size:14px">Motion and focus</b>
+        <div style="background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:20px;color:#3A3A3F">
+          <b style="color:#15171C;font-size:14px">Motion and focus</b>
           <span>fast 150 ms · base 200 ms, ease-out</span>
           <span>Off under prefers-reduced-motion</span>
-          <span style="display:flex;align-items:center;gap:8px">Focus ring <span style="display:inline-block;width:28px;height:16px;border-radius:4px;background:#FFFFFF;box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #3346B8"></span> 2 px brand-600, 2 px offset</span>
+          <span style="display:flex;align-items:center;gap:8px">Focus ring <span style="display:inline-block;width:28px;height:16px;border-radius:4px;background:#FFFFFF;box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #2E3138"></span> 2 px charcoal on paper, brass-light on charcoal, 2 px offset</span>
         </div>
       </div>
     </div>
   </section>
 
   <section style="display:flex;flex-direction:column;gap:14px">
-    <h2 style="font-family:'Source Serif 4',Georgia,serif;margin:0;font-size:22px;line-height:30px;font-weight:600">Public pages accent</h2>
+    <h2 style="font-family:'Source Serif 4',Georgia,serif;margin:0;font-size:22px;line-height:30px;font-weight:600">Charcoal, paper and brass</h2>
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
-      <div style="display:flex;gap:14px;align-items:center;background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px;padding:14px"><span style="width:56px;height:56px;border-radius:8px;background:#182358;flex:none"></span><span style="font-size:13px;line-height:19px;color:#363E4D"><b style="color:#141A26">Navy</b> #182358<br>Hero bands, side panels</span></div>
-      <div style="display:flex;gap:14px;align-items:center;background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px;padding:14px"><span style="width:56px;height:56px;border-radius:8px;background:#B08D57;flex:none"></span><span style="font-size:13px;line-height:19px;color:#363E4D"><b style="color:#141A26">Brass</b> #B08D57<br>Rules, numerals, guilloche. Decoration only</span></div>
-      <div style="display:flex;gap:14px;align-items:center;background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px;padding:14px"><span style="width:56px;height:56px;border-radius:8px;background:#D9C49B;flex:none"></span><span style="font-size:13px;line-height:19px;color:#363E4D"><b style="color:#141A26">Brass light</b> #D9C49B<br>Text on navy (8.5:1)</span></div>
-      <div style="display:flex;gap:14px;align-items:center;background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px;padding:14px"><span style="width:56px;height:56px;border-radius:8px;background:#F6F1E6;border:1px solid #E3D9C4;flex:none"></span><span style="font-size:13px;line-height:19px;color:#363E4D"><b style="color:#141A26">Parchment</b> #F6F1E6<br>Public page background</span></div>
+      <div style="display:flex;gap:14px;align-items:center;background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px;padding:14px"><span style="width:56px;height:56px;border-radius:8px;background:#15171C;flex:none"></span><span style="font-size:13px;line-height:19px;color:#3A3A3F"><b style="color:#15171C">Charcoal</b> #15171C<br>Hero, sidebar, primary buttons</span></div>
+      <div style="display:flex;gap:14px;align-items:center;background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px;padding:14px"><span style="width:56px;height:56px;border-radius:8px;background:#B08D57;flex:none"></span><span style="font-size:13px;line-height:19px;color:#3A3A3F"><b style="color:#15171C">Brass</b> #B08D57<br>Rules, numerals, guilloche. Decoration only</span></div>
+      <div style="display:flex;gap:14px;align-items:center;background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px;padding:14px"><span style="width:56px;height:56px;border-radius:8px;background:#D9C49B;flex:none"></span><span style="font-size:13px;line-height:19px;color:#3A3A3F"><b style="color:#15171C">Brass light</b> #D9C49B<br>Text and focus on charcoal (10.5:1)</span></div>
+      <div style="display:flex;gap:14px;align-items:center;background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px;padding:14px"><span style="width:56px;height:56px;border-radius:8px;background:#F3EEE4;border:1px solid #CFC5B2;flex:none"></span><span style="font-size:13px;line-height:19px;color:#3A3A3F"><b style="color:#15171C">Paper</b> #F3EEE4<br>Page background everywhere</span></div>
     </div>
-    <p style="margin:0;font-size:13px;line-height:20px;color:#4C5566">Public and marketing pages only. Inside the app, and on every verification result, the calm palette above is used, so brass never competes with the verdict colours.</p>
+    <p style="margin:0;font-size:13px;line-height:20px;color:#5A554B">Charcoal frames the product (public hero, app sidebar, primary buttons). Working pages and every verification result sit on paper. Brass is never a status, and never text on paper (2.7:1).</p>
   </section>
 
   <section style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
-    <div style="background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:8px">
+    <div style="background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:8px">
       <b style="font-size:14px">Dates and times</b>
-      <span style="font-size:14px;line-height:20px;color:#363E4D">Long: 2 December 2026 · Table: 2 Dec 2026 · Exact: 14:32 MUT</span>
-      <span style="font-size:12px;line-height:16px;color:#4C5566">One helper, src/lib/format.ts, Intl en-GB, Indian/Mauritius</span>
+      <span style="font-size:14px;line-height:20px;color:#3A3A3F">Long: 2 December 2026 · Table: 2 Dec 2026 · Exact: 14:32 MUT</span>
+      <span style="font-size:12px;line-height:16px;color:#5A554B">One helper, src/lib/format.ts, Intl en-GB, Indian/Mauritius</span>
     </div>
-    <div style="background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:8px">
+    <div style="background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:8px">
       <b style="font-size:14px">IDs and addresses</b>
-      <span style="font-size:14px;line-height:20px;color:#363E4D;font-family:'Source Code Pro',monospace">CERT-7F3A…91C2 · 0x8a4F…e21B</span>
-      <span style="font-size:12px;line-height:16px;color:#4C5566">Shortened with full value on hover and on copy</span>
+      <span style="font-size:14px;line-height:20px;color:#3A3A3F;font-family:'Source Code Pro',monospace">CERT-7F3A…91C2 · 0x8a4F…e21B</span>
+      <span style="font-size:12px;line-height:16px;color:#5A554B">Shortened with full value on hover and on copy</span>
     </div>
-    <div style="background:#FFFFFF;border:1px solid #E6E9EF;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:8px">
+    <div style="background:#FFFFFF;border:1px solid #E0D8C8;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:8px">
       <b style="font-size:14px">Voice</b>
-      <span style="font-size:14px;line-height:20px;color:#363E4D">British English, sentence case, short sentences. “Waiting for platform approval”, not “Pending whitelisting”.</span>
+      <span style="font-size:14px;line-height:20px;color:#3A3A3F">British English, sentence case, short sentences. “Waiting for platform approval”, not “Pending whitelisting”.</span>
     </div>
   </section>
 </div>
@@ -189,8 +189,8 @@ class Component extends DCLogic {
     };
     return {
       scales: [
-        mk('Neutral', 'Text, borders, surfaces', ['#F2F4F7','#E6E9EF','#D3D8E1','#B3BBC8','#6A7385','#4C5566','#363E4D','#141A26']),
-        mk('Brand', 'Actions, links, focus, info', ['#EEF1FC','#DCE2F8','#B9C4F0','#8C9BE3','#4A5FD0','#3346B8','#283A9C','#182358']),
+        mk('Neutral · warm', 'Text, borders, surfaces', ['#EAE3D5','#E0D8C8','#CFC5B2','#B5AA94','#66604F','#5A554B','#3A3A3F','#15171C']),
+        mk('Brand · charcoal & warm tints', 'Actions, links, focus, info', ['#F0EADF','#E3D9C4','#CDBF9F','#A08A62','#5A554B','#2E3138','#15171C','#15171C']),
         mk('Success', 'Valid, Active, Confirmed', ['#EBF7EF','#CDEBD7','#9FD6B2','#64BA85','#2AA05C','#18884A','#116B39','#0B4425']),
         mk('Warning', 'Pending, awaiting, caution', ['#FFF5E5','#FEE6BF','#FDCB80','#F7A93B','#E08A0E','#C26A00','#8F4E00','#5C3200']),
         mk('Danger', 'Revoked, Tampered, Failed', ['#FDEEEC','#F9D3CE','#F2A8A0','#E7776C','#D9473F','#C9302C','#A3231F','#6B1210'])
@@ -207,7 +207,7 @@ class Component extends DCLogic {
       ].map(function (r, i) {
         return { token: r[0], sample: r[1], size: r[2], lh: r[3], w: r[4],
           fam: i === 7 ? "'Source Code Pro',monospace" : (i <= 2 ? "'Source Serif 4',Georgia,serif" : "'Source Sans 3',sans-serif"),
-          col: i === 6 ? '#4C5566' : '#141A26' };
+          col: i === 6 ? '#5A554B' : '#15171C' };
       }),
       space: [4,8,12,16,24,32,40,48,64].map(function (p) { return { px: p }; })
     };

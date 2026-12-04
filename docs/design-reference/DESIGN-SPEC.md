@@ -1,13 +1,15 @@
 # Testamur design specification
 
+> **4 December 2026:** colour values in this file are superseded by ADDENDUM §8 (Direction D: charcoal, paper and brass) and `tokens.css`. Everything else stands.
+
 Companion to `tokens.css` (exact values) and `boards/` (approved mock-ups). Read `ADDENDUM.md` first.
 
 ## 1. Principles
 
-1. **Calm registry software.** Quiet surfaces, exact type, one deep blue for action. Colour is saved for meaning.
+1. **Calm registry software.** Warm paper surfaces, exact type, charcoal for action, brass as the one accent. Colour is saved for meaning.
 2. **The verdict is the product.** On any verification result, nothing may compete with the verdict colour, icon and title.
 3. **Plain words.** No blockchain slang in headings. “Public record”, “wallet”, “recorded” — with a short popover where a term needs explaining.
-4. **Bold where it sells, quiet where it decides.** Public marketing pages are bold (navy, brass, big serif, guilloche). Everything a person acts on (results, tables, forms) is calm.
+4. **Bold where it sells, quiet where it decides.** Public marketing pages are bold (charcoal, brass, heavy headlines, guilloche). Everything a person acts on (results, tables, forms) is calm.
 5. **Never colour alone.** Every status has tone + icon + word.
 
 ## 2. Colour
@@ -18,9 +20,9 @@ Values in `tokens.css`. Rules:
 - Links: `brand-700`, underlined on hover; inline links in body text are always underlined.
 - Text: `neutral-900` main, `neutral-600` secondary (never lighter than `neutral-500` for text).
 - Borders: `neutral-100` for cards and dividers, `neutral-300` for input borders.
-- Focus: 2 px `brand-600` ring, 2 px offset, on every interactive element. On navy (sidebar, public heroes) the ring is `brass-light` instead.
+- Focus: 2 px `brand-600` ring, 2 px offset, on every interactive element. On charcoal (sidebar, public heroes, evidence panel) the ring is `brass-light` instead.
 - Semantic tints: always pair the `-50` background with the `-700` text of the same hue (all ≥ 5.5 : 1).
-- Public accents (navy, brass, parchment): public pages only, see ADDENDUM §4.
+- Palette: charcoal, paper and brass everywhere, see ADDENDUM §8.
 
 ## 3. Typography
 
@@ -37,7 +39,7 @@ See ADDENDUM §3 for faces. Scale (in `tokens.css`):
 | caption | 12/16 400 | Sans |
 | mono | 13/20 400 | Code Pro |
 
-Eyebrows / section labels: 12 px, 600, uppercase, letter-spacing 0.06 em (app) or 0.22 em (public, brass on navy).
+Eyebrows / section labels: 12 px, 600, uppercase, letter-spacing 0.06 em (app) or 0.22 em (public, brass-dark on paper or brass light on charcoal).
 
 ## 4. Layout
 
@@ -123,7 +125,7 @@ REVOKED stamp: 64 px (desktop) / 38–44 px (phone) sans 600, letter-spacing 0.1
 
 ## 8. Logo
 
-Files in `logo/`. Mark colour `brand-700`; name `brand-900`; one-colour ink `#141A26`; white on `navy` only.
+Files in `logo/`. Mark and name charcoal `#15171C`; on charcoal, mark brass light and name paper (`*-reversed.svg`); app icon charcoal tile with brass-light T. See ADDENDUM §8.3.
 
 - **Construction:** 48-unit grid. Crossbar 34 × 5.2 units with bracketed serifs dropping to 16.5; stem 5 units, centred; tick arm at 45°. The bottom point is the only sharp corner.
 - **Clear space:** half the mark’s height on every side.
