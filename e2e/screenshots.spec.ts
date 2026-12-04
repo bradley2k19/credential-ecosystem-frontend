@@ -252,7 +252,7 @@ test.describe("documentation screenshots", () => {
           const height = await page.evaluate(() => document.documentElement.scrollHeight);
           if (height > page.viewportSize()!.height) await page.setViewportSize({ width, height });
         }
-        await page.screenshot({ path: path.join(outputDir, `${shot.name}-${width}.png`), fullPage: !shot.windowOnly, animations: "disabled" });
+        await page.screenshot({ path: path.join(outputDir, `${shot.name}-${width}.png`), fullPage: !shot.windowOnly, animations: "disabled", timeout: 90_000 });
       }
     });
   }

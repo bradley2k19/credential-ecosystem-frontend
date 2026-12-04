@@ -2,107 +2,18 @@
 
 ## Route checklist (4 December 2026)
 
-Every route in the [board → route map](design-reference/README.md), checked against the code on `ui-redesign` at `3ff49eb`: each page's components were read next to its board and compared with `main`.
+Every route in the [board → route map](design-reference/README.md). **All 34 are done**: 7 public ones in the stage before, 27 signed-in ones now. "Done" means rebuilt to its board and, for signed-in pages, to the six rules of ADDENDUM §8.7. Where the system does not support something on a board, the page says what is true instead (section 4, and section 12 for this stage).
 
-**7 done, 15 partly done, 12 not started, of 34.**
-
-- ☑ **Done**: matches its board. Where the system does not support something on a board, the page differs on purpose (section 4, decisions 15 to 32, and section 11).
-- ◐ **Partly done**: rebuilt with the new components, but not yet to the Direction D rules for signed-in pages.
-- ☐ **Not started**: the old page. Only the colours and the sidebar around it have changed.
-
-**Why no signed-in page is done.** The rules for signed-in pages (ADDENDUM §8.7, board `DirDApp`) were added after the last build. Where sections below call a student, employer or institution page "done", they mean its earlier board. All 15 partly done pages still need:
-
-| §8.7 rule | In the code now |
-| --- | --- |
-| 1. Title: heavy sans, 64 px, two lines, one serif italic word in brass | One line, serif, 32 px (`PageHeader` in `ui/Card.tsx`) |
-| 2. `[ 01 ]` label above the title | None |
-| 3. Ruled rows, and a 2 px charcoal rule that opens each block | White boxed cards (`Card`, `DataTable`) |
-| 4. Key figures 56 px, counting up once | 28 px, no counting (`StatCard`) |
-| 5. Numbered sidebar, brass bar on the current page | Charcoal, but with icons, no numbers and no bar (`ui/SidebarNav.tsx`) |
-| 6. Title lines, rows and counters animate on load | No such animation in the app |
-
-### Public
-
-| Status | Route | Board | Notes |
-| --- | --- | --- | --- |
-| ☑ Done | `/` | `DirD` screen 1, `PublicPhones` | With the load and scroll motion |
-| ☑ Done | `/verify` | `VerifyEntry`, `PublicPhones` | |
-| ☑ Done | `/verify/[certificateUid]` | `DirD` screen 2, `VerifyStates` | Five verdicts and the two states that are not verdicts |
-| ☑ Done | `/login` | `Login` | |
-| ☑ Done | `/register/institution` | `RegisterInstitution`, `PublicPhones` | |
-| ☑ Done | `/register/employer` | `RegisterEmployer` | |
-| ☑ Done | `/change-password` | `ChangePassword` | |
-
-### Student
-
-| Status | Route | Board | Still missing, besides the six rules |
-| --- | --- | --- | --- |
-| ◐ Partly done | `/student/dashboard` | `DirDApp` screen 1, `StudentDashDesktop`, `StudentPhones` | Certificates are a grid of cards, not ruled rows with "Open". No figures for Active, Being recorded and Replaced |
-| ◐ Partly done | `/student/certificates/[id]` | `StudentDesktop`, `StudentPhones` | Nothing else |
-| ◐ Partly done | `/student/history` | `StudentHistoryDesktop`, `StudentPhones` | Nothing else |
-| ◐ Partly done | `/student/corrections` | `StudentCorrectionsDesktop`, `StudentPhones` | Nothing else |
-| ◐ Partly done | `/student/notifications` | `StudentNotificationsDesktop`, `FinalPhones` | Nothing else |
-| ◐ Partly done | `/student/profile` | `StudentProfileDesktop`, `StudentPhones` | Nothing else |
-
-### Employer
-
-| Status | Route | Board | Still missing, besides the six rules |
-| --- | --- | --- | --- |
-| ◐ Partly done | `/employer/dashboard` | `DirDApp` screen 2, `EmployerVerify`, `EmployerPhones` | The verdict is in a rounded card, not on paper with the 8 px rule and the 96 px word. No charcoal strip for the reason. The ID field is in a card |
-| ◐ Partly done | `/employer/bulk` | `EmployerBulk`, `EmployerBulkDialog`, `EmployerPhones` | Results are one long list; the board has pages. Failed rows are retried group by group; the board has one button for all |
-| ◐ Partly done | `/employer/history` | `EmployerHistory`, `FinalPhones` | "Download CSV" is a link to Reports |
-| ◐ Partly done | `/employer/reports` | `EmployerReports` | Nothing else |
-
-### Institution
-
-| Status | Route | Board | Still missing, besides the six rules |
-| --- | --- | --- | --- |
-| ◐ Partly done | `/institution/dashboard` | `DirDApp` screen 3, `DirD` screen 3, `Overview` | Built to `Overview`. No single list of what needs attention, no "Today on your certificates", no "Your issuing set-up" |
-| ◐ Partly done | `/institution/students` | `Students`, `EditStudentDialog` | At 768 px, "Edit" is past the right edge of the card (section 8, point 9) |
-| ◐ Partly done | `/institution/notifications` | `InstNotifications` | No "Review" or "Retry" button on a notification |
-| ☐ Not started | `/institution/certificates` | `InstCertificates`, `InstIssueFlow` | Everything, with the issue and revoke dialogs. Also the 20-student limit (section 8, point 1) |
-| ☐ Not started | `/institution/corrections` | `InstCorrections` | Everything |
-| ☐ Not started | `/institution/verifications` | `InstVerifications` | Everything |
-| ☐ Not started | `/institution/reports` | `InstReports` | Everything |
-| ☐ Not started | `/institution/profile` | `InstProfile` | Everything, with the signatories |
-| ☐ Not started | `/institution/staff` | `InstStaff` | Everything |
-| ☐ Not started | `/institution/templates` | `InstTemplates` | Everything |
-| ☐ Not started | `/institution/templates/new` | `InstEditor`, `InstEditorSmall` | Everything inside the page. The frame around it is ready: icon rail, no top bar |
-| ☐ Not started | `/institution/templates/[id]` | `InstEditor`, `InstEditorSmall` | The same editor |
-
-### Staff
-
-| Status | Route | Board | Still missing, besides the six rules |
-| --- | --- | --- | --- |
-| ◐ Partly done | `/staff/students` | `DirDApp` screen 4, `StaffStudents`, `EditStudentDialog` | The same component as `/institution/students`, with the same 768 px problem |
-| ◐ Partly done | `/staff/account` | `StaffAccount` | Only the password form is new. The page around it is the old one, without the account details |
-
-### Administrator
-
-| Status | Route | Board | Still missing |
-| --- | --- | --- | --- |
-| ☐ Not started | `/admin/dashboard` | `DirDApp` screen 5, `AdminDashboard` | Everything |
-| ☐ Not started | `/admin/institutions` | `AdminInstitutions`, `AdminDialogs` | Everything, with the verify, grant and revoke dialogs |
-| ☐ Not started | `/admin/audit-log` | `AdminAudit` | Everything |
-
-### Boards that are not routes
-
-| Status | Board | Notes |
+| Area | Routes | Boards |
 | --- | --- | --- |
-| ☑ Done | `LogoGuidelines`, `VerifyStates`, `PublicPhones`, `EmployerBulkDialog`, `EditStudentDialog` | §8.7 leaves dialogs as they are, in the new colours |
-| ◐ Partly done | `Main` (tokens) | The colours are in. The sizes for signed-in pages (64 px titles, 56 px figures) are not |
-| ◐ Partly done | `Components` | Every piece exists. `PageHeader`, `StatCard` and the sidebar need the §8.7 look |
-| ◐ Partly done | `Components2` | Not built as shared components: filter bar, date range, tabs, dropdown menu, toast, image picker, banners. The message shown when a drawing fails is the old one |
-| ◐ Partly done | `States` | On the rebuilt pages only |
-| ◐ Partly done | `StudentPhones`, `EmployerPhones`, `FinalPhones` | As their routes above |
-| ☐ Not started | `InstIssueFlow`, `InstEditorSmall`, `AdminDialogs` | As their routes above |
+| Public | ☑ `/` · ☑ `/verify` · ☑ `/verify/[certificateUid]` · ☑ `/login` · ☑ `/register/institution` · ☑ `/register/employer` · ☑ `/change-password` | `DirD`, `VerifyEntry`, `VerifyStates`, `Login`, `RegisterInstitution`, `RegisterEmployer`, `ChangePassword`, `PublicPhones` |
+| Student | ☑ `/student/dashboard` · ☑ `/student/certificates/[id]` · ☑ `/student/history` · ☑ `/student/corrections` · ☑ `/student/notifications` · ☑ `/student/profile` | `DirDApp` screen 1, the `Student…` boards, `FinalPhones` |
+| Employer | ☑ `/employer/dashboard` · ☑ `/employer/bulk` · ☑ `/employer/history` · ☑ `/employer/reports` | `DirDApp` screen 2, the `Employer…` boards, `FinalPhones` |
+| Institution | ☑ `/institution/dashboard` · ☑ `/institution/certificates` · ☑ `/institution/templates` · ☑ `/institution/templates/new` · ☑ `/institution/templates/[id]` · ☑ `/institution/corrections` · ☑ `/institution/students` · ☑ `/institution/staff` · ☑ `/institution/verifications` · ☑ `/institution/reports` · ☑ `/institution/profile` · ☑ `/institution/notifications` | `DirDApp` screen 3, `Students`, `EditStudentDialog`, the `Inst…` boards |
+| Staff | ☑ `/staff/students` · ☑ `/staff/account` | `DirDApp` screen 4, `StaffStudents`, `StaffAccount` |
+| Administrator | ☑ `/admin/dashboard` · ☑ `/admin/institutions` · ☑ `/admin/audit-log` | `DirDApp` screen 5, `AdminInstitutions`, `AdminDialogs`, `AdminAudit` |
 
-### To decide before the sidebar is numbered
-
-The label above each title repeats the number in the sidebar, so the order has to be settled first.
-
-1. **Institution menu.** `DirDApp` lists nine items: Overview, Students, Certificates, Corrections, Verifications, Reports, Templates, Staff, Profile. The app has ten, in five groups, and `DirD` has the app's order without Notifications. Suggested: keep the app's order and groups, numbered 01 to 10.
-2. **Staff "My account".** `DirDApp` makes it item 02 of the sidebar. `StaffAccount`, `StaffStudents` and the app have it in the top bar. Suggested: follow `DirDApp`, the newer board.
+Boards that are not routes: ☑ `Main`, `Components`, `LogoGuidelines`, `States`, `VerifyStates`, `EmployerBulkDialog`, `InstIssueFlow`, `InstEditorSmall`. ◐ `Components2`: its toast, tabs and dropdown menu were not built, because no page uses them; its filter bar and date range are the same fields on each page instead of one component.
 
 ---
 
@@ -117,9 +28,9 @@ Kept up to date during the work, so that a new session can resume from this file
 | 3a. Public pages | Done (2 December 2026): Home, Verify entry, both register pages with their success states, the forced password change, the QR scanner dialog, and a page for addresses that do not exist |
 | 3b. Student | Done (2 December 2026): My certificates, the certificate, verification history, corrections, notifications, profile. The institution's Notifications page is the same component, so it is done too |
 | 3c. Employer | Done (2 December 2026): Verify, Bulk verify, History, Reports |
-| 3d. Direction D: charcoal, paper and brass | Built and checked (4 December 2026). **Waits for the owner's approval** (section 11) |
-| 3e. Institution → staff → admin | Not started. Institution is next. Its Overview, Students and Notifications pages are done |
-| 4. Final pass | Not started |
+| 3d. Direction D: charcoal, paper and brass, public pages | Done (4 December 2026), section 11 |
+| 3e. Direction D inside the app: student, employer, institution, staff, administrator | Done (4 December 2026), section 12. **Waits for the owner's approval** |
+| 4. Final pass | Dead code and the old colour bridge are removed. Left: what the owner decides, and a test with a real wallet, camera and screen reader |
 
 Branch: `ui-redesign` (local only, never pushed). `main` is untouched.
 
@@ -404,7 +315,12 @@ Every assertion is kept. Only names and places changed:
 | Revoked (student, certificate) | "This certificate has been revoked by the institution." · the reason · "This certificate has been revoked and cannot be downloaded." | "This certificate was revoked by [institution]." · the reason · "Anyone who checks it sees that it is revoked. It cannot be downloaded, so that an invalid copy cannot circulate." |
 | One-time password (students) | "Student account created. Save this temporary password now; it will not be shown again." · "Share it with the student securely. They must change it when they first sign in." · "Dismiss password" | "Share this securely. They must change it when they first sign in. It will not be shown again." · "I have copied it" |
 | Changes affect future only (student) | Unchanged | Unchanged |
-| QR notice, signature authorisation, revocation, one-time password (staff) | Unchanged so far | At the institution stage |
+| QR notice (editor) | "The QR code, certificate ID and verification link are always included on every certificate. They cannot be removed." (in one section) | "The QR code, certificate ID and verification link are always on the certificate and cannot be removed." (always at the bottom of the settings) |
+| Signature authorisation | Unchanged | Unchanged |
+| Revocation | "Revoke this certificate for [name]?" · "Revocation is permanent and cannot be undone. Every employer or verifier who checks this certificate will see it as revoked, together with the reason you give below." | "Revoke this certificate?" · "Will happen: anyone who verifies it sees “Revoked” and your reason, straight away. MetaMask then asks you to approve the public record of the revocation." · "Will not happen: it is not deleted. Revoking is permanent and cannot be undone." |
+| Saved, but not recorded | "The certificate is saved in the database, but its on-chain record is incomplete. Use “Retry on-chain step” in the list to finish it." | The same, and "Until it is recorded, anyone who checks it sees “not yet confirmed”." |
+| One-time password (staff) | "Staff account created. Here is their temporary password." · "Share this securely. …" · "I have saved it" | "[Name] was added. Here are their sign-in details." · the same sentence · "I have copied it" |
+| Changes affect future only (profile) | Not on the page | "Changes affect only certificates you issue from now on. Certificates already issued keep the details they were issued with." |
 
 ## 7. New dependencies (exact versions)
 
@@ -416,15 +332,15 @@ Every assertion is kept. Only names and places changed:
 
 ## 8. Risks and questions for the owner
 
-1. **Issuing to older students is not possible today.** The issuing form reads only the 20 newest students, so an institution with more cannot pick the others. It is a bug on `main`, not a redesign question. **The owner agreed (2 December 2026): fix it when the Certificates page is migrated.**
+1. **Issuing to older students is not possible today.** The issuing form reads only the 20 newest students, so an institution with more cannot pick the others. It is a bug on `main`, not a redesign question. **Fixed on 4 December 2026**, as agreed with the owner.
 2. **Date fields follow the browser's language.** `<input type="date">` shows `mm/dd/yyyy` in a US-English browser and the British order in a British one, and a page cannot change that. **The owner accepted the browser's own fields (2 December 2026).** Do not build a custom date picker.
 3. **Search on very large institutions** reads up to 2,000 students in the browser. A `search` parameter in the API would remove the limit, but it means a backend change.
-4. **The old and the new look live side by side** until every role is migrated. For example, a revoked badge is still amber in the employer's history and red on a result.
+4. **The old and the new look side by side**: no longer, every role is migrated.
 5. **Registering accepts any password, even one character.** There is no minimum on the server, only for changing a password (8). A rule in the form alone would not protect anything, so none was added. Recommended: the same minimum of 8 on the server, then the form can show it.
 6. **The "Verified issuer" mark** from the desktop board is left out, because the verification API does not return it. It would need a backend change.
 7. **A student who loses the temporary password is locked out.** An institution can reset its staff member's password but not a student's. It needs a backend change.
 8. **A registration number that is already registered** is answered with a general error. A clear answer from the server would let the form point at the field.
-9. **Students table at 768 px.** The "Edit" column is beyond the right edge of the card and is reached by scrolling inside it. Found while checking the rail; not changed, because only the shell was to be touched. To be fixed at the institution stage (a narrower minimum width).
+9. **Wide tables between 768 and 1023 px.** Students fits now. The issued certificates, the administrator's institutions and the audit log are wider than the page there, so their last columns, with the actions, are reached by scrolling inside the table (allowed by brief §9). On phones they become lists.
 
 ## 9. Screenshots
 
@@ -471,8 +387,71 @@ Asked for by the owner; ADDENDUM §8, board `DirD`. Where earlier sections of th
 
 **Bundle (kB, limit)**: `/` 142.8 (143.9), `/login` 147.4 (148.1), `/register/*` 148.3 (148.8), `/verify` 145.8 (150.3), `/verify/[certificateUid]` 165.5 (174.6).
 
-## 10. What comes next
+## 12. Direction D inside the app (4 December 2026)
 
-The institution pages, in this order: Corrections, Verification activity, Reports, Staff, then Certificates (with the 20-student fix and the issuing steps), Profile, Templates and the editor last. Boards: `InstCorrections`, `InstVerifications`, `InstReports`, `InstStaff`, `InstCertificates`, `InstIssueFlow`, `InstProfile`, `InstTemplates`, `InstEditor`, `InstEditorSmall`. Also there: the Students table's "Edit" column at 768 px. Then staff, administrator, and the final pass.
+**What changed**
+
+- **Sidebar**: numbered items, a brass bar on the current page, a ruled identity block. The rail keeps its icons. The top bar is paper with a thin rule.
+- **Page titles**: two lines with one serif italic word, and `[ 01 ] Overview` above. The number and the name come from the sidebar itself, so they cannot disagree.
+- **Blocks, rows, figures**: `Card` and `StatCard` are gone. `Block`, `Figures`, `AttentionRow` and the ruled `DataTable` take their place.
+- **The verdict on the employer's page and in the bulk dialog** sits on the paper with the thick rule, the icon and the heavy word, and the reason is on a charcoal strip.
+- **Overview**: one list of what needs the institution (retry, reply, wallet, profile), which its title counts; four figures; the latest checks; the issuing set-up.
+- **New for institutions**: Certificates with the steps in a dialog and a confirmation with a reason; Templates; the editor as a full-height tool; Corrections with the request beside the list; Verification activity; Reports; Profile with confirmations; Staff with the sign-in slip.
+- **New for the administrator**: who waits, by name; security events; reasons written under what cannot be done; every action confirmed.
+- Removed: the bridge from the old colours, `Card`, `Modal`, `DashboardPage`, `ProtectedRoute`, the empty `(protected)` group and the starter SVGs.
+
+**Decisions**
+
+- The institution's menu keeps the app's order and groups, numbered 01 to 10 (`DirDApp` lists nine in another order, without Notifications).
+- Staff keep one sidebar item, and "My account" in the top bar: the brief says so (§4.3) and a test asserts it.
+- The numbers of the sidebar are drawn with CSS, so that links keep their names.
+- Page titles are sentences, as on `DirDApp`. The page's plain name is in the label above and in the browser tab.
+- The italic word uses `--brass-deep`, not the board's brass (see Contrast).
+- The student's and employer's identity block shows the email: no endpoint read by the shell returns the name.
+- Certificates: the "Live preview" has no "Enlarge". The list shows the newest 100, as the API gives them, with search and filters in the browser.
+- The issuing dialog can be closed while it runs. The page then says that it is running, with "Show progress".
+- Corrections: filters are the API's (pending, approved, rejected, all). There is no "Awaiting reissue" filter.
+- Signatories are moved with the arrow buttons, as before, not by dragging.
+- Editor: "Preview with" stays a list, because the sweep test drives it. `{{placeholders}}` keep their list too.
+- Administrator: no figures for employers, approved issuers or growth, because the API has none. Institutions are filtered by verification only.
+- "Check the registration number against the official register" is in the Verify dialog, as on the board (ADDENDUM §7.6). Tell me if you do not want it.
+
+**Behaviour**
+
+No API, session, wallet, PDF, QR or renderer file changed. What is different:
+
+| Change | Why |
+| --- | --- |
+| Issuing lists every student (up to 2,000), with a search. Before, only the newest 20 | Agreed with the owner (section 8, point 1) |
+| Overview also reads the latest checks; Verification activity also asks for the newest tampered one; the administrator's Overview also reads the waiting institutions and the security events | Boards. All are existing requests |
+| Removing a logo or seal, archiving a signatory, revoking, and the administrator's actions ask in one kind of dialog that says what happens and what does not | Brief §5.6 |
+| The issuing form names each missing field under it, with the same rules as before | Brief §5.6 |
+
+**Contrast**
+
+| Where | Finding | What was done |
+| --- | --- | --- |
+| The italic word of every title on paper | The board's brass has 2.7 : 1; large text needs 3 : 1 | `--brass-deep` `#9A7841`, 3.5 : 1, as on Home |
+| Numbers of the sidebar items (`#A08A62` on charcoal) | 5.4 : 1 | As designed |
+| Labels (`--brass-dark`) on paper and on paper-2 | 5.5 : 1 and 4.9 : 1 | As designed |
+| Input borders (`--neutral-300`) | About 2.3 : 1 on white, as before | Left as designed. The search and ID fields have charcoal borders |
+
+**Tests**: 281 of 281 on the production build: `redesign` 66 (18 new), `accessibility` 172 (46 new: axe on every page and its main dialogs, and no sideways scroll on any page at 375 px), the three behaviour suites 41, the editor sweep 2 (492 changes, same limits on commits and renders). ESLint, TypeScript and the build pass.
+
+| Suite | What changed, with the same assertions |
+| --- | --- |
+| `bulk-reports-scanner` | The title of Reports |
+| `staff-forced-password` | The title of Students; "Copy temporary password" and "I have copied it" on the staff slip |
+| `redesign` | The top bar is paper; the current page has a brass bar and number (an icon in the rail) |
+
+No `data-*` selector changed. Not covered: a real wallet, a real camera, a real screen reader.
+
+**Bundle (kB, limit)**: `/` 142.1 (143.9), `/login` 147.4 (148.1), `/register/*` 148.3 (148.8), `/verify` 145.0 (150.3), `/verify/[certificateUid]` 165.8 (174.6). All within +5 kB of `main`.
+
+**Screenshots**: all retaken in `docs/screenshots/`, with new ones for the issuing dialogs and the administrator's.
+
+## 13. What comes next
+
+The owner looks at the pages and approves them, or says what to change. After that: a try with the real MetaMask, a real camera and a screen reader, none of which the tests can do.
 
 To resume: check out `ui-redesign`, read this file and `docs/design-system.md`, run `npm install`, then `npm run dev` and open `/design-system`.

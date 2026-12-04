@@ -4,8 +4,10 @@
 
 `redesign.spec.ts` checks what the redesign must keep or add: the five verification verdicts and the two states that
 are not verdicts (what each shows and never shows, retrying only by hand, the wait after a rate limit, an old verdict
-never next to a new ID), the sidebar's order of precedence and the phone drawer, the seven wallet states, the Students
-page (paging, search, the add form's messages, the sign-in slip), the sign-in page, and that `/design-system` answers
+never next to a new ID), the sidebar's order of precedence and the phone drawer, the numbered titles of every signed-in
+page, figures without motion, the seven wallet states, what the Overview counts, the Students page (paging, search, the
+add form's messages, the sign-in slip), issuing and revoking (what is asked, what is said, retrying after a cancelled
+signature), the tampered notice, the confirmations of the profile, the templates and the administrator, the sign-in page, and that `/design-system` answers
 404. That last check needs a production build; on a development server it is skipped.
 
 ```bash
@@ -15,10 +17,10 @@ EDITOR_SWEEP_BASE_URL=http://localhost:3000 npm run test:redesign
 ## Accessibility and small screens
 
 `accessibility.spec.ts` runs axe (WCAG 2.2 A and AA) at 375 and 1440 px on the public pages, every verdict, the states
-that are not verdicts, the institution Overview, the Students page with its form and dialog, the template editor, and
-the navy navigation of every role as a sidebar, as a rail (900 px) and as the phone menu.
-The certificate itself is left out: its colours belong to the institution's design. It also checks that no public,
-student or employer page scrolls sideways at 375 px.
+that are not verdicts, every signed-in page with its main forms and dialogs, the template editor, and
+the charcoal navigation of every role as a sidebar, as a rail (900 px) and as the phone menu.
+The certificate itself is left out: its colours belong to the institution's design. It also checks that no page
+scrolls sideways at 375 px.
 
 ```bash
 EDITOR_SWEEP_BASE_URL=http://localhost:3000 npm run test:a11y
