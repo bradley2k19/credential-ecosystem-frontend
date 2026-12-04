@@ -11,7 +11,8 @@ Kept up to date during the work, so that a new session can resume from this file
 | 3a. Public pages | Done (2 December 2026): Home, Verify entry, both register pages with their success states, the forced password change, the QR scanner dialog, and a page for addresses that do not exist |
 | 3b. Student | Done (2 December 2026): My certificates, the certificate, verification history, corrections, notifications, profile. The institution's Notifications page is the same component, so it is done too |
 | 3c. Employer | Done (2 December 2026): Verify, Bulk verify, History, Reports |
-| 3d. Institution → staff → admin | Not started. Institution is next. Its Overview, Students and Notifications pages are done |
+| 3d. Direction D: charcoal, paper and brass | Built and checked (4 December 2026). **Waits for the owner's approval** (section 11) |
+| 3e. Institution → staff → admin | Not started. Institution is next. Its Overview, Students and Notifications pages are done |
 | 4. Final pass | Not started |
 
 Branch: `ui-redesign` (local only, never pushed). `main` is untouched.
@@ -326,6 +327,43 @@ Every assertion is kept. Only names and places changed:
 - Student: `student/*`, all pages, with `certificate-being-recorded` and `correction-request`. `institution/notifications` was retaken with the shared page.
 - Employer: `employer/*`, all pages.
 - Before: the same names under `docs/screenshots/before/`. Their right edge is cut by 15 px on long pages, the width of the scroll bar.
+
+## 11. Direction D: charcoal, paper and brass (4 December 2026)
+
+Asked for by the owner; ADDENDUM §8, board `DirD`. Where earlier sections of this report say navy or registry blue, read charcoal.
+
+**What changed**
+
+- `tokens.css` has the new values under the same names, plus `--charcoal`, `--paper`, `--line` and their relatives. Classes and variants named "navy" are now "charcoal"; the `navy` button variant is gone, because it is the same as `primary`.
+- Logo: the new files' colours. `tone="reversed"` (brass mark, paper name) on charcoal. Favicon and app icons were made again from `logo/`.
+- Sidebar, rail and phone drawer: charcoal, with the brass-light focus ring.
+- `/` rebuilt from screen 1, with the load motion and the scroll motion. It is all in `src/components/public/display.module.css`: 41 animations tied to scrolling, none that repeats, only `transform`, `opacity` and `clip-path`. None runs under reduced motion (checked).
+- `/verify/[certificateUid]` rebuilt from screen 2, for all five verdicts and the two states that are not verdicts. Checking, retrying and the `data-*` attributes are as before.
+- Links are charcoal with a brass underline, always visible.
+- Pages not migrated yet (most of institution, staff, administrator) keep their old layout. Their slate greys, light blues and teal now point to the warm palette. I looked at every page of every role at 1440 px: the only cool colours left are inside the institutions' own certificates.
+
+**Decisions**
+
+- The evidence panel has no characters. The verification API returns only the outcome, not the two fingerprints, so the eight blocks are drawn matched, different or empty. Inventing characters would be false evidence. To show the real ones, the API would have to return both fingerprints.
+- "Verified issuer" is left out, because the API does not return it. The step says "Only institutions vetted by the platform can issue certificates here."
+- "Printed under the QR code" is "next to", and the example ID looks like a real one instead of "CERT-…".
+- The brass strip of facts moves with the page instead of by itself: content that moves for more than five seconds needs a pause button (WCAG 2.2.2).
+- Sign in, Verify entry, registering and the first password keep their dark panels. §8.2 does not list them, but their recoloured boards show them in charcoal.
+- Employer and bulk results keep the card layout of their own boards.
+- The institution Overview and the numbered sidebar of screen 3 were not rebuilt: the request was for the sidebar's colours. So there are no counters yet.
+- The quotes on Home are marked "Illustrative people and quotes", as on the board.
+
+**Contrast**
+
+| Where | Finding | What was done |
+| --- | --- | --- |
+| The italic word in headlines and the large "04" on paper | The board's brass has 2.7 : 1; large text needs 3 : 1 | `--brass-deep` `#9A7841`: 3.5 : 1 on paper, 3.2 : 1 on paper-2 |
+| Links and ghost buttons | Charcoal is the colour of text too | Links are underlined in brass; ghost buttons are bold |
+| Input borders (`--neutral-300` on white) | About 2.3 : 1. The token is the design's own, and the old one was lower | Left as designed. A darker border would reach 3 : 1 |
+
+**Tests**: 217 of 217 on the production build, including axe on every migrated page. Changed, with the same assertions: the two colour constants of the sidebar tests, and "Check it" instead of "Verify" on Home. One chip on the institution's Staff page (purple, now brass) was recoloured after that run; it is a class change only.
+
+**Bundle (kB, limit)**: `/` 142.8 (143.9), `/login` 147.4 (148.1), `/register/*` 148.3 (148.8), `/verify` 145.8 (150.3), `/verify/[certificateUid]` 165.5 (174.6).
 
 ## 10. What comes next
 
