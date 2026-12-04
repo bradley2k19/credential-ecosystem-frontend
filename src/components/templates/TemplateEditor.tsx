@@ -342,14 +342,16 @@ function EditorWorkspace({ loaded, profile, templateId }: { loaded: LoadedTempla
     <>
       <div className="mx-auto flex max-w-xl flex-col items-start gap-4 border-t-2 border-charcoal pt-6 lg:hidden" data-testid="template-editor-narrow">
         <Monitor aria-hidden="true" className="size-9" strokeWidth={1.6} />
-        <h1 className="display-heavy text-[34px]/[1.05]">Please use a larger screen to edit templates</h1>
+        <h1 className="page-title">Please use a larger screen to edit templates</h1>
         <p className="text-[17px]/[26px] text-neutral-700">The editor needs at least 1024 pixels of width to show the settings and the certificate side by side. Your templates are safe; you can still view them and download sample PDFs.</p>
         <ButtonLink className="rounded-none!" href={TEMPLATES_PATH} size="lg" variant="primary">Back to templates</ButtonLink>
       </div>
 
       {/* relative + overflow-hidden: nothing inside the editor can make the page taller than the window. */}
       <div className="relative hidden h-dvh min-h-[560px] flex-col overflow-hidden lg:flex" data-testid="template-editor">
-        <header className="shrink-0 border-b border-line bg-white px-4 py-2.5">
+        <header className="relative shrink-0 border-b border-line bg-white px-4 py-2.5">
+          {/* The name of the template stands in its place for people who see the page. */}
+          <h1 className="sr-only">{isNew ? "New template" : "Edit template"}</h1>
           <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2">
             <Link className="text-link inline-flex items-center gap-1 rounded-sm text-body-sm font-semibold" href={TEMPLATES_PATH}><ChevronLeft aria-hidden="true" className="size-4" />Templates</Link>
             <span aria-hidden="true" className="h-6 w-px bg-line" />
