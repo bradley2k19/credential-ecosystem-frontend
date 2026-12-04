@@ -165,7 +165,7 @@ test.describe("employer navigation", () => {
     await nav.getByRole("link", { name: "Bulk verify" }).click();
     await expect(page.getByRole("heading", { name: "Bulk verify" })).toBeVisible();
     await nav.getByRole("link", { name: "Reports" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "What your checks found." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Reports" })).toBeVisible();
   });
 });
 

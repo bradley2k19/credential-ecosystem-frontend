@@ -170,7 +170,7 @@ test.describe("staff workspace", () => {
     const topBar = page.getByRole("banner");
     await expect(topBar.getByRole("link", { name: "My account" })).toHaveAttribute("href", "/staff/account");
     await expect(page.getByRole("button", { name: /notifications/i })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "1 student. Keep them right.", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Students", level: 1 })).toBeVisible();
     await expect(page.getByText("Ada Lovelace")).toBeVisible();
     // Nothing on the page leads to other institution areas.
     expect(await page.locator("main a[href^='/institution'], main a[href*='certificate']").count()).toBe(0);
@@ -269,7 +269,7 @@ test.describe("the forced password change", () => {
     await changePasswordForm(page, "temporary-student-pass", "student own password");
     await page.waitForURL("**/student/dashboard");
     expect((await session(page)).token).toBe("fresh-student-user");
-    expect(callsTo(state, "GET", "/api/students/me/certificates").at(-1)!.authorization).toBe("Bearer fresh-student-user");
+    await expect.poll(() => callsTo(state, "GET", "/api/students/me/certificates").at(-1)?.authorization).toBe("Bearer fresh-student-user");
   });
 
   test("a 403 PASSWORD_CHANGE_REQUIRED from the API leads to the change page and keeps the session", async ({ page, baseURL }) => {

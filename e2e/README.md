@@ -26,6 +26,17 @@ scrolls sideways at 375 px.
 EDITOR_SWEEP_BASE_URL=http://localhost:3000 npm run test:a11y
 ```
 
+## Text that is cut off
+
+`text-fit.spec.ts` opens every page and its main dialogs at 1440, 1024, 768 and 390 px and measures every piece of text as
+it is drawn. It fails when an ancestor, a mask, an ellipsis, its own button, pill or table cell, or the window cuts it, and when
+a value does not fit its field. Every view is checked twice: with the usual content, and with names, numbers and titles as long
+as they can reasonably get (`longTexts` in the mock). Not checked: the certificate itself, and an ID shortened on purpose.
+
+```bash
+npx playwright test e2e/text-fit.spec.ts
+```
+
 ## Screenshots
 
 `screenshots.spec.ts` takes the documentation screenshots into the folder given by `SCREENSHOT_DIR`, and is skipped
@@ -36,7 +47,7 @@ without it. `SCREENSHOT_ONLY` limits it to names matching a pattern, `SCREENSHOT
 SCREENSHOT_DIR=docs/screenshots SCREENSHOT_ONLY='^public/verify' npx playwright test e2e/screenshots.spec.ts
 ```
 
-These three share one mock of the whole API, `support/mockApi.ts`, with realistic sample content.
+These share one mock of the whole API, `support/mockApi.ts`, with realistic sample content.
 
 ## Notifications, corrections and student editing
 

@@ -447,7 +447,7 @@ test.describe("Direction D inside the app", () => {
     admin: ["/admin/dashboard", "/admin/institutions", "/admin/audit-log"],
   };
   for (const [role, paths] of Object.entries(pages) as [Role, string[]][]) {
-    test(`${role}: every page has one heavy title, numbered like its sidebar item`, async ({ page }) => {
+    test(`${role}: every page has one plain title, named like its sidebar item, and nothing else above the work`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await open(page, paths[0], { role });
       for (const [index, path] of paths.entries()) {
@@ -457,17 +457,28 @@ test.describe("Direction D inside the app", () => {
         await expect(item).toHaveAttribute("aria-current", "page");
         const number = String(index + 1).padStart(2, "0");
         await expect(item.locator("[data-number]")).toHaveAttribute("data-number", number);
-        const name = (await item.locator("span.truncate").innerText()).trim();
-        await expect(page.getByText(new RegExp(`^\\[ ${number} \\] ${name}`)).first()).toBeVisible();
+        const name = (await item.locator("[data-number] + span").innerText()).trim();
         // Not the heading inside a drawn certificate: that belongs to the institution's design.
         const title = page.locator("h1:not([data-certificate-page] h1)");
-        await expect(title).toHaveCount(1);
-        await expect(title).toHaveCSS("font-size", "64px");
+        await expect(title).toHaveText(path === "/employer/dashboard" ? "Verify a certificate" : name);
+        await expect(title).toHaveCSS("font-size", "28px");
         await expect(title).toHaveCSS("font-weight", "700");
-        await expect(title.locator(".display-accent")).toHaveCSS("font-style", "italic");
+        expect((await title.boundingBox())!.height).toBe(36);
+        // The title is the first thing on the page.
+        expect(await page.locator("main").innerText()).toMatch(new RegExp(`^${await title.innerText()}`));
       }
     });
   }
+
+  test("the template editor has one title of its own too, at both sizes", async ({ page }) => {
+    const title = page.locator("h1:not([data-certificate-page] h1)").filter({ visible: true });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, "/institution/templates/new?starter=classic", { role: "institution" });
+    await expect(title).toHaveText(["New template"]);
+    await page.setViewportSize({ width: 768, height: 900 });
+    await expect(title).toHaveText(["Please use a larger screen to edit templates"]);
+    await expect(title).toHaveCSS("font-size", "28px");
+  });
 
   test("nothing moves for somebody who asks for less motion, and every figure is complete", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
@@ -484,16 +495,34 @@ test.describe("Direction D inside the app", () => {
 });
 
 test.describe("the institution's overview", () => {
-  test("counts what needs attention, and each thing has its way on", async ({ page }) => {
+  test("has the sections of its board: wallet, pending corrections, profile completeness and three figures", async ({ page }) => {
     await installFakeWallet(page, { chainId: "0x1" });
-    await open(page, "/institution/dashboard", { role: "institution" });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Four things need you.");
-    const list = page.getByRole("list", { name: "What needs your attention" });
-    await expect(list.getByRole("link", { name: "Retry on-chain step" })).toHaveAttribute("href", "/institution/certificates");
-    await expect(page.locator("[data-pending-corrections-card]")).toContainText("3 requests are waiting for your decision.");
-    await expect(list.getByRole("link", { name: "Upload a logo" })).toHaveAttribute("href", "/institution/profile#branding");
-    await list.getByRole("button", { name: "Switch network" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Three things need you.");
+    const state = await open(page, "/institution/dashboard", { role: "institution" });
+    await expect(page.getByRole("main").getByRole("link", { name: "Issue a certificate" })).toHaveAttribute("href", "/institution/certificates");
+    await expect(page.locator("main h2")).toHaveText(["Wallet and issuing authority", "Pending corrections", "Profile completeness"]);
+
+    const wallet = page.getByRole("region", { name: "Wallet and issuing authority" });
+    await expect(wallet.getByRole("listitem")).toHaveText([
+      "Done: MetaMask installed and connected",
+      /^Done: Wallet linked to Example University/,
+      "!Needs attention: Wrong network. You are on Ethereum; certificates are recorded on Polygon Amoy.",
+      "Done: Approved to issue by the platform",
+    ]);
+    await wallet.getByRole("button", { name: "Switch network" }).click();
+    await expect(wallet).toContainText("Ready to issue");
+
+    const corrections = page.locator("[data-pending-corrections-card]");
+    await expect(corrections).toContainText("3 requests are waiting for your decision.");
+    await expect(corrections.getByRole("link", { name: "View all 3" })).toHaveAttribute("href", "/institution/corrections");
+    const profile = page.getByRole("region", { name: "Profile completeness" });
+    await expect(profile).toContainText("4 of 5");
+    await expect(profile.getByRole("link", { name: "Go to profile" })).toHaveAttribute("href", "/institution/profile#branding");
+
+    const figures = page.getByRole("group", { name: "Figures" });
+    for (const label of ["Certificates issued", "Needing attention", "Verifications, last 30 days"]) await expect(figures.getByText(label)).toBeVisible();
+    await expect(figures.getByRole("link", { name: "Retry on-chain step" })).toHaveAttribute("href", "/institution/certificates");
+    // The latest checks are no longer read here.
+    expect(state.calls.filter((call) => call.path === "/api/institutions/verifications")).toHaveLength(0);
   });
 });
 
@@ -616,7 +645,8 @@ test.describe("the institution's other pages", () => {
 test.describe("administrator", () => {
   test("the overview names who waits and the latest security event", async ({ page }) => {
     await open(page, "/admin/dashboard", { role: "admin" });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Two institutions are waiting.");
+    await expect(page.getByRole("heading", { level: 2, name: "2 institutions awaiting verification" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "See all institutions" })).toHaveAttribute("href", "/admin/institutions");
     await expect(page.getByRole("link", { name: "Review Northern College of Arts" })).toHaveAttribute("href", "/admin/institutions?verified=false");
   });
 
@@ -944,6 +974,31 @@ test.describe("employer", () => {
     await input.fill(UIDS.revoked);
     await expect(page.locator("[data-verdict]")).toHaveCount(0);
   });
+
+  for (const [uid, verdict, top] of [
+    [UIDS.valid, "valid", "Valid certificate. It matches its public blockchain record, has not been changed and has not been revoked. Next: Compare these details with the copy you were given."],
+    [UIDS.revokedPending, "revoked", "Revoked certificate. The issuer withdrew this certificate. It is no longer a valid qualification. Next: Do not accept it. Ask the holder for their current certificate."],
+    [UIDS.tampered, "tampered", "Do not trust this certificate. The stored certificate no longer matches the fingerprint recorded on the blockchain when it was issued. Next: Contact the institution using details you find yourself, not ones on the certificate."],
+    [UIDS.pending, "pending-chain", "Not yet confirmed. This certificate exists, but its public blockchain record is still being confirmed. This usually takes a few minutes. Next: Do not rely on it yet. Check again later."],
+    [UIDS.notFound, "not_found", "No certificate with this ID. No certificate on this platform has the ID you entered. Next: Check the ID for typing mistakes, or scan the QR code instead."],
+  ] as const) {
+    test(`${verdict}: the top is the verdict, one sentence and what to do next; the check is in the details`, async ({ page }) => {
+      await open(page, "/employer/dashboard", { role: "employer" });
+      await page.getByLabel("Certificate ID").fill(uid);
+      await page.getByRole("button", { name: "Verify", exact: true }).click();
+      const result = page.locator(`[data-verdict=${verdict}]`);
+      const answer = result.locator("section > div").first();
+      expect((await answer.locator("h2, p").allTextContents()).join(" ")).toBe(top);
+      const details = result.locator("dl").first();
+      await expect(details).toContainText(`Certificate ID checked: ${uid}`);
+      await expect(details).toContainText(/Checked on: \d+ \w+ \d{4}, \d\d:\d\d MUT/);
+      await expect(details.getByRole("link", { name: "Saved to your history" })).toBeVisible();
+      // The public page's charcoal strip and stamp are not here.
+      await expect(page.locator("[data-evidence]")).toHaveCount(0);
+      await expect(result.getByText(/Reason given by the issuer/)).toHaveCount(verdict === "revoked" ? 1 : 0);
+      await expect(result.locator("dl [data-revocation-status]")).toHaveCount(verdict === "revoked" ? 1 : 0);
+    });
+  }
 
   test("history: filters by result and by day, refuses a reversed range, and fills in an ID to check again", async ({ page }) => {
     const state = await open(page, "/employer/history", { role: "employer" });

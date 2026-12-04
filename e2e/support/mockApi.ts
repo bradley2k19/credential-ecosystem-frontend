@@ -226,6 +226,8 @@ function defaults() {
     /** Paths (prefix match) answered with a 503, or never answered at all. */
     fail: [] as string[],
     hang: [] as string[],
+    /** Every name, number, address and title as long as it can reasonably get. */
+    longTexts: false,
     loginRateLimited: false,
     rateLimitSeconds: 240,
     calls: [] as { method: string; path: string; search: string; body: Json }[],
@@ -268,6 +270,24 @@ function employerSummary(from: string, to: string) {
   };
 }
 
+const longTexts: Record<string, string> = {
+  fullName: LONG_NAME, studentName: LONG_NAME, studentNumber: "EU-2026-0412-INTERNATIONAL", verifiedBy: "Compagnie Mauricienne d’Informatique et de Télécommunications Ltée",
+  programName: "International Business Administration, Telecommunications and Sustainable Development", certificateType: "Postgraduate Diploma in Interdisciplinary Engineering",
+  institutionName: "École Supérieure d’Agronomie et de Technologie Alimentaire de Maurice", registrationNumber: "MQA-2019-0412-RODRIGUES-EXTENSION", contactEmail: "admissions.international@ecole-superieure-agronomie.example.test",
+  email: "maria-fernanda.albuquerque-santos-villareal@students.example-university.test", adminEmail: "platform-administration.mauritius@testamur-platform.example.test",
+  position: "Deputy Registrar, Examinations and International Student Records", templateName: "Graduation ceremony 2026, Faculty of Engineering",
+};
+/** The same answer with longTexts in it. Only fields that already hold text change. */
+function lengthen(value: unknown, parent = ""): unknown {
+  if (Array.isArray(value)) return value.map((item) => lengthen(item, parent));
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => {
+    if (typeof item !== "string") return [key, lengthen(item, key)];
+    if (key === "name" && (/^institutions?$/.test(parent) || "registrationNumber" in value)) return [key, longTexts.institutionName];
+    return [key, longTexts[key] ?? item];
+  }));
+}
+
 export async function installMockApi(page: Page, state: MockState) {
   await page.route((url) => url.pathname.startsWith("/api/"), async (route: Route) => {
     const request = route.request();
@@ -284,7 +304,7 @@ export async function installMockApi(page: Page, state: MockState) {
     const query = url.searchParams;
     const body: Json = request.postData() ? JSON.parse(request.postData()!) : {};
     state.calls.push({ method, path, search: url.search, body });
-    const reply = (json: unknown, status = 200, headers: Record<string, string> = {}) => route.fulfill({ status, json, headers: { ...cors, ...headers } });
+    const reply = (json: unknown, status = 200, headers: Record<string, string> = {}) => route.fulfill({ status, json: state.longTexts ? lengthen(json) : json, headers: { ...cors, ...headers } });
     const paged = (key: string, list: Json[], extra: Json = {}) => {
       const pageNumber = Number(query.get("page") ?? 1);
       const limit = Number(query.get("limit") ?? 20);
@@ -379,7 +399,7 @@ export async function installMockApi(page: Page, state: MockState) {
       return reply(created, 201);
     }
     if (method === "PATCH" && (match = path.match(/^\/api\/institutions\/certificates\/([^/]+)\/revoke$/))) {
-      const revoked = { ...state.certificates.find((item) => item.id === match![1])!, status: "REVOKED", revokedReason: body.revokedReason };
+      const revoked = { ...state.certificates.find((item) => item.id === match![1])!, status: "REVOKED", revokedReason: body.revokedReason } as Json;
       state.certificates = state.certificates.map((item) => (item.id === revoked.id ? revoked : item));
       return reply(revoked);
     }
