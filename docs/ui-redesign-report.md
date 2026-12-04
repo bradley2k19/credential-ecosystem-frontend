@@ -2,14 +2,14 @@
 
 ## Route checklist (4 December 2026)
 
-Every route in the [board → route map](design-reference/README.md). **All 34 are done**: 7 public ones in the stage before, 27 signed-in ones now. "Done" means rebuilt to its board and, for signed-in pages, to the six rules of ADDENDUM §8.7. Where the system does not support something on a board, the page says what is true instead (section 4, and section 12 for this stage).
+Every route in the [board → route map](design-reference/README.md). **All 34 are done**, and all 34 were checked again after the owner's feedback (section 13): plain titles on the 27 signed-in ones, and no text cut off at 1440, 1024, 768 or 390 px on any of them. "Done" means rebuilt to its board and, for signed-in pages, to the six rules of ADDENDUM §8.7 as the owner changed them. Where the system does not support something on a board, the page says what is true instead (sections 4, 12 and 13).
 
 | Area | Routes | Boards |
 | --- | --- | --- |
 | Public | ☑ `/` · ☑ `/verify` · ☑ `/verify/[certificateUid]` · ☑ `/login` · ☑ `/register/institution` · ☑ `/register/employer` · ☑ `/change-password` | `DirD`, `VerifyEntry`, `VerifyStates`, `Login`, `RegisterInstitution`, `RegisterEmployer`, `ChangePassword`, `PublicPhones` |
 | Student | ☑ `/student/dashboard` · ☑ `/student/certificates/[id]` · ☑ `/student/history` · ☑ `/student/corrections` · ☑ `/student/notifications` · ☑ `/student/profile` | `DirDApp` screen 1, the `Student…` boards, `FinalPhones` |
-| Employer | ☑ `/employer/dashboard` · ☑ `/employer/bulk` · ☑ `/employer/history` · ☑ `/employer/reports` | `DirDApp` screen 2, the `Employer…` boards, `FinalPhones` |
-| Institution | ☑ `/institution/dashboard` · ☑ `/institution/certificates` · ☑ `/institution/templates` · ☑ `/institution/templates/new` · ☑ `/institution/templates/[id]` · ☑ `/institution/corrections` · ☑ `/institution/students` · ☑ `/institution/staff` · ☑ `/institution/verifications` · ☑ `/institution/reports` · ☑ `/institution/profile` · ☑ `/institution/notifications` | `DirDApp` screen 3, `Students`, `EditStudentDialog`, the `Inst…` boards |
+| Employer | ☑ `/employer/dashboard` (new order of the result) · ☑ `/employer/bulk` · ☑ `/employer/history` · ☑ `/employer/reports` | `DirDApp` screen 2, the `Employer…` boards, `FinalPhones` |
+| Institution | ☑ `/institution/dashboard` (rebuilt again, to `Overview`) · ☑ `/institution/certificates` · ☑ `/institution/templates` · ☑ `/institution/templates/new` · ☑ `/institution/templates/[id]` · ☑ `/institution/corrections` · ☑ `/institution/students` · ☑ `/institution/staff` · ☑ `/institution/verifications` · ☑ `/institution/reports` · ☑ `/institution/profile` · ☑ `/institution/notifications` | `Overview`, `Students`, `EditStudentDialog`, the `Inst…` boards |
 | Staff | ☑ `/staff/students` · ☑ `/staff/account` | `DirDApp` screen 4, `StaffStudents`, `StaffAccount` |
 | Administrator | ☑ `/admin/dashboard` · ☑ `/admin/institutions` · ☑ `/admin/audit-log` | `DirDApp` screen 5, `AdminInstitutions`, `AdminDialogs`, `AdminAudit` |
 
@@ -29,10 +29,11 @@ Kept up to date during the work, so that a new session can resume from this file
 | 3b. Student | Done (2 December 2026): My certificates, the certificate, verification history, corrections, notifications, profile. The institution's Notifications page is the same component, so it is done too |
 | 3c. Employer | Done (2 December 2026): Verify, Bulk verify, History, Reports |
 | 3d. Direction D: charcoal, paper and brass, public pages | Done (4 December 2026), section 11 |
-| 3e. Direction D inside the app: student, employer, institution, staff, administrator | Done (4 December 2026), section 12. **Waits for the owner's approval** |
+| 3e. Direction D inside the app: student, employer, institution, staff, administrator | Done (4 December 2026), section 12 |
+| 3f. The owner's feedback on Direction D: plain titles, the Overview's original content, no text cut off, a calmer employer result | Done (4 December 2026), section 13 |
 | 4. Final pass | Dead code and the old colour bridge are removed. Left: what the owner decides, and a test with a real wallet, camera and screen reader |
 
-Branch: `ui-redesign` (local only, never pushed). `main` is untouched.
+Branch: `ui-redesign`, pushed and merged into `main` on 4 December 2026, when the owner asked for it. Until then it was local only.
 
 **In Checkpoint 1**: the tokens, fonts, logo and icons; the component library (`src/components/ui/`); the style guide at `/design-system` (development only); the app shell for all five roles; the sign-in page; the verification result with its five verdicts and the two states that are not verdicts; the institution Overview; the Students page (owner and staff).
 
@@ -340,7 +341,7 @@ Every assertion is kept. Only names and places changed:
 6. **The "Verified issuer" mark** from the desktop board is left out, because the verification API does not return it. It would need a backend change.
 7. **A student who loses the temporary password is locked out.** An institution can reset its staff member's password but not a student's. It needs a backend change.
 8. **A registration number that is already registered** is answered with a general error. A clear answer from the server would let the form point at the field.
-9. **Wide tables between 768 and 1023 px.** Students fits now. The issued certificates, the administrator's institutions and the audit log are wider than the page there, so their last columns, with the actions, are reached by scrolling inside the table (allowed by brief §9). On phones they become lists.
+9. **Wide tables between 768 and 1023 px**: no longer. A table that has no room for its columns becomes a list, at any window width (section 13).
 
 ## 9. Screenshots
 
@@ -392,10 +393,10 @@ Asked for by the owner; ADDENDUM §8, board `DirD`. Where earlier sections of th
 **What changed**
 
 - **Sidebar**: numbered items, a brass bar on the current page, a ruled identity block. The rail keeps its icons. The top bar is paper with a thin rule.
-- **Page titles**: two lines with one serif italic word, and `[ 01 ] Overview` above. The number and the name come from the sidebar itself, so they cannot disagree.
+- **Page titles**: two lines with one serif italic word, and `[ 01 ] Overview` above. *(Replaced by one plain row, section 13.)*
 - **Blocks, rows, figures**: `Card` and `StatCard` are gone. `Block`, `Figures`, `AttentionRow` and the ruled `DataTable` take their place.
-- **The verdict on the employer's page and in the bulk dialog** sits on the paper with the thick rule, the icon and the heavy word, and the reason is on a charcoal strip.
-- **Overview**: one list of what needs the institution (retry, reply, wallet, profile), which its title counts; four figures; the latest checks; the issuing set-up.
+- **The verdict on the employer's page and in the bulk dialog** sits on the paper with the thick rule, the icon and the heavy word, and the reason is on a charcoal strip. *(What stands above and below it changed in section 13.)*
+- **Overview**: one list of what needs the institution (retry, reply, wallet, profile), which its title counts; four figures; the latest checks; the issuing set-up. *(Back to its original content, section 13.)*
 - **New for institutions**: Certificates with the steps in a dialog and a confirmation with a reason; Templates; the editor as a full-height tool; Corrections with the request beside the list; Verification activity; Reports; Profile with confirmations; Staff with the sign-in slip.
 - **New for the administrator**: who waits, by name; security events; reasons written under what cannot be done; every action confirmed.
 - Removed: the bridge from the old colours, `Card`, `Modal`, `DashboardPage`, `ProtectedRoute`, the empty `(protected)` group and the starter SVGs.
@@ -405,8 +406,7 @@ Asked for by the owner; ADDENDUM §8, board `DirD`. Where earlier sections of th
 - The institution's menu keeps the app's order and groups, numbered 01 to 10 (`DirDApp` lists nine in another order, without Notifications).
 - Staff keep one sidebar item, and "My account" in the top bar: the brief says so (§4.3) and a test asserts it.
 - The numbers of the sidebar are drawn with CSS, so that links keep their names.
-- Page titles are sentences, as on `DirDApp`. The page's plain name is in the label above and in the browser tab.
-- The italic word uses `--brass-deep`, not the board's brass (see Contrast).
+- The italic word of public headlines uses `--brass-deep`, not the board's brass (see Contrast).
 - The student's and employer's identity block shows the email: no endpoint read by the shell returns the name.
 - Certificates: the "Live preview" has no "Enlarge". The list shows the newest 100, as the API gives them, with search and filters in the browser.
 - The issuing dialog can be closed while it runs. The page then says that it is running, with "Show progress".
@@ -423,7 +423,7 @@ No API, session, wallet, PDF, QR or renderer file changed. What is different:
 | Change | Why |
 | --- | --- |
 | Issuing lists every student (up to 2,000), with a search. Before, only the newest 20 | Agreed with the owner (section 8, point 1) |
-| Overview also reads the latest checks; Verification activity also asks for the newest tampered one; the administrator's Overview also reads the waiting institutions and the security events | Boards. All are existing requests |
+| Verification activity also asks for the newest tampered one; the administrator's Overview also reads the waiting institutions and the security events | Boards. All are existing requests |
 | Removing a logo or seal, archiving a signatory, revoking, and the administrator's actions ask in one kind of dialog that says what happens and what does not | Brief §5.6 |
 | The issuing form names each missing field under it, with the same rules as before | Brief §5.6 |
 
@@ -450,8 +450,87 @@ No `data-*` selector changed. Not covered: a real wallet, a real camera, a real 
 
 **Screenshots**: all retaken in `docs/screenshots/`, with new ones for the issuing dialogs and the administrator's.
 
-## 13. What comes next
+## 13. The owner's feedback on Direction D (4 December 2026)
 
-The owner looks at the pages and approves them, or says what to change. After that: a try with the real MetaMask, a real camera and a screen reader, none of which the tests can do.
+Four points, which override ADDENDUM §8.7 and `DirDApp` where they differ. ADDENDUM §8.7 now says so (rules 1 and 2, and a note on the two pages).
 
-To resume: check out `ui-redesign`, read this file and `docs/design-system.md`, run `npm install`, then `npm run dev` and open `/design-system`.
+### 13.1 Plain page titles
+
+Every signed-in page starts with one row: its name (`h1`, Source Sans 3 700, 28 px, charcoal) and its main action on the right. The label, the two-line headline and the lead sentence are gone. The big headlines stay on the public pages. There is exactly one `h1` per page, and a test checks it.
+
+- The names are those of the sidebar. "Verify" is "Verify a certificate", as in the browser tab. A student's certificate is named after its type, with the way back above it; its status and its institution are now in "Details". The template editor shows the template's name in its own bar, so its `h1` ("New template", "Edit template") is for screen readers; below 1024 px its notice has a plain title.
+- What only a title or a lead sentence said has moved to the part of the page it is about:
+
+| Page | Moved to |
+| --- | --- |
+| Certificates | What MetaMask will ask, and "Approved to issue as 0x…": the heading of "Issue a certificate" |
+| Templates | "2 of 20 in use. Each certificate keeps the design it was issued with.": the heading of "Your templates" |
+| Corrections (institution) | How a correction works: a remark under the list |
+| Bulk verify | The limit of 100, and that checks are kept: step 1 |
+| History (employer), Verification history, Audit log | One line under the list: where the download is, who is named, which time zone |
+| Administrator's Overview | "2 institutions awaiting verification" and "See all institutions": the heading of the list |
+
+### 13.2 The institution's Overview
+
+Back to the content of `Overview.dc.html`, in the Direction D style: the wallet with its four steps, each state and its one action ("Switch network" and so on); pending corrections with "View all"; profile completeness with "Go to profile"; and three figures, with "Retry on-chain step" under the second. The to-do list, the latest checks and the set-up card are removed, and the request for the latest checks with them. No `data-*` selector changed.
+
+- The board's profile list has six items. The page has the five that the API can answer (logo, signatory, contact details, wallet, verification), as before.
+
+### 13.3 The employer's verification result
+
+The same order for all five verdicts, on the page and in the bulk dialog:
+
+1. The icon and the verdict, one sentence that says what it means, and "Next".
+2. Revoked only: the strip with the issuer's reason. Tampered only: the data integrity warning, because it explains why no details follow.
+3. One list of details: the certificate (when it may be shown), then "Certificate ID checked", "Checked on", "Saved to your history" and "Public record". The last one holds what was said above or beside the verdict before: the revocation is confirmed or pending, the records disagree, the record is still being confirmed, or "How was this checked?".
+
+The dashed boxes "No certificate image…" are gone; the warning and the public record row say it. The charcoal ID strip and the brass stamp exist only on the public page, which did not change.
+
+### 13.4 Text that was cut off
+
+A new test, `e2e/text-fit.spec.ts`, opens every page and its main dialogs at 1440, 1024, 768 and 390 px and measures every piece of text as it is drawn, against everything that could cut it. It does so twice: with the usual content, and with names, numbers and titles as long as they can reasonably get. What it and I found:
+
+| Where | What was cut | Fix |
+| --- | --- | --- |
+| Headlines on `/` and on `/verify/[certificateUid]` | Their mask was as tight as the line, so it could cut what reaches past it: descenders, accents, the overhang of the italic word | The mask is now a `clip-path` that reaches past the letters on every side. Line heights of 0.90 to 0.98 are 1 to 1.05 |
+| The verdict on the employer's page and in the bulk dialog | The same mask, and a line height of 0.88 | No mask; line height 1.05 |
+| Students, in both roles, at 768 px | The "Edit" column was close to the edge or beyond it | Fits from 640 px of room; a list below that |
+| Issued certificates, Institutions (administrator), Audit log, Verification activity, employer's History, Verification history, bulk results | Their last columns were beyond the right edge between 768 and 1280 px, and were reached only by scrolling sideways | Each table looks at its own place, not at the window: without the room for its columns it becomes a list with everything in it. Nothing scrolls sideways any more |
+| Cells of those tables | Registration numbers, student numbers and column headings could not wrap | They wrap. Columns keep a minimum width, so that short words are not broken |
+| Sidebar, phone menu | The name of the institution, emails and the line under them ended in "…" | They take a second line; emails break after "@" or a dot |
+| Top bar | The institution's name beside the rail, and emails longer than 256 px, ended in "…" | The same |
+| Change password | The email in the corner ended in "…" | It wraps |
+| Filters on phones (Corrections, Certificates, Institutions, Audit log, bulk results) | The last ones were beyond the edge, in a row that scrolled sideways without a scroll bar | They wrap |
+| Status pills | Long ones ("Has not changed the temporary password yet") could not wrap | They wrap inside the pill |
+| Bulk results, as a list | "Full verification" stood 4 px outside its cell | Aligned with the text above |
+| Student's certificate | The verification link was cut in a one-line field | A field that shows the whole link, on as many lines as it needs. It is still read-only, and still selected on focus |
+| Certificate ID fields on phones: `/`, `/verify`, a public result, employer's Verify | The 36 characters did not fit | Closer letters and less padding at 16 px. On `/` and under a public result the button is now below the field |
+| The same fields, at every width | The sample ID in an empty field was cut on phones | The short sample that Home had already: "3f2b8c1e-5a6d-…" |
+| Templates on phones | "Page size" and "Orientation" were squeezed to almost nothing | A minimum width. The same for the date fields of Reports, History and Verification activity |
+| Institutions (administrator) | "Name or registration number" was cut in the search field at 768 and 390 px | "Name or number". The field's label is unchanged |
+| Template editor | Names of fonts and signatories, and the titles of signatories, ended in "…" | They wrap |
+
+No text became smaller than its token. Not changed, on purpose: an ID shortened in the middle (`3f2b8c1e…5a6b`; the whole one is read out, shown on hover and copied), free text in a field, which scrolls with the cursor, the brass band of facts on `/`, which runs off the page by design, and the certificate itself, which is the institution's own design.
+
+### 13.5 Tests and bundle
+
+**Tests**: 433 of 433 on the production build: `text-fit` 146 (new), `accessibility` 172, `redesign` 72 (6 new), the three behaviour suites 41, the editor sweep 2 (same limits on commits and renders). ESLint, TypeScript and the build pass.
+
+**Bundle (kB, limit)**: `/` 142.1 (143.9), `/login` 147.4 (148.1), `/register/*` 148.3 (148.8), `/verify` 145.1 (150.3), `/verify/[certificateUid]` 165.5 (174.6). All within +5 kB of `main`.
+
+**Screenshots**: all retaken in `docs/screenshots/`.
+
+| Suite | What changed |
+| --- | --- |
+| `redesign` | The titles; the Overview's sections; the administrator's heading. New: the order of the employer's result, for each verdict |
+| `bulk-reports-scanner`, `staff-forced-password` | The titles of Reports and Students. One check of a request waits for that request, which it raced before |
+| `accessibility` | Its list of views moved to `e2e/support/views.ts`, which `text-fit` uses too |
+| New: `text-fit` | See above and `e2e/README.md` |
+
+No API, session, wallet, PDF, QR or renderer file changed, and no `data-*` selector. Not covered: a real wallet, a real camera, a real screen reader.
+
+## 14. What comes next
+
+The owner tries the real thing: MetaMask, a camera and a screen reader, none of which the tests can do. Open questions are in section 8.
+
+To resume: read this file and `docs/design-system.md`, run `npm install`, then `npm run dev` and open `/design-system`.

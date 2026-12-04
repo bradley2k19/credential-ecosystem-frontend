@@ -9,7 +9,7 @@ Direction D (charcoal, paper and brass) is used on every page: the rules for sig
 1. **Calm registry software.** Quiet surfaces, exact type, charcoal for action, brass as the one accent. Colour is saved for meaning.
 2. **The verdict is the product.** On a verification result, nothing competes with the verdict's colour, icon and title.
 3. **Plain words.** "Public record", "wallet", "recorded". Explain a term in a popover, never with blockchain slang in a heading.
-4. **Bold titles, quiet work.** Charcoal frames the product (public hero, sidebar, primary buttons). Work, and every verdict, sits on paper. Signed-in pages have one heavy title; everything under it is calm. The guilloche is for public pages only.
+4. **Bold titles, quiet work.** Charcoal frames the product (public hero, sidebar, primary buttons). Work, and every verdict, sits on paper. The big headlines are for public pages. A signed-in page starts with its name in one plain row, and the work follows at once. The guilloche is for public pages only.
 5. **Never colour alone.** Every status has a tone, an icon and a word.
 
 ## Tokens
@@ -22,14 +22,14 @@ Direction D (charcoal, paper and brass) is used on every page: the rules for sig
 | `brand` | Primary buttons and links 700, hover 800, focus ring 600, information 50 with 900 text |
 | `success`, `warning`, `danger` | A 50 background with the 700 text of the same hue |
 | `danger-900` as a background | Tampered only |
-| `charcoal`, `paper`, `paper-2`, `line`, `brass`, `brass-deep`, `brass-light`, `brass-dark` | Every page. Rules are `line` (1 px) and `charcoal` (2 px). Small labels are `brass-dark` on paper and `brass-light` on charcoal; `brass-deep` is for the italic word of a title; plain `brass` is for lines only. `paper-2` is the table a certificate lies on |
+| `charcoal`, `paper`, `paper-2`, `line`, `brass`, `brass-deep`, `brass-light`, `brass-dark` | Every page. Rules are `line` (1 px) and `charcoal` (2 px). Small labels are `brass-dark` on paper and `brass-light` on charcoal; `brass-deep` is for the italic word of a public headline; plain `brass` is for lines only. `paper-2` is the table a certificate lies on |
 | `sidebar-*` | The charcoal sidebar, rail and phone drawer: `bg-sidebar`, `text-sidebar-text`, `bg-sidebar-active`... Nothing else |
 
-Type utilities carry size, line height and weight: `text-title` (64 px page titles), `text-figure` (56 px key figures), `text-h1`, `text-h2`, `text-h3`, `text-body`, `text-body-sm`, `text-caption`, `text-code`. Dialog titles are `font-serif text-h2`; IDs, addresses and times in lists are `font-mono`.
+Type utilities carry size, line height and weight: `page-title` (the name of a signed-in page, 28 px), `text-figure` (56 px key figures), `text-h1`, `text-h2`, `text-h3`, `text-body`, `text-body-sm`, `text-caption`, `text-code`. Dialog titles are `font-serif text-h2`; IDs, addresses and times in lists are `font-mono`.
 
-Direction D type: `display-heavy` (titles, figures, names of things in a list), `display-accent` (the one italic word, always through `<Accent>`), `mono-label` (section labels, column headings, field names; add `text-brass-dark`). Their fonts come with `displayFonts`, which `AppShell` puts on every signed-in page.
+Direction D type: `display-heavy` (verdicts, figures, names of things in a list), `mono-label` (section labels, column headings, field names; add `text-brass-dark`). Their fonts come with `displayFonts`, which `AppShell` puts on every signed-in page.
 
-Motion in the app is three utilities, all on load, all off under `prefers-reduced-motion`: `title-line`, `row-in` (with `--row`, the place in the list) and `count-up` (with `--to`). There is no scroll motion in the app.
+Motion in the app is two utilities, both on load, both off under `prefers-reduced-motion`: `row-in` (with `--row`, the place in the list) and `count-up` (with `--to`). There is no scroll motion in the app.
 
 Utilities made for this system: `text-link` (a link in text), `eyebrow` (small uppercase label), `checkerboard` (shows transparency), `on-charcoal` (put it on any charcoal container: every focus ring inside becomes brass, because the dark one cannot be seen there; a white box inside it takes `[--focus:var(--brand-600)]`), `eyebrow-public` and `public-column` (the wide-set label and the content width of the public pages).
 
@@ -50,12 +50,12 @@ In `src/components/ui/`, one family per file, all at module scope.
 | `ErrorSummary` | On top of a long form: how many problems there are, each leading to its field |
 | `StatusPill` | Every status. The sets are in one table in the file; add a status there, never inline. `label` words a status for one audience |
 | `Alert` | A message on the page, announced according to its tone |
-| `PageHeader`, `Accent` | The top of every signed-in page: two lines, one `<Accent>`. The label "[ 01 ] Overview" comes from the sidebar by itself, so a page never writes its own number |
+| `PageHeader` | The top of every signed-in page: its name, as in the sidebar, and its main action on the same row. No label, no lead sentence: an explanation belongs to its `Block` |
 | `Block`, `BlockHeader` | A part of a page, opened by a 2 px charcoal rule. No box and no side padding |
 | `Figures`, `Figure` | Key figures side by side. Pass the number, not text: whole numbers below 1,000 count up |
 | `AttentionRow` | A row of "what needs you": one word, what it is about, one action |
 | `KeyValueList`, `Aside` | Label and value as ruled rows; a remark beside the work |
-| `DataTable`, `Pagination` | Lists as ruled rows. The table becomes a ruled list below 768 px. `rowTone="danger"` sets a row apart |
+| `DataTable`, `Pagination` | Lists as ruled rows. The table becomes a ruled list when its own place is narrower than its columns need (`needs`: 640, 832 or 896 px), whatever the window. In a column, write `as-table:` and `as-list:`, never `md:`. `rowTone="danger"` sets a row apart |
 | `Dialog`, `Drawer`, `ConfirmDialog` | A short task; a form that belongs to the list behind it; a destructive action |
 | `ExplainPopover`, `Tooltip` | An explanation; the name of an icon |
 | `CopyButton`, `ShortId`, `SecretReveal` | Copying; a shortened ID; a one-time password |
@@ -63,7 +63,7 @@ In `src/components/ui/`, one family per file, all at module scope.
 | `SidebarNav`, `IdentityCard` | The navigation on charcoal, in its three forms (`expanded` with numbers, `rail` with icons, `touch`). The numbers are drawn, not text: they are not part of a link's name. Used by `AppShell` |
 | `Logo` | The only way to show the logo. `tone="reversed"` on charcoal |
 
-Product components built on them: `AppShell` (with `SessionCheck`), `NotificationBell`, `VerificationResult` and `VerificationRequestError`, `WalletStatusRow` and `IssuingSetup`, `IssuedCertificates`, `OnChainProgressDialog` and `RevokeDialog`, `ChangePasswordForm`, `QrScannerDialog`, `NotificationsPage`, `CorrectionStageBadge`, `CorrectionRequestDialog`, `StudentCertificatePills`, `VerdictPill` (a stored result in plain words), `VerificationChecking`, `QrPhotoButton`, and `VerifiedCertificate` (the drawn certificate with its stamp and "Enlarge"; always lazy, inside an `ErrorBoundary`). The template editor has its own dense controls in `components/templates/EditorControls.tsx` (slider with a number, colour with hex, segmented choice, font list): a test drives each of them.
+Product components built on them: `AppShell` (with `SessionCheck`), `NotificationBell`, `VerificationResult` and `VerificationRequestError`, `WalletStatusCard`, `IssuedCertificates`, `OnChainProgressDialog` and `RevokeDialog`, `ChangePasswordForm`, `QrScannerDialog`, `NotificationsPage`, `CorrectionStageBadge`, `CorrectionRequestDialog`, `StudentCertificatePills`, `VerdictPill` (a stored result in plain words), `VerificationChecking`, `QrPhotoButton`, and `VerifiedCertificate` (the drawn certificate with its stamp and "Enlarge"; always lazy, inside an `ErrorBoundary`). The template editor has its own dense controls in `components/templates/EditorControls.tsx` (slider with a number, colour with hex, segmented choice, font list): a test drives each of them.
 
 ### Public pages (`src/components/public/`)
 
@@ -98,6 +98,8 @@ Product components built on them: `AppShell` (with `SessionCheck`), `Notificatio
 | Use a native dialog through `Dialog`, `Drawer` or `ConfirmDialog` | Build an overlay from a `div` |
 | Load the certificate renderer, the scanner and the editor with `next/dynamic` | Import them statically in a public page |
 | Keep public artwork and text in server components | Import `Logo` or `Guilloche` in a client component of a public page |
+| Let text wrap (`min-w-0 wrap-anywhere`), and shorten an ID only through `ShortId`, which keeps the full value | Use `truncate`, `line-clamp`, a fixed width or `whitespace-nowrap` on anything that comes from data |
+| Give a headline a line height of at least 1, and mask it with `clip-path` past its ink | Put `overflow: hidden` around a line of text |
 | Name a button's action in its label | Put a reason only in a tooltip |
 | Separate things with rules and space | Put a list or a form into a white card |
 | Use `border`, `shadow-sm` at most | Use `backdrop-blur`, `filter` or blend modes on large areas |
@@ -109,7 +111,7 @@ Product components built on them: `AppShell` (with `SessionCheck`), `Notificatio
 - Icons next to text are `aria-hidden`; an icon alone needs a `label`.
 - Steps and lists say their state in words for screen readers, not only with a colour or a shape.
 - All motion stops under `prefers-reduced-motion`.
-- Run `npm run test:a11y` (axe at 375 and 1440 px, and the sideways-scroll check) after changing a page.
+- Run `npm run test:a11y` (axe at 375 and 1440 px, and the sideways-scroll check) after changing a page, and `npx playwright test e2e/text-fit.spec.ts` (no text is cut off at 1440, 1024, 768 and 390 px, also with very long names).
 
 ## Keeping public pages light
 
