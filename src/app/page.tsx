@@ -12,7 +12,7 @@ import { QrScanButton } from "@/components/public/QrScanButton";
 import { buttonStyles } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 
-const heading = clsx(motion.heavy, "text-[clamp(44px,6.1vw,88px)]/[0.95]");
+const heading = clsx(motion.heavy, "text-[clamp(44px,6.1vw,88px)]/[1]");
 const stepTitle = clsx(motion.heavy, "text-[28px]/[1.1] md:text-[36px]/[1.1]");
 const lead = "text-[17px]/[26px] text-neutral-700 md:text-[18px]/[27px]";
 const sectionLabel = clsx(motion.label, motion.typed, "text-brass-dark");
@@ -76,7 +76,7 @@ export default function HomePage() {
           <div className="display-column relative grid items-center gap-10 pt-8 pb-12 md:pt-12 md:pb-[88px] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
             <div className={clsx("flex min-w-0 flex-col gap-5 md:gap-[30px]", motion.leave)}>
               <p className={clsx(motion.label, motion.fade, "text-brass-light")}>[ 01 ] Verify a certificate</p>
-              <h1 className={clsx(motion.heavy, "text-[clamp(56px,8.9vw,128px)]/[0.9]")} id="hero-title">
+              <h1 className={clsx(motion.heavy, "text-[clamp(56px,8.9vw,128px)]/[1]")} id="hero-title">
                 <span className={motion.line}><span>Don’t take</span></span>{" "}
                 <span className={motion.line}><span style={property("--wait", "0.1s")}>anyone’s <span className={clsx(motion.accent, "text-brass-light")}>word</span></span></span>{" "}
                 <span className={motion.line}><span style={property("--wait", "0.2s")}>for it.</span></span>
@@ -101,7 +101,7 @@ export default function HomePage() {
         </section>
 
         {/* Each fact is said again further down. The strip moves with the page, never by itself. */}
-        <div aria-hidden="true" className="overflow-hidden bg-brass py-[18px] text-charcoal">
+        <div aria-hidden="true" className="overflow-hidden bg-brass py-[18px] text-charcoal" data-cut-on-purpose="">
           <div className={clsx(motion.label, motion.pass, "flex w-max text-[14px]/4!")}>
             {[...facts, ...facts].map((fact, index) => <span className="flex gap-[26px] px-[26px] whitespace-nowrap" key={index}>{fact}<span>✳</span></span>)}
           </div>
@@ -198,7 +198,7 @@ export default function HomePage() {
           <div aria-hidden="true" className={clsx("absolute -top-[260px] -right-[300px] size-[900px] max-md:-top-[200px] max-md:-right-[320px] max-md:size-[600px]", motion.turn)}><Guilloche className="size-full" opacity={0.28} /></div>
           <div className="display-column relative flex flex-col gap-7 py-16 md:gap-8 md:py-24">
             <p className={clsx(motion.label, motion.typed, "text-brass-light")}>[ 05 ] Try it</p>
-            <h2 className={clsx(motion.heavy, "text-[clamp(44px,8.3vw,120px)]/[0.93]")} id="try-title"><Rising>Got a certificate</Rising> <Rising>in front of <span className={clsx(motion.accent, "text-brass-light")}>you?</span></Rising></h2>
+            <h2 className={clsx(motion.heavy, "text-[clamp(44px,8.3vw,120px)]/[1]")} id="try-title"><Rising>Got a certificate</Rising> <Rising>in front of <span className={clsx(motion.accent, "text-brass-light")}>you?</span></Rising></h2>
             <HeroIdForm className={clsx("max-w-[760px]", motion.settle)} id="try-certificate-uid" name="Try it">{checkIt}</HeroIdForm>
           </div>
         </section>

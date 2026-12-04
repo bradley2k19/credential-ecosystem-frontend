@@ -65,22 +65,6 @@ export const formatMoment = (value: DateInput) => `${formatDay(value)}, ${format
 /** An exact moment for tables and logs: "2 Dec 2026, 14:32 MUT". */
 export const formatMomentShort = (value: DateInput) => `${formatDayShort(value)}, ${formatTime(value)}`;
 
-const weekdayFormatter = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: MAURITIUS });
-
-/** "Friday 4 December". */
-export const formatWeekday = (value: DateInput) => weekdayFormatter.format(new Date(value)).replace(",", "");
-
-/** "Morning", "Afternoon" or "Evening", by the clock in Mauritius. */
-export function partOfDay(value: DateInput) {
-  const hour = Number(formatTime(value, { zone: false }).slice(0, 2));
-  return hour < 12 ? "Morning" : hour < 18 ? "Afternoon" : "Evening";
-}
-
-const words = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
-
-/** "Three" up to ten, then digits: for titles that start with a number. */
-export const numberWord = (value: number) => words[value] ?? formatNumber(value);
-
 /** "1,234". */
 export const formatNumber = (value: number) => numberFormatter.format(value);
 

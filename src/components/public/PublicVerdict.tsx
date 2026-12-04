@@ -20,7 +20,7 @@ const wait = (ms: number) => ({ "--wait": `${ms}ms` }) as CSSProperties;
  */
 const verdicts: Record<VerificationResult, { short: string; rest?: string; size: string; explanation: ReactNode; icon: LucideIcon; rule: string; disc: string; title: string; next: [string, string?][] }> = {
   valid: {
-    short: "Valid", rest: " certificate", size: "text-[clamp(76px,9.7vw,140px)]/[0.9]",
+    short: "Valid", rest: " certificate", size: "text-[clamp(76px,9.7vw,140px)]/[1]",
     explanation: <>Genuine, unchanged since it was issued, and <span className={motion.accent}>not withdrawn.</span></>,
     icon: ShieldCheck, rule: "border-success-700", disc: "rounded-full bg-success-700", title: "text-success-900",
     next: [
@@ -30,25 +30,25 @@ const verdicts: Record<VerificationResult, { short: string; rest?: string; size:
     ],
   },
   revoked: {
-    short: "Revoked", rest: " certificate", size: "text-[clamp(58px,8vw,116px)]/[0.9]",
+    short: "Revoked", rest: " certificate", size: "text-[clamp(58px,8vw,116px)]/[1]",
     explanation: "The issuer withdrew this certificate. It is no longer a valid qualification.",
     icon: Ban, rule: "border-danger-700", disc: "rounded-full bg-danger-700", title: "text-danger-900",
     next: [["Do not accept it."], ["Ask the holder for their current certificate.", "The institution may have issued a corrected one."]],
   },
   tampered: {
-    short: "Do not trust this certificate", size: "text-[clamp(40px,5vw,72px)]/[0.98]",
+    short: "Do not trust this certificate", size: "text-[clamp(40px,5vw,72px)]/[1.05]",
     explanation: "The stored certificate no longer matches the fingerprint recorded on the blockchain when it was issued.",
     icon: OctagonAlert, rule: "border-danger-900", disc: "rounded-lg bg-danger-900", title: "text-danger-900",
     next: [["Do not rely on it."], ["Contact the institution using details you find yourself, not ones on the certificate."]],
   },
   "pending-chain": {
-    short: "Not yet confirmed", size: "text-[clamp(46px,6vw,88px)]/[0.95]",
+    short: "Not yet confirmed", size: "text-[clamp(46px,6vw,88px)]/[1.05]",
     explanation: "This certificate exists, but its public blockchain record is still being confirmed. This usually takes a few minutes.",
     icon: Clock, rule: "border-warning-700", disc: "rounded-full bg-warning-700", title: "text-warning-900",
     next: [["Do not rely on it yet."], ["Check again later.", "The answer changes by itself once the record is confirmed."]],
   },
   not_found: {
-    short: "No certificate with this ID", size: "text-[clamp(40px,5vw,72px)]/[0.98]",
+    short: "No certificate with this ID", size: "text-[clamp(40px,5vw,72px)]/[1.05]",
     explanation: "No certificate on this platform has the ID you entered.",
     icon: SearchX, rule: "border-neutral-600", disc: "rounded-full bg-neutral-600", title: "text-neutral-900",
     next: [["Check the ID for typing mistakes.", "It has 36 characters: letters, numbers and hyphens."], ["Or scan the QR code instead."]],

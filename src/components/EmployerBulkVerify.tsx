@@ -8,7 +8,7 @@ import { Block, BlockHeader } from "@/components/ui/Block";
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Textarea } from "@/components/ui/Textarea";
 import { VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
 import {
@@ -207,11 +207,11 @@ export function EmployerBulkVerify() {
 
   return (
     <div className="flex flex-col gap-9">
-      <PageHeader description={`Check up to ${BULK_MAX_IDS} certificates at once. Each one is verified exactly as a single verification is, and recorded in your history.`} lines={["Bulk verify:", <Accent key="accent">one paste, every answer.</Accent>]} />
+      <PageHeader title="Bulk verify" />
 
       <div className="grid items-start gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]">
         <Block>
-          <BlockHeader title="1 · Add the IDs" />
+          <BlockHeader description={`Up to ${BULK_MAX_IDS} at once. Each one is checked like a single verification, and kept in your history.`} title="1 · Add the IDs" />
           <div className="flex flex-col gap-4">
             <Field hint="Paste IDs one per line, or separated by commas or spaces, or load a .txt or .csv file. Verification links work too." label="Certificate IDs">
               {(control) => (

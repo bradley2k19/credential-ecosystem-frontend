@@ -8,7 +8,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Block, BlockHeader, Figure, Figures } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Select } from "@/components/ui/Select";
 import { ErrorState, Skeleton } from "@/components/ui/states";
 import { VerdictPill } from "@/components/VerdictPill";
@@ -60,7 +60,7 @@ export function InstitutionReports() {
   const needingAttention = certificates?.issueMissingOrFailed ?? 0;
   return (
     <div className="flex flex-col gap-9">
-      <PageHeader description="How many certificates you have issued, and how often they are checked." lines={["Your certificates,", <Accent key="accent">in numbers.</Accent>]} />
+      <PageHeader title="Reports" />
 
       {summaryError && !summary ? (
         <ErrorState onRetry={() => { setSummaryError(""); setAttempt((current) => current + 1); }} title="The summary could not be loaded">{summaryError}</ErrorState>
@@ -124,8 +124,8 @@ export function InstitutionReports() {
                 </Select>
               )}
             </Field>
-            <Field className="max-md:flex-1" id="export-from" label="Issued from">{(control) => <Input {...control} max={exportFilters.to || undefined} onChange={(event) => setExportFilters((current) => ({ ...current, from: event.target.value }))} type="date" value={exportFilters.from} />}</Field>
-            <Field className="max-md:flex-1" id="export-to" label="Issued to">{(control) => <Input {...control} min={exportFilters.from || undefined} onChange={(event) => setExportFilters((current) => ({ ...current, to: event.target.value }))} type="date" value={exportFilters.to} />}</Field>
+            <Field className="max-md:grow max-md:basis-36" id="export-from" label="Issued from">{(control) => <Input {...control} max={exportFilters.to || undefined} onChange={(event) => setExportFilters((current) => ({ ...current, from: event.target.value }))} type="date" value={exportFilters.from} />}</Field>
+            <Field className="max-md:grow max-md:basis-36" id="export-to" label="Issued to">{(control) => <Input {...control} min={exportFilters.from || undefined} onChange={(event) => setExportFilters((current) => ({ ...current, to: event.target.value }))} type="date" value={exportFilters.to} />}</Field>
             <Button className="max-md:w-full" icon={<Download aria-hidden="true" className="size-[18px]" />} loading={isDownloading} loadingText="Preparing download…" type="submit" variant="primary">Download CSV</Button>
           </div>
           {downloadError && <Alert tone="danger">{downloadError}</Alert>}

@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useId } from "react";
 import { AssetImage } from "@/components/AssetImage";
+import { Breakable } from "@/components/ui/Breakable";
 import { Tooltip } from "@/components/ui/Tooltip";
 
 export interface ShellNavItem {
@@ -41,10 +42,10 @@ export interface ShellIdentity {
  */
 export const onCharcoalControl = "text-sidebar-icon! hover:bg-sidebar-hover! hover:text-white!";
 
-/** The number of an item in the sidebar, also used in the label of its page: "01". */
-export const navNumber = (index: number) => String(index + 1).padStart(2, "0");
+/** The number of an item in the sidebar: "01". */
+const navNumber = (index: number) => String(index + 1).padStart(2, "0");
 
-export function isActive(item: ShellNavItem, pathname: string) {
+function isActive(item: ShellNavItem, pathname: string) {
   return [item.href, ...(item.activeUnder ?? [])].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
@@ -118,7 +119,7 @@ function SidebarLink({ item, active, number, mode, onNavigate }: { item: ShellNa
       ) : (
         <span aria-hidden="true" className={clsx("nav-number shrink-0 font-mono text-caption", active ? "text-sidebar-active-icon" : "text-sidebar-label")} data-number={number} />
       )}
-      {!rail && <span className="min-w-0 truncate">{item.label}</span>}
+      {!rail && <span className="min-w-0 py-1.5 wrap-anywhere">{item.label}</span>}
       {!rail && badge && (
         <span className={clsx("ml-auto rounded-full px-2 text-caption/5 font-semibold", badgeColours)} data-nav-badge="">
           {badge}<span className="sr-only"> {item.badgeLabel ?? "new"}</span>
@@ -136,11 +137,11 @@ export function IdentityCard({ identity }: { identity: ShellIdentity }) {
       {identity.logoPath && <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-white"><AssetImage alt="" className="max-h-8 max-w-8 object-contain" path={identity.logoPath} /></span>}
       <div className="min-w-0">
         <p className="mono-label text-[10px]! text-brass-light">{identity.tag}</p>
-        <p className="truncate text-[17px]/6 font-semibold text-on-charcoal" title={identity.name}>{identity.name}</p>
+        <p className="text-[17px]/[22px] font-semibold wrap-anywhere text-on-charcoal">{identity.name.includes("@") ? <Breakable>{identity.name}</Breakable> : identity.name}</p>
         {identity.detail && (
           <p className={clsx("flex items-center gap-1.5 text-code/[18px]", identity.detailTone === "success" ? "text-sidebar-success" : "text-on-charcoal-muted")}>
             {identity.detailTone === "success" && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />}
-            <span className="truncate">{identity.detail}</span>
+            <span className="wrap-anywhere">{identity.detail}</span>
           </p>
         )}
       </div>

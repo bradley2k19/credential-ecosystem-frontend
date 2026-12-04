@@ -25,7 +25,7 @@ export function VerifyEntryForm() {
   const [photoProblem, setPhotoProblem] = useState("");
 
   return (
-    <form className="flex flex-col gap-4 rounded-xl border-t-4 border-brass bg-white p-5 shadow-md md:gap-5 md:p-8" noValidate onSubmit={form.onSubmit}>
+    <form className="flex flex-col gap-4 rounded-xl border-t-4 border-brass bg-white p-4 shadow-md md:gap-5 md:p-8" noValidate onSubmit={form.onSubmit}>
       <div className="flex flex-col gap-4 md:hidden">
         <QrScanButton className={buttonStyles({ size: "xl", variant: "primary" })}><ScanLine aria-hidden="true" className="size-5" />Scan the QR code</QrScanButton>
         <Divider>or type the ID</Divider>
@@ -34,7 +34,7 @@ export function VerifyEntryForm() {
       <Field error={form.error} id="public-certificate-uid" label={<span className="text-body">Certificate ID</span>}>
         {(control) => (
           <div className="flex flex-col gap-3 md:flex-row md:gap-2.5">
-            <Input {...control} {...certificateIdInput} className="min-h-14! border-2! px-3.5 text-[17px]! md:flex-1 lg:text-[19px]!" mono onChange={form.onChange} placeholder="3f2b8c1e-5a6d-4e7f-9a0b-1c2d3e4f5a6b" value={form.value} />
+            <Input {...control} {...certificateIdInput} className="id-field min-h-14! border-2! md:flex-1 md:px-3.5 md:text-[17px]! lg:text-[19px]!" mono onChange={form.onChange} placeholder="3f2b8c1e-5a6d-…" value={form.value} />
             {/* On phones the scanner above is the main action, so this one is quieter there. */}
             <Button className="max-md:border-neutral-200! max-md:bg-white! max-md:text-neutral-900!" size="xl" type="submit" variant="primary">Verify<ArrowRight aria-hidden="true" className="size-5 max-md:hidden" /></Button>
           </div>

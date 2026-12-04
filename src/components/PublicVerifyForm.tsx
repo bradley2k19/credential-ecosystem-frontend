@@ -15,7 +15,7 @@ export function PublicVerifyForm({ initialUid, onSameUid }: { initialUid?: strin
   return (
     <form className="flex flex-col gap-3" noValidate onSubmit={form.onSubmit}>
       <Field error={form.error} id="public-certificate-uid" label="Certificate ID">
-        {(control) => <Input {...control} {...certificateIdInput} className="min-h-12 text-body!" mono onChange={form.onChange} placeholder="3f2b8c1e-5a6d-4e7f-9a0b-1c2d3e4f5a6b" value={form.value} />}
+        {(control) => <Input {...control} {...certificateIdInput} className="id-field min-h-12 text-body!" mono onChange={form.onChange} placeholder="3f2b8c1e-5a6d-…" value={form.value} />}
       </Field>
       <Button size="lg" type="submit" variant="primary">Verify</Button>
       <QrScanButton className={buttonStyles({ size: "lg" })}><ScanLine aria-hidden="true" className="size-[18px]" />Scan the QR code</QrScanButton>

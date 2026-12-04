@@ -93,8 +93,6 @@
   --text-page: 32px; /* page titles in the app from 768 px; h1 below */
   --text-page--line-height: 40px;
   --text-page--font-weight: 600;
-  --text-title: 64px; /* page titles from 1024 px, with display-heavy; 40px below */
-  --text-title--line-height: 0.94;
   --text-figure: 56px; /* key figures, with display-heavy */
   --text-figure--line-height: 1.05;
   --text-h1: 28px;
@@ -135,15 +133,37 @@
   }
 }
 
+/*
+ * The two looks of DataTable: as-table while its place has the room its columns need, as-list otherwise. The container is the
+ * table's own place, by name, so the sidebar counts too and not only the window.
+ */
+@custom-variant as-table {
+  @container table-sm (width >= 640px) {
+    @slot;
+  }
+  @container table-md (width >= 832px) {
+    @slot;
+  }
+  @container table-lg (width >= 896px) {
+    @slot;
+  }
+}
+@custom-variant as-list {
+  @container table-sm (width < 640px) {
+    @slot;
+  }
+  @container table-md (width < 832px) {
+    @slot;
+  }
+  @container table-lg (width < 896px) {
+    @slot;
+  }
+}
+
 @property --count {
   syntax: "<integer>";
   inherits: false;
   initial-value: 0;
-}
-@keyframes title-rise {
-  from {
-    transform: translateY(112%);
-  }
 }
 @keyframes row-in {
   from {
@@ -248,12 +268,14 @@
   font-weight: 700;
   letter-spacing: -0.045em;
 }
-@utility display-accent {
-  font-family: var(--font-display-italic), Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
+/* The name of a signed-in page: one plain line. */
+@utility page-title {
+  font-family: var(--font-display-sans), var(--font-source-sans), system-ui, sans-serif;
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--brass-deep);
+  color: var(--charcoal);
 }
 @utility mono-label {
   font-family: var(--font-display-label), var(--font-source-code), ui-monospace, monospace;
@@ -264,24 +286,6 @@
   text-transform: uppercase;
 }
 
-/* One line of a page title: a line of its own from 1024 px, where it rises out of its mask on load. */
-@utility title-line {
-  @media (width >= 64rem) {
-    display: block;
-    overflow: hidden;
-    padding-bottom: 0.18em;
-    margin-bottom: -0.18em;
-    & > span {
-      display: inline-block;
-      max-width: 100%;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      & > span {
-        animation: title-rise 0.7s cubic-bezier(0.2, 0.7, 0, 1) var(--wait, 0s) backwards;
-      }
-    }
-  }
-}
 /* A row or block that fades in on load. `--row` is its place in the list: 0, 1, 2... */
 @utility row-in {
   @media (prefers-reduced-motion: no-preference) {
@@ -328,6 +332,15 @@
   padding-inline: 1.25rem;
   @media (width >= 48rem) {
     padding-inline: 3rem;
+  }
+}
+
+/* A field for a certificate ID: on phones its 36 characters are set a little closer, so that the whole ID is visible. */
+@utility id-field {
+  @media (width < 48rem) {
+    padding-inline: 10px !important;
+    font-size: 16px !important;
+    letter-spacing: -0.07em;
   }
 }
 

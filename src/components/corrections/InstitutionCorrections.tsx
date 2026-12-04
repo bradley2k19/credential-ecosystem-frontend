@@ -6,14 +6,14 @@ import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { CorrectionStageBadge } from "@/components/corrections/CorrectionStageBadge";
 import { Alert } from "@/components/ui/Alert";
-import { Block } from "@/components/ui/Block";
+import { Aside, Block } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ShortId } from "@/components/ui/CopyButton";
 import { Field } from "@/components/ui/Field";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { IconButton } from "@/components/ui/IconButton";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { Textarea } from "@/components/ui/Textarea";
@@ -28,7 +28,7 @@ import {
   type InstitutionCorrectionRequest,
 } from "@/lib/api";
 import { renderDataFromCertificate } from "@/lib/certificateDesign";
-import { formatDateShort, formatDayShort, formatMomentShort, numberWord } from "@/lib/format";
+import { formatDateShort, formatDayShort, formatMomentShort } from "@/lib/format";
 import { pendingCorrections } from "@/lib/liveCounts";
 
 const ScaledCertificate = dynamic(() => import("@/components/certificate/ScaledCertificate").then((module) => module.ScaledCertificate), {
@@ -74,15 +74,9 @@ export function InstitutionCorrections({ initialRequestId }: { initialRequestId?
     setReloadKey((key) => key + 1);
   }
 
-  const isOne = pendingCount <= 1;
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader
-        description="An issued certificate never changes. To correct one, approve the request, issue a corrected certificate, then revoke the original."
-        lines={isLoading && rows.length === 0
-          ? ["Requests from", <>your <Accent>students.</Accent></>]
-          : [`${numberWord(pendingCount)} ${isOne ? "request" : "requests"}`, <>{isOne ? "is" : "are"} <Accent>waiting.</Accent></>]}
-      />
+      <PageHeader title="Corrections" />
       <div className={clsx("grid items-start gap-x-11 gap-y-9", openId && "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]")}>
         <Block aria-label="Requests" className={clsx(openId && "max-lg:order-last")}>
           <FilterChips
@@ -131,6 +125,7 @@ export function InstitutionCorrections({ initialRequestId }: { initialRequestId?
         </Block>
         {openId && <CorrectionDetail key={openId} onChanged={() => reload()} onClose={() => setOpenId("")} requestId={openId} />}
       </div>
+      {!openId && <Aside>An issued certificate never changes. To correct one, approve the request, issue a corrected certificate, then revoke the original.</Aside>}
     </div>
   );
 }

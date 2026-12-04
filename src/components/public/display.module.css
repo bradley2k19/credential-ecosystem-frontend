@@ -26,13 +26,14 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-/* One line of a headline in its mask. The padding keeps descenders out of the mask's edge. */
+/*
+ * One line of a headline. While the line rises it is masked by a clip-path that reaches past the text on every side, so accents,
+ * descenders and the overhang of the italic are never cut. `overflow: hidden` would cut them at the line's box.
+ */
 .line,
 .scrollLine {
   display: block;
-  overflow: hidden;
-  padding-bottom: 0.16em;
-  margin-bottom: -0.16em;
+  clip-path: inset(-0.3em -1em);
 }
 .line > span,
 .scrollLine > span {
@@ -74,7 +75,7 @@
 
 @keyframes rise {
   from {
-    transform: translateY(112%);
+    transform: translateY(150%);
   }
 }
 @keyframes fadeUp {

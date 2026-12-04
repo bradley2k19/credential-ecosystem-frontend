@@ -8,7 +8,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ShortId } from "@/components/ui/CopyButton";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { Field, Input } from "@/components/ui/Field";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, ErrorState } from "@/components/ui/states";
@@ -27,22 +27,22 @@ const noFilters: Filters = { result: "", from: "", to: "" };
 
 const columns: Column<EmployerVerificationRecord>[] = [
   {
-    id: "when", header: "When", className: "md:whitespace-nowrap",
-    cell: (record) => <span className="max-md:text-code max-md:text-neutral-600"><span className="md:block">{formatDayShort(record.verifiedAt)}</span><span className="md:hidden">, </span><span className="md:text-code md:text-neutral-600">{formatTime(record.verifiedAt)}</span></span>,
+    id: "when", header: "When", className: "as-table:whitespace-nowrap",
+    cell: (record) => <span className="as-list:text-code as-list:text-neutral-600"><span className="as-table:block">{formatDayShort(record.verifiedAt)}</span><span className="as-table:hidden">, </span><span className="as-table:text-code as-table:text-neutral-600">{formatTime(record.verifiedAt)}</span></span>,
   },
   { id: "result", header: "Result", cell: (record) => <VerdictPill result={record.result} /> },
   {
-    id: "certificate", header: "Certificate",
+    id: "certificate", header: "Certificate", className: "as-table:min-w-40",
     // Tampered and unknown ones have no details: there is nothing that could be trusted.
     cell: (record) => record.certificate && record.result !== "TAMPERED"
       ? <><span className="block text-[17px]/6 font-semibold wrap-anywhere">{record.certificate.certificateType}</span><span className="block text-code wrap-anywhere text-neutral-600">{record.certificate.programName}</span></>
-      : <span className="text-neutral-600 max-md:sr-only">No details</span>,
+      : <span className="text-neutral-600 as-list:sr-only">No details</span>,
   },
   { id: "id", header: "Certificate ID", cell: (record) => <ShortId value={record.certificateUidQueried} what="certificate ID" /> },
-  { id: "method", header: "How", cell: (record) => <span className="text-neutral-700 max-md:text-code">{record.method === "QR" ? "Scanned the QR code" : "Entered the ID"}</span> },
+  { id: "method", header: "How", cell: (record) => <span className="text-neutral-700 as-list:text-code">{record.method === "QR" ? "Scanned the QR code" : "Entered the ID"}</span> },
   {
     id: "again", header: "Check again", headerHidden: true, align: "end",
-    cell: (record) => <Link className="text-link inline-flex items-center rounded-sm font-semibold whitespace-nowrap max-md:min-h-11" href={`/employer/dashboard?id=${encodeURIComponent(record.certificateUidQueried)}`}>Check again<span className="sr-only"> {record.certificateUidQueried}</span></Link>,
+    cell: (record) => <Link className="text-link inline-flex items-center rounded-sm font-semibold whitespace-nowrap as-list:min-h-11" href={`/employer/dashboard?id=${encodeURIComponent(record.certificateUidQueried)}`}>Check again<span className="sr-only"> {record.certificateUidQueried}</span></Link>,
   },
 ];
 
@@ -84,7 +84,7 @@ export function EmployerVerificationHistory() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader actions={<ButtonLink className="rounded-none!" href="/employer/reports" size="lg">Download as CSV</ButtonLink>} description="Every check made from this account, newest first. The download is on the Reports page, for the dates you choose." lines={["Every check", <>you have <Accent>made.</Accent></>]} />
+      <PageHeader actions={<ButtonLink className="rounded-none!" href="/employer/reports" size="lg">Download as CSV</ButtonLink>} title="History" />
       <Block>
         <div className="flex flex-wrap items-end gap-3 pt-4 pb-6">
           <Field className="max-md:basis-full" label="Result">
@@ -99,8 +99,8 @@ export function EmployerVerificationHistory() {
               </Select>
             )}
           </Field>
-          <Field className="max-md:flex-1" label="From">{(control) => <Input {...control} max={filters.to || undefined} onChange={(event) => changeFilter({ from: event.target.value })} type="date" value={filters.from} />}</Field>
-          <Field className="max-md:flex-1" label="To">{(control) => <Input {...control} min={filters.from || undefined} onChange={(event) => changeFilter({ to: event.target.value })} type="date" value={filters.to} />}</Field>
+          <Field className="max-md:grow max-md:basis-36" label="From">{(control) => <Input {...control} max={filters.to || undefined} onChange={(event) => changeFilter({ from: event.target.value })} type="date" value={filters.from} />}</Field>
+          <Field className="max-md:grow max-md:basis-36" label="To">{(control) => <Input {...control} min={filters.from || undefined} onChange={(event) => changeFilter({ to: event.target.value })} type="date" value={filters.to} />}</Field>
           {isFiltered && <Button onClick={() => load({ filters: noFilters })} variant="ghost">Clear filters</Button>}
           <p className="mono-label ml-auto self-end pb-3 text-neutral-600 max-md:ml-0 max-md:basis-full max-md:pb-0" role="status">{isLoading ? "Loading…" : error || rangeProblem ? "" : formatCount(total, "check")}</p>
           {rangeProblem && <p className="basis-full text-code text-danger-700" role="alert">{rangeProblem}</p>}
@@ -113,8 +113,9 @@ export function EmployerVerificationHistory() {
             : <EmptyState action={<ButtonLink href="/employer/dashboard" variant="primary">Verify a certificate</ButtonLink>} drawing="scan" title="No checks yet">Certificates you verify are kept here.</EmptyState>
         ) : (
           <>
-            <DataTable caption="Your checks, newest first" columns={columns} loading={isLoading} minWidth={900} rowKey={(record) => record.id} rowProps={(record) => ({ "data-check": record.id })} rows={records} />
+            <DataTable caption="Your checks, newest first" columns={columns} loading={isLoading} needs="lg" rowKey={(record) => record.id} rowProps={(record) => ({ "data-check": record.id })} rows={records} />
             {total > 0 && <Pagination disabled={isLoading} onPageChange={(next) => load({ page: next })} page={page} pageSize={PAGE_SIZE} total={total} />}
+            <p className="mt-4 text-code text-neutral-600">Every check made from this account, newest first. The download is on the Reports page, for the dates you choose.</p>
           </>
         )}
       </Block>

@@ -7,7 +7,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { publicRecordNote, publicRecordState, StudentCertificatePills } from "@/components/StudentCertificateBadges";
 import { Aside, Figure, Figures } from "@/components/ui/Block";
 import { buttonStyles } from "@/components/ui/Button";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { getStudentCertificates, getStudentCorrectionRequests, type StudentCertificate } from "@/lib/api";
 import { formatDateShort } from "@/lib/format";
@@ -44,11 +44,7 @@ export function StudentCertificates() {
   const replacedCount = revoked.filter((certificate) => replaced.has(certificate.id)).length;
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader
-        description="Open a certificate to download it, share it or ask for a correction."
-        detail={certificates?.[0]?.institutionName}
-        lines={["Your certificates,", <Accent key="accent">ready to show.</Accent>]}
-      />
+      <PageHeader title="My certificates" />
       {error ? (
         <ErrorState onRetry={retry} title="Your certificates could not be loaded">{error}</ErrorState>
       ) : certificates?.length === 0 ? (

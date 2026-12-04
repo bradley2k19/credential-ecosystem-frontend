@@ -4,14 +4,14 @@ import { ArrowRight, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AttentionRow, AttentionRowSkeleton } from "@/components/ui/AttentionRow";
-import { Figure, Figures } from "@/components/ui/Block";
+import { Block, BlockHeader, Figure, Figures } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState } from "@/components/ui/states";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { getAdminAuditLogs, getAdminInstitutions, getAdminOverview, type AdminAuditLog, type AdminInstitution, type AdminOverview as AdminOverviewData } from "@/lib/api";
-import { formatCount, formatDay, formatMoment, formatNumber, numberWord } from "@/lib/format";
+import { formatCount, formatDay, formatMoment, formatNumber } from "@/lib/format";
 
 const SHOWN = 5;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -51,22 +51,21 @@ export function AdminOverview() {
   }
 
   const count = overview?.institutions.awaitingVerification ?? 0;
-  const isOne = count <= 1;
   return (
     <div className="flex flex-col gap-9">
-      <PageHeader
-        actions={<Link className="text-link self-end rounded-sm text-body font-semibold max-md:py-2" href="/admin/institutions">See all institutions</Link>}
-        detail="the platform today"
-        lines={overview
-          ? [`${numberWord(count)} ${isOne ? "institution" : "institutions"}`, <>{isOne ? "is" : "are"} <Accent>waiting.</Accent></>]
-          : ["The platform,", <Accent key="accent">today.</Accent>]}
-      />
+      <PageHeader title="Overview" />
       {error && !overview ? (
         <ErrorState onRetry={retry} title="The overview could not be loaded">{error}</ErrorState>
       ) : (
         <>
-          {(!overview || count > 0) && (
-            <section aria-label="Institutions awaiting verification">
+          <Block aria-labelledby="waiting-title">
+            <BlockHeader
+              aside={<Link className="text-link rounded-sm font-semibold" href="/admin/institutions">See all institutions</Link>}
+              description={!overview ? undefined : count > 0 ? "They can sign in and set up, but cannot be approved to issue until you verify them." : "No institution is waiting for you."}
+              id="waiting-title"
+              title={overview && count > 0 ? `${formatCount(count, "institution")} awaiting verification` : "Awaiting verification"}
+            />
+            {(!overview || count > 0) && (
               <ol className="border-b border-line">
                 {waitingFailed ? (
                   <AttentionRow action={<Button onClick={retry}>Try again</Button>} tag="Not loaded" title="The waiting institutions could not be listed." tone="neutral">They are on the Institutions page too.</AttentionRow>
@@ -82,13 +81,10 @@ export function AdminOverview() {
                   </AttentionRow>
                 )) : [0, 1].map((row) => <AttentionRowSkeleton key={row} />)}
               </ol>
-              <p className="mt-3 text-[15px]/[23px] text-neutral-700">
-                {waiting && count > waiting.length && <><Link className="text-link rounded-sm font-semibold" href={AWAITING_PATH}>And {formatNumber(count - waiting.length)} more</Link>. </>}
-                They can sign in and set up, but cannot be approved to issue until you verify them.
-              </p>
-              {!overview && <p className="sr-only" role="status">Loading the overview</p>}
-            </section>
-          )}
+            )}
+            {waiting && count > waiting.length && waiting.length > 0 && <p className="mt-3 text-[15px]/[23px]"><Link className="text-link rounded-sm font-semibold" href={AWAITING_PATH}>And {formatNumber(count - waiting.length)} more</Link></p>}
+            {!overview && <p className="sr-only" role="status">Loading the overview</p>}
+          </Block>
 
           {events.length > 0 && (
             <Link className="group grid items-center gap-x-[18px] gap-y-2 border-l-8 border-danger-700 bg-white px-5 py-[18px] sm:grid-cols-[auto_minmax(0,1fr)_auto]" data-security-events="" href="/admin/audit-log">

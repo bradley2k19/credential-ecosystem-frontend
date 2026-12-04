@@ -7,7 +7,7 @@ import { Block, BlockHeader } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog, Dialog } from "@/components/ui/Dialog";
 import { Field, Input } from "@/components/ui/Field";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { SecretReveal } from "@/components/ui/SecretReveal";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
@@ -63,7 +63,7 @@ export function InstitutionStaffPanel() {
 
   return (
     <div className="flex flex-col gap-9">
-      <PageHeader description="Your institution can have one staff account at a time. It helps you with your students, and does nothing else." lines={["One colleague,", <Accent key="accent">students only.</Accent>]} />
+      <PageHeader title="Staff" />
 
       {temporaryPassword && staff && (
         <SecretReveal

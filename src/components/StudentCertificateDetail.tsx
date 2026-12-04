@@ -15,9 +15,9 @@ import { Alert } from "@/components/ui/Alert";
 import { Block, BlockHeader, KeyValueList } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
 import { ShortId } from "@/components/ui/CopyButton";
-import { Input } from "@/components/ui/Field";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Skeleton } from "@/components/ui/states";
+import { Textarea } from "@/components/ui/Textarea";
 import { getStudentCertificate, getStudentCorrectionRequests, type CorrectionRequest, type StudentCertificateDetail as StudentCertificateRecord } from "@/lib/api";
 import { getQrVerificationLink, getVerificationLink } from "@/lib/appUrl";
 import { renderDataFromCertificate } from "@/lib/certificateDesign";
@@ -73,7 +73,7 @@ export function StudentCertificateDetail({ certificateId }: { certificateId: str
       ) : (
         <div aria-busy="true" className="@container flex flex-col gap-5">
           <p className="sr-only" role="status">Loading the certificate</p>
-          <div className="flex flex-col gap-4"><Skeleton className="h-4 w-40" /><Skeleton className="h-24 w-[560px] max-w-full" /><Skeleton className="h-5 w-56 max-w-full" /></div>
+          <div className="flex flex-col gap-4"><Skeleton className="h-4 w-40" /><Skeleton className="h-9 w-[420px] max-w-full" /></div>
           <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">{drawingPlaceholder}<div className="flex flex-col gap-4"><Skeleton className="h-48 w-full" /><Skeleton className="h-56 w-full" /></div></div>
         </div>
       )}
@@ -147,13 +147,7 @@ function CertificateView({ record, render, qrDataUrl, correction, onCorrection }
           </>
         )}
         back={{ href: "/student/dashboard", label: "All my certificates" }}
-        description={(
-          <span className="flex flex-wrap items-center gap-2 text-[15px]/[22px]">
-            <StudentCertificatePills certificate={record} replaced={Boolean(replacement)} />
-            <span>{record.institutionName} · issued {formatDate(record.issueDate)}</span>
-          </span>
-        )}
-        lines={[record.certificateType, <Accent key="accent">{record.programName}</Accent>]}
+        title={record.certificateType}
       />
 
       {actionError && <Alert tone="danger">{actionError}</Alert>}
@@ -203,14 +197,16 @@ function CertificateView({ record, render, qrDataUrl, correction, onCorrection }
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label className="text-code text-neutral-600" htmlFor="verification-link">Verification link</label>
-                  <Input className="text-code!" id="verification-link" mono onFocus={(event) => event.target.select()} readOnly value={verificationLink} />
+                  {/* Not an input: one line cannot show the whole link. */}
+                  <Textarea className="field-sizing-content min-h-0! resize-none! bg-neutral-50! font-mono text-code! break-all" id="verification-link" onFocus={(event) => event.target.select()} readOnly rows={3} value={verificationLink} />
                 </div>
               </div>
             </Block>
             <Block>
-              <BlockHeader title="Details" />
+              <BlockHeader aside={<span className="flex flex-wrap gap-2"><StudentCertificatePills certificate={record} replaced={Boolean(replacement)} /></span>} title="Details" />
               <KeyValueList
                 items={[
+                  { label: "Institution", value: record.institutionName },
                   { label: "Student", value: record.student.fullName },
                   { label: "Student number", value: record.student.studentNumber, mono: true },
                   { label: "Programme", value: record.programName },

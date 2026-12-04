@@ -4,13 +4,13 @@ import { clsx } from "clsx";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, PanelLeft, PanelLeftOpen, X } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { displayFonts } from "@/components/public/displayFonts";
+import { Breakable } from "@/components/ui/Breakable";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { Logo } from "@/components/ui/Logo";
-import { PagePositionContext } from "@/components/ui/PageHeader";
-import { IdentityCard, isActive, navNumber, onCharcoalControl, SidebarNav, type ShellIdentity, type ShellNavItem } from "@/components/ui/SidebarNav";
+import { IdentityCard, onCharcoalControl, SidebarNav, type ShellIdentity, type ShellNavItem } from "@/components/ui/SidebarNav";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { BRAND } from "@/lib/brand";
 
@@ -135,11 +135,6 @@ export function AppShell({ identity, homeHref, navigationLabel, items, email, on
 
   const rail = !expanded;
 
-  // The pages number themselves after the sidebar: "[ 01 ] Overview".
-  const index = items.findIndex((item) => isActive(item, pathname));
-  const label = items[index]?.label ?? "";
-  const position = useMemo(() => (label ? { number: navNumber(index), label } : null), [index, label]);
-
   return (
     <div className={clsx(displayFonts, "flex min-h-dvh bg-background")}>
       <a className="sr-only rounded-md bg-white px-4 py-2 text-body-sm font-semibold text-brand-700 shadow-md focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-(--z-tooltip)" href="#main-content">Skip to the main content</a>
@@ -176,20 +171,20 @@ export function AppShell({ identity, homeHref, navigationLabel, items, email, on
           <IconButton aria-controls={drawerId} aria-expanded={drawerOpen} className="md:hidden" label="Open menu" onClick={openDrawer}><Menu aria-hidden="true" /></IconButton>
           <Link aria-label={`${BRAND.name} home`} className="mx-auto rounded-sm md:hidden" href={homeHref}><Logo className="h-5 w-auto" decorative /></Link>
           {/* The rail has no identity card, so the top bar says whose workspace this is. */}
-          <span className="hidden min-w-0 truncate text-body-sm text-neutral-600 md:block">{rail && identity && identity.name !== email ? identity.name : ""}</span>
-          <div className="flex items-center gap-2 md:ml-auto">
+          <span className="hidden min-w-0 text-body-sm/[18px] wrap-anywhere text-neutral-600 md:block">{rail && identity && identity.name !== email ? identity.name : ""}</span>
+          <div className="flex min-w-0 items-center gap-2 md:ml-auto">
             {toolbar ?? <span aria-hidden="true" className="size-11 md:hidden" />}
             {account && (
-              <Link aria-current={pathname === account.href ? "page" : undefined} className="hidden rounded-sm text-body-sm font-semibold text-link md:block" href={account.href}>{account.label}</Link>
+              <Link aria-current={pathname === account.href ? "page" : undefined} className="hidden shrink-0 rounded-sm text-body-sm font-semibold text-link md:block" href={account.href}>{account.label}</Link>
             )}
-            {(toolbar || account) && <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line md:block" />}
-            <span className="hidden max-w-64 truncate font-mono text-code text-neutral-600 md:block" title={email}>{email}</span>
-            <button className="text-link ml-3 hidden rounded-sm text-body-sm font-semibold md:block" onClick={onLogout} type="button">Sign out</button>
+            {(toolbar || account) && <span aria-hidden="true" className="mx-1 hidden h-6 w-px shrink-0 bg-line md:block" />}
+            <span className="hidden max-w-80 min-w-0 text-right font-mono text-code/[18px] wrap-anywhere text-neutral-600 md:block"><Breakable>{email}</Breakable></span>
+            <button className="text-link ml-3 hidden shrink-0 rounded-sm text-body-sm font-semibold md:block" onClick={onLogout} type="button">Sign out</button>
           </div>
         </header>
 
         <main className={clsx("min-w-0 flex-1 px-4 pt-6 pb-12 focus:outline-none", toolPage ? "lg:p-0" : "md:px-8 md:pt-9 md:pb-16 lg:px-[52px]")} id="main-content" tabIndex={-1}>
-          <div className={toolPage ? "mx-auto max-w-5xl lg:max-w-none" : "mx-auto max-w-(--content-max)"}><PagePositionContext value={position}>{children}</PagePositionContext></div>
+          <div className={toolPage ? "mx-auto max-w-5xl lg:max-w-none" : "mx-auto max-w-(--content-max)"}>{children}</div>
         </main>
       </div>
 
@@ -209,7 +204,7 @@ export function AppShell({ identity, homeHref, navigationLabel, items, email, on
         {identity && <div className="shrink-0 px-3 pt-4"><IdentityCard identity={identity} /></div>}
         <SidebarNav className="min-h-0 flex-1 scroll-py-2 overflow-y-auto p-3" items={items} label={navigationLabel} mode="touch" onNavigate={() => drawerRef.current?.close()} pathname={pathname} />
         <div className="flex shrink-0 flex-col gap-2.5 border-t border-sidebar-divider p-4">
-          <p className="text-code break-all text-sidebar-icon">Signed in as {email}</p>
+          <p className="text-code wrap-anywhere text-sidebar-icon">Signed in as <Breakable>{email}</Breakable></p>
           {account && <Link className="flex min-h-11 items-center rounded-md text-body font-semibold text-white" href={account.href} onClick={() => drawerRef.current?.close()}>{account.label}</Link>}
           <Button onClick={onLogout} size="lg" variant="onCharcoalOutline">Sign out</Button>
         </div>

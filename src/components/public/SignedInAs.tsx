@@ -17,7 +17,7 @@ export function SignedInAs() {
 
   return (
     <div className="flex min-w-0 items-center gap-3.5 text-body-sm text-brand-100">
-      <span className="truncate" title={user.email}>{user.email}</span>
+      <span className="min-w-0 wrap-anywhere">{user.email}</span>
       <Button className="shrink-0" onClick={handleLogout} size="sm" variant="onCharcoalOutline">Sign out</Button>
     </div>
   );

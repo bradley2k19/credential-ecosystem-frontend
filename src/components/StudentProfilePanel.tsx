@@ -7,7 +7,7 @@ import { ChangePasswordForm } from "@/components/ChangePasswordForm";
 import { Alert } from "@/components/ui/Alert";
 import { Aside, Block, BlockHeader, KeyValueList } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Skeleton } from "@/components/ui/states";
 import { Switch } from "@/components/ui/Switch";
 import { useAuth } from "@/context/AuthContext";
@@ -32,7 +32,7 @@ export function StudentProfilePanel() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader description="What your institution knows about you, what you hear from us, and your password." lines={["Your details,", <Accent key="accent">as printed.</Accent>]} />
+      <PageHeader title="Profile" />
       <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]">
         {loadError ? (
           <ErrorState onRetry={() => { setLoadError(""); setAttempt((current) => current + 1); }} title="Your details could not be loaded">{loadError}</ErrorState>

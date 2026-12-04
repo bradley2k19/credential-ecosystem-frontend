@@ -302,8 +302,8 @@ function SignatoryInfo({ signatory }: { signatory: Signatory }) {
           : <span className="text-center text-[10px]/3 text-neutral-600">No signature</span>}
       </div>
       <div className="min-w-0">
-        <p className="truncate text-body-sm font-semibold">{signatory.name}</p>
-        <p className="truncate text-code text-neutral-600">{signatory.title}</p>
+        <p className="text-body-sm font-semibold wrap-anywhere">{signatory.name}</p>
+        <p className="text-code wrap-anywhere text-neutral-600">{signatory.title}</p>
       </div>
     </div>
   );

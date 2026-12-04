@@ -1,7 +1,7 @@
 import { clsx } from "clsx";
 import { formatNumber } from "@/lib/format";
 
-/** One choice out of a few, always visible: "Pending 3 · Approved · All". One line on phones, which scrolls sideways. */
+/** One choice out of a few, always visible: "Pending 3 · Approved · All". They wrap: none is ever beyond the edge. */
 export function FilterChips<Value extends string>({ label, options, value, onChange, className }: {
   label: string;
   options: { value: Value; label: string; count?: number }[];
@@ -10,11 +10,11 @@ export function FilterChips<Value extends string>({ label, options, value, onCha
   className?: string;
 }) {
   return (
-    <div aria-label={label} className={clsx("no-scrollbar relative -mx-1 flex gap-2 overflow-x-auto px-1 py-1 md:flex-wrap", className)} role="group">
+    <div aria-label={label} className={clsx("flex flex-wrap gap-2 py-1", className)} role="group">
       {options.map((option) => (
         <button
           aria-pressed={value === option.value}
-          className={clsx("min-h-9 shrink-0 rounded-full border px-3.5 text-body-sm whitespace-nowrap max-md:min-h-11", value === option.value ? "border-charcoal bg-charcoal font-semibold text-white" : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50")}
+          className={clsx("min-h-9 rounded-full border px-3.5 text-body-sm max-md:min-h-11", value === option.value ? "border-charcoal bg-charcoal font-semibold text-white" : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50")}
           key={option.value}
           onClick={() => onChange(option.value)}
           type="button"

@@ -4,7 +4,7 @@ import { clsx } from "clsx";
 import { useEffect, useState } from "react";
 import { Block } from "@/components/ui/Block";
 import { DataTable, type Column } from "@/components/ui/DataTable";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { VerdictPill } from "@/components/VerdictPill";
@@ -15,9 +15,9 @@ const PAGE_SIZE = 20;
 
 const columns: Column<StudentVerificationRecord>[] = [
   // On phones the card starts with who it was, and ends with when.
-  { id: "when", header: "When", className: "md:align-middle md:whitespace-nowrap max-md:order-last max-md:pl-11", cell: (record) => <span className="text-neutral-600 max-md:text-code">{formatDayShort(record.verifiedAt)}, {formatTime(record.verifiedAt)}</span> },
+  { id: "when", header: "When", className: "as-table:align-middle as-table:whitespace-nowrap as-list:order-last as-list:pl-11", cell: (record) => <span className="text-neutral-600 as-list:text-code">{formatDayShort(record.verifiedAt)}, {formatTime(record.verifiedAt)}</span> },
   {
-    id: "checked-by", header: "Checked by", className: "md:align-middle",
+    id: "checked-by", header: "Checked by", className: "as-table:min-w-44 as-table:align-middle",
     cell: (record) => {
       const anonymous = record.verifiedBy === "Anonymous";
       return (
@@ -28,12 +28,12 @@ const columns: Column<StudentVerificationRecord>[] = [
       );
     },
   },
-  { id: "certificate", header: "Certificate", className: "md:align-middle max-md:pl-11", cell: (record) => <span className="wrap-anywhere text-neutral-700">{record.certificate?.certificateType ?? "Certificate"}</span> },
+  { id: "certificate", header: "Certificate", className: "as-table:min-w-40 as-table:align-middle as-list:pl-11", cell: (record) => <span className="wrap-anywhere text-neutral-700">{record.certificate?.certificateType ?? "Certificate"}</span> },
   {
-    id: "result", header: "Result they saw", className: "md:align-middle max-md:pl-11",
+    id: "result", header: "Result they saw", className: "as-table:align-middle as-list:pl-11",
     cell: (record) => <VerdictPill result={record.result} />,
   },
-  { id: "method", header: "How", className: "md:align-middle max-md:pl-11", cell: (record) => <span className="text-neutral-700">{record.method === "QR" ? "Scanned the QR code" : "Entered the ID"}</span> },
+  { id: "method", header: "How", className: "as-table:align-middle as-list:pl-11", cell: (record) => <span className="text-neutral-700">{record.method === "QR" ? "Scanned the QR code" : "Entered the ID"}</span> },
 ];
 
 export function StudentVerificationHistory() {
@@ -68,7 +68,7 @@ export function StudentVerificationHistory() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader description="Every time someone checked one of your certificates. Employers are named; people without an account show as Anonymous." lines={["Who checked,", <>and <Accent>what they saw.</Accent></>]} />
+      <PageHeader title="Verification history" />
       {error ? (
         <ErrorState onRetry={() => load(page)} title="The history could not be loaded">{error}</ErrorState>
       ) : !isLoading && total === 0 ? (
@@ -76,8 +76,9 @@ export function StudentVerificationHistory() {
       ) : (
         <Block>
           <p className="mono-label py-4 text-neutral-600" role="status">{total > 0 ? formatCount(total, "check") : "Loading…"}</p>
-          <DataTable caption="Checks of your certificates, newest first" columns={columns} loading={isLoading} minWidth={820} rowKey={(record) => record.id} rowProps={(record) => ({ "data-check": record.id })} rows={records} />
+          <DataTable caption="Checks of your certificates, newest first" columns={columns} loading={isLoading} needs="md" rowKey={(record) => record.id} rowProps={(record) => ({ "data-check": record.id })} rows={records} />
           {total > 0 && <Pagination disabled={isLoading} onPageChange={load} page={page} pageSize={PAGE_SIZE} total={total} />}
+          <p className="mt-4 text-code text-neutral-600">Employers are named. People without an account show as Anonymous.</p>
         </Block>
       )}
     </div>

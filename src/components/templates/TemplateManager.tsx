@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { StatusPill } from "@/components/ui/StatusPill";
@@ -58,7 +58,6 @@ export function TemplateManager() {
   const [options, setOptions] = useState<TemplateOptions | null>(null);
   const [signatories, setSignatories] = useState<Signatory[]>([]);
   const [templates, setTemplates] = useState<CertificateTemplateRecord[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [showArchived, setShowArchived] = useState(false);
@@ -79,8 +78,7 @@ export function TemplateManager() {
       })
       .catch((requestError: unknown) => {
         if (active) setLoadError(requestError instanceof Error ? requestError.message : "Templates could not be loaded.");
-      })
-      .finally(() => { if (active) setIsLoading(false); });
+      });
     return () => { active = false; };
   }, [attempt]);
 
@@ -108,15 +106,13 @@ export function TemplateManager() {
     <div className="flex flex-col gap-9">
       <PageHeader
         actions={<Button className="rounded-none!" disabled={!isReady || atLimit} icon={<Plus aria-hidden="true" className="size-4" strokeWidth={2.5} />} onClick={() => setIsChoosingStarter(true)} size="lg" variant="primary">New template</Button>}
-        description="Certificate designs for your institution, drawn here with your logo, seal and signatories and a sample student. Each certificate keeps the design it was issued with."
-        detail={!isLoading && !pageError ? `${activeCount} of ${MAX_ACTIVE_TEMPLATES} in use` : undefined}
-        lines={["How your", <>certificates <Accent>look.</Accent></>]}
+        title="Templates"
       />
       {atLimit && <Alert tone="warning">You have {MAX_ACTIVE_TEMPLATES} templates in use, the most there can be. Archive one to create another.</Alert>}
       {notice && <Alert tone="success">{notice}</Alert>}
 
       {pageError ? (
-        <ErrorState onRetry={() => { setLoadError(""); setIsLoading(true); setAttempt((current) => current + 1); if (!profile) void refreshProfile(); }} title="The templates could not be loaded">{pageError}</ErrorState>
+        <ErrorState onRetry={() => { setLoadError(""); setAttempt((current) => current + 1); if (!profile) void refreshProfile(); }} title="The templates could not be loaded">{pageError}</ErrorState>
       ) : !options || !profile ? (
         <Block aria-busy="true">
           <BlockHeader title="Your templates" />
@@ -128,6 +124,7 @@ export function TemplateManager() {
           <Block aria-labelledby="own-title">
             <BlockHeader
               aside={archivedCount > 0 && <Checkbox checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)}>Show archived ({archivedCount})</Checkbox>}
+              description={`${activeCount} of ${MAX_ACTIVE_TEMPLATES} in use. Each certificate keeps the design it was issued with.`}
               id="own-title"
               title="Your templates"
             />
@@ -260,7 +257,7 @@ function StarterGallery({ options, profile, signatories, controls, onControlsCha
             </Select>
           )}
         </Field>
-        <Field className="max-md:flex-1" id="preview-page-size" label="Page size">
+        <Field className="max-md:grow max-md:basis-36" id="preview-page-size" label="Page size">
           {(control) => (
             <Select {...control} onChange={(event) => onControlsChange({ ...controls, pageSize: event.target.value as PreviewControls["pageSize"] })} value={controls.pageSize}>
               <option value="">As designed</option>
@@ -269,7 +266,7 @@ function StarterGallery({ options, profile, signatories, controls, onControlsCha
             </Select>
           )}
         </Field>
-        <Field className="max-md:flex-1" id="preview-orientation" label="Orientation">
+        <Field className="max-md:grow max-md:basis-36" id="preview-orientation" label="Orientation">
           {(control) => (
             <Select {...control} onChange={(event) => onControlsChange({ ...controls, orientation: event.target.value as PreviewControls["orientation"] })} value={controls.orientation}>
               <option value="">As designed</option>

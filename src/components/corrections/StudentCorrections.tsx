@@ -10,7 +10,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Block } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { getStudentCertificates, getStudentCorrectionRequests, type CorrectionRequest, type StudentCertificate } from "@/lib/api";
 import { formatDayShort } from "@/lib/format";
@@ -67,8 +67,7 @@ export function StudentCorrections({ highlightId }: { highlightId?: string }) {
     <div className="flex flex-col gap-8">
       <PageHeader
         actions={<Button className="rounded-none!" icon={<Plus aria-hidden="true" className="size-[18px]" />} loading={isOpening} loadingText="Opening…" onClick={() => void openRequest()} size="lg" variant="primary">Request a correction</Button>}
-        description="Ask your institution to fix a mistake on one of your certificates. An issued certificate never changes: it is replaced by a corrected one."
-        lines={["Found a mistake?", <>Get it <Accent>corrected.</Accent></>]}
+        title="Corrections"
       />
       {openError && <Alert tone="danger">{openError}</Alert>}
       {error ? (

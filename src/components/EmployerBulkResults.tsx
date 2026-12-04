@@ -40,11 +40,11 @@ export function BulkFilters({ counts, total, filter, onChange }: { counts: Recor
   ];
   return (
     // One line on phones, which scrolls sideways inside the card. The padding keeps the focus rings whole.
-    <div aria-label="Filter results" className="no-scrollbar relative -mx-1 flex gap-2 overflow-x-auto px-1 py-1 md:flex-wrap" role="group">
+    <div aria-label="Filter results" className="flex flex-wrap gap-2 py-1" role="group">
       {options.map((option) => (
         <button
           aria-pressed={filter === option.value}
-          className={clsx("min-h-9 shrink-0 rounded-full border px-3.5 text-body-sm whitespace-nowrap max-md:min-h-11", filter === option.value ? "border-brand-900 bg-brand-900 font-semibold text-white" : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50")}
+          className={clsx("min-h-9 rounded-full border px-3.5 text-body-sm max-md:min-h-11", filter === option.value ? "border-brand-900 bg-brand-900 font-semibold text-white" : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50")}
           key={option.value}
           onClick={() => onChange(option.value)}
           type="button"
@@ -74,10 +74,10 @@ export function BulkResultsTable({ rows, isRunning, onOpenDetail, onRetry }: {
   onRetry: (id: string) => void;
 }) {
   const columns: Column<BulkRow>[] = [
-    { id: "position", header: "#", className: "max-md:hidden", cell: (row) => <span className="text-neutral-600 tabular-nums">{row.position}</span> },
-    { id: "id", header: "Certificate ID", className: "max-md:flex-1 max-md:basis-auto!", cell: (row) => <ShortId copyable={false} value={row.id} what="certificate ID" /> },
+    { id: "position", header: "#", className: "as-list:hidden", cell: (row) => <span className="text-neutral-600 tabular-nums">{row.position}</span> },
+    { id: "id", header: "Certificate ID", className: "as-list:flex-1 as-list:basis-auto!", cell: (row) => <ShortId copyable={false} value={row.id} what="certificate ID" /> },
     {
-      id: "result", header: "Result", className: "max-md:basis-auto!",
+      id: "result", header: "Result", className: "as-list:basis-auto!",
       cell: ({ item, progress }) => !item ? <span className="text-neutral-600">{progress === "checking" ? "Checking…" : bulkLabels.unchecked}</span>
         : item.result === "invalid_format" ? <span className="inline-block rounded-full border border-neutral-300 px-2.5 py-[3px] text-caption font-semibold text-neutral-700">{bulkLabels.invalid_format}</span>
         : <StatusPill label={bulkLabels[item.result]} set="verdict" value={item.result} />,
@@ -86,13 +86,13 @@ export function BulkResultsTable({ rows, isRunning, onOpenDetail, onRetry }: {
     {
       id: "action", header: "Action", headerHidden: true, align: "end",
       cell: ({ id, item, progress }) => item?.summary ? (
-        <Button aria-haspopup="dialog" className="-my-1.5 whitespace-nowrap max-md:-ml-4" onClick={() => onOpenDetail(id)} size="sm" variant="ghost"><span>Full verification<span className="sr-only"> of {id}</span></span></Button>
+        <Button aria-haspopup="dialog" className="-my-1.5 as-list:-ml-3 max-md:-ml-4!" onClick={() => onOpenDetail(id)} size="sm" variant="ghost"><span>Full verification<span className="sr-only"> of {id}</span></span></Button>
       ) : !item && progress === "failed" && (
-        <Button className="max-md:w-full" disabled={isRunning} onClick={() => onRetry(id)} size="sm"><span>Try again<span className="sr-only"> with {id}</span></span></Button>
+        <Button className="as-list:w-full" disabled={isRunning} onClick={() => onRetry(id)} size="sm"><span>Try again<span className="sr-only"> with {id}</span></span></Button>
       ),
     },
   ];
-  return <DataTable caption="Results, in the order of your list" columns={columns} minWidth={860} rowKey={(row) => row.id} rowProps={(row) => ({ "data-result": row.item?.result ?? "unchecked", "data-testid": "bulk-result-row" })} rows={rows} />;
+  return <DataTable caption="Results, in the order of your list" columns={columns} needs="md" rowKey={(row) => row.id} rowProps={(row) => ({ "data-result": row.item?.result ?? "unchecked", "data-testid": "bulk-result-row" })} rows={rows} />;
 }
 
 function RowSummary({ row: { item, progress } }: { row: BulkRow }) {
@@ -101,7 +101,7 @@ function RowSummary({ row: { item, progress } }: { row: BulkRow }) {
       <p className="flex items-start gap-2.5 rounded-md border border-dashed border-neutral-300 px-3 py-2 text-neutral-700">
         <CloudOff aria-hidden="true" className="mt-0.5 size-4 shrink-0" />This one could not be checked. It says nothing about the certificate.
       </p>
-    ) : <span className="text-neutral-600 max-md:hidden">{progress === "checking" ? "Being compared with its public record" : "Waiting for its turn"}</span>;
+    ) : <span className="text-neutral-600 as-list:hidden">{progress === "checking" ? "Being compared with its public record" : "Waiting for its turn"}</span>;
   }
   if (item.result === "tampered") return <p className="font-semibold text-danger-900">Do not trust this certificate: its details do not match its blockchain record. Contact the issuing institution directly.</p>;
   if (item.result === "not_found") return <p className="text-neutral-700">No certificate exists with this ID.</p>;

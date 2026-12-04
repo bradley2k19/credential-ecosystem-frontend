@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { Field, Input } from "@/components/ui/Field";
 import { ChosenImage, FileButton, ImageStage } from "@/components/ui/ImagePicker";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Skeleton } from "@/components/ui/states";
 import { Textarea } from "@/components/ui/Textarea";
 import { useInstitutionProfile } from "@/context/InstitutionProfileContext";
@@ -32,7 +32,7 @@ export function InstitutionProfilePage() {
 
   return (
     <div className="flex flex-col gap-9">
-      <PageHeader description="Your institution’s details, branding and signatories. Set once here, and used on every certificate." lines={["Your institution,", <Accent key="accent">as it appears.</Accent>]} />
+      <PageHeader title="Profile" />
       <Alert>Changes affect only certificates you issue from now on. Certificates already issued keep the details they were issued with.</Alert>
       {error && !profile ? (
         <ErrorState onRetry={() => void refreshProfile()} title="Your profile could not be loaded">{error}</ErrorState>

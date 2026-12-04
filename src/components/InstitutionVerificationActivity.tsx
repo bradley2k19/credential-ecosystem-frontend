@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { ShortId } from "@/components/ui/CopyButton";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { Field, Input } from "@/components/ui/Field";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, ErrorState } from "@/components/ui/states";
@@ -20,13 +20,13 @@ const emptyFilters: Required<InstitutionVerificationFilters> = { result: "", fro
 
 const columns: Column<InstitutionVerificationRecord>[] = [
   {
-    id: "when", header: "When", className: "md:whitespace-nowrap",
-    cell: (record) => <span className="max-md:text-code max-md:text-neutral-600"><span className="md:block">{formatDayShort(record.verifiedAt)}</span><span className="md:hidden">, </span><span className="md:font-mono md:text-code md:text-neutral-600">{formatTime(record.verifiedAt)}</span></span>,
+    id: "when", header: "When", className: "as-table:whitespace-nowrap",
+    cell: (record) => <span className="as-list:text-code as-list:text-neutral-600"><span className="as-table:block">{formatDayShort(record.verifiedAt)}</span><span className="as-table:hidden">, </span><span className="as-table:font-mono as-table:text-code as-table:text-neutral-600">{formatTime(record.verifiedAt)}</span></span>,
   },
-  { id: "by", header: "Verified by", cell: (record) => <span className="text-[17px]/6 font-semibold wrap-anywhere">{record.verifiedBy}</span> },
+  { id: "by", header: "Verified by", className: "as-table:min-w-32", cell: (record) => <span className="text-[17px]/6 font-semibold wrap-anywhere">{record.verifiedBy}</span> },
   { id: "result", header: "Result", cell: (record) => <VerdictPill audience="institution" result={record.result} /> },
   {
-    id: "certificate", header: "Certificate",
+    id: "certificate", header: "Certificate", className: "as-table:min-w-36",
     cell: (record) => (
       <>
         <span className="block wrap-anywhere">{record.certificate?.certificateType ?? "Certificate"}</span>
@@ -35,10 +35,10 @@ const columns: Column<InstitutionVerificationRecord>[] = [
     ),
   },
   {
-    id: "student", header: "Student",
+    id: "student", header: "Student", className: "as-table:min-w-32",
     cell: (record) => <><span className="block wrap-anywhere">{record.student?.fullName ?? "Unknown student"}</span>{record.student && <span className="block font-mono text-code text-neutral-600">{record.student.studentNumber}</span>}</>,
   },
-  { id: "method", header: "How", cell: (record) => <span className="text-neutral-700 max-md:text-code">{record.method === "QR" ? "Scanned the QR code" : "Entered the ID"}</span> },
+  { id: "method", header: "How", cell: (record) => <span className="text-neutral-700 as-list:text-code">{record.method === "QR" ? "Scanned the QR code" : "Entered the ID"}</span> },
 ];
 
 /** Every check of the institution's certificates, newest first, by result and by day. */
@@ -88,7 +88,7 @@ export function InstitutionVerificationActivity() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader description="Every check of a certificate your institution issued, by employers and the public." lines={["Who checks", <>your <Accent>certificates.</Accent></>]} />
+      <PageHeader title="Verification activity" />
       {lastTampered && (
         <Alert action={filters.result !== "TAMPERED" && <Button onClick={() => load({ filters: { ...emptyFilters, result: "TAMPERED" } })} size="sm">See the check</Button>} live="off" tone="danger">
           <strong className="font-semibold">One of your certificates was reported as tampered on {formatDayShort(lastTampered.verifiedAt)}.</strong> Its stored data no longer matches its public record. If you did not change it, contact the platform administrator.
@@ -107,8 +107,8 @@ export function InstitutionVerificationActivity() {
               </Select>
             )}
           </Field>
-          <Field className="max-md:flex-1" label="From">{(control) => <Input {...control} max={filters.to || undefined} onChange={(event) => changeFilter({ from: event.target.value })} type="date" value={filters.from} />}</Field>
-          <Field className="max-md:flex-1" label="To">{(control) => <Input {...control} min={filters.from || undefined} onChange={(event) => changeFilter({ to: event.target.value })} type="date" value={filters.to} />}</Field>
+          <Field className="max-md:grow max-md:basis-36" label="From">{(control) => <Input {...control} max={filters.to || undefined} onChange={(event) => changeFilter({ from: event.target.value })} type="date" value={filters.from} />}</Field>
+          <Field className="max-md:grow max-md:basis-36" label="To">{(control) => <Input {...control} min={filters.from || undefined} onChange={(event) => changeFilter({ to: event.target.value })} type="date" value={filters.to} />}</Field>
           {isFiltered && <Button onClick={() => load({ filters: emptyFilters })} variant="ghost">Clear filters</Button>}
           <p className="mono-label ml-auto self-end pb-3 text-neutral-600 max-md:ml-0 max-md:basis-full max-md:pb-0" role="status">{isLoading ? "Loading…" : error || rangeProblem ? "" : formatCount(total, "check")}</p>
           {rangeProblem && <p className="basis-full text-code text-danger-700" role="alert">{rangeProblem}</p>}
@@ -121,7 +121,7 @@ export function InstitutionVerificationActivity() {
             : <EmptyState drawing="scan" title="No checks yet">When somebody checks one of your certificates, it is listed here.</EmptyState>
         ) : (
           <>
-            <DataTable caption="Checks of your certificates, newest first" columns={columns} loading={isLoading} minWidth={940} rowKey={(record) => record.id} rowProps={(record) => ({ "data-check": record.id })} rows={records} />
+            <DataTable caption="Checks of your certificates, newest first" columns={columns} loading={isLoading} needs="lg" rowKey={(record) => record.id} rowProps={(record) => ({ "data-check": record.id })} rows={records} />
             {total > 0 && <Pagination disabled={isLoading} onPageChange={(next) => load({ page: next })} page={page} pageSize={PAGE_SIZE} total={total} />}
           </>
         )}

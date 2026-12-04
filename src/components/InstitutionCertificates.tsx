@@ -19,7 +19,7 @@ import { Block, BlockHeader } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Field, Input } from "@/components/ui/Field";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
@@ -470,13 +470,7 @@ export function InstitutionCertificates({ correctRequestId, initialPreviewId }: 
 
   const matching = useMemo(() => students.filter((student) => matchesWords(`${student.fullName} ${student.studentNumber} ${student.user.email}`, studentSearch)), [students, studentSearch]);
 
-  const header = (
-    <PageHeader
-      description="We save the certificate, then MetaMask asks you to approve one transaction that records its fingerprint publicly."
-      detail={linkedWallet && issuerStatus?.isIssuer ? <>Approved to issue · <span className="normal-case" title={linkedWallet}>{shortenMiddle(linkedWallet, 6, 4)}</span></> : undefined}
-      lines={isReissuing ? ["Issue the", <Accent key="accent">corrected one.</Accent>] : ["Issue it once,", <Accent key="accent">checked anywhere.</Accent>]}
-    />
-  );
+  const header = <PageHeader title="Certificates" />;
 
   if (isCheckingApproval) {
     return (
@@ -540,7 +534,12 @@ export function InstitutionCertificates({ correctRequestId, initialPreviewId }: 
       )}
 
       <Block aria-labelledby="issue-title">
-        <BlockHeader id="issue-title" title={isReissuing ? "Issue the corrected certificate" : "Issue a certificate"} />
+        <BlockHeader
+          aside={linkedWallet && <span className="text-body-sm text-neutral-600">Approved to issue as <span className="font-mono text-code text-neutral-900" title={linkedWallet}>{shortenMiddle(linkedWallet, 6, 4)}</span></span>}
+          description="We save the certificate, then MetaMask asks you to approve one transaction that records its fingerprint publicly."
+          id="issue-title"
+          title={isReissuing ? "Issue the corrected certificate" : "Issue a certificate"}
+        />
         {isLoadingData ? (
           <Skeleton className="h-72 w-full" />
         ) : students.length === 0 ? (

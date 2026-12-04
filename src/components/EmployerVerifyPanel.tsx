@@ -8,7 +8,7 @@ import { QrScanButton } from "@/components/public/QrScanButton";
 import { Alert } from "@/components/ui/Alert";
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { VerificationChecking } from "@/components/VerificationChecking";
 import { VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
 import { ApiError, verifyCertificate, type CertificateVerificationResult } from "@/lib/api";
@@ -90,7 +90,7 @@ export function EmployerVerifyPanel({ initialUid = "" }: { initialUid?: string }
   const scanIcon = <ScanLine aria-hidden="true" className="size-[18px]" />;
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader lines={["Check it", <>before you <Accent>trust it.</Accent></>]} />
+      <PageHeader title="Verify a certificate" />
 
       <div>
         <form className="flex max-w-[900px] flex-col gap-4" noValidate onSubmit={handleSubmit}>
@@ -99,7 +99,7 @@ export function EmployerVerifyPanel({ initialUid = "" }: { initialUid?: string }
           <Field error={validationError} id="certificate-uid" label={<span className="mono-label text-brass-dark">Certificate ID</span>}>
             {(control) => (
               <div className="flex max-md:flex-col max-md:gap-3">
-                <Input {...control} {...certificateIdInput} className="min-h-[60px]! flex-1 rounded-none! border-2! border-charcoal! px-[18px]! text-[17px]! lg:text-[20px]!" mono onChange={(event) => handleChange(event.target.value)} placeholder="3f2b8c1e-5a6d-4e7f-9a0b-1c2d3e4f5a6b" value={certificateUid} />
+                <Input {...control} {...certificateIdInput} className="id-field min-h-[60px]! flex-1 rounded-none! border-2! border-charcoal! md:px-[18px]! md:text-[17px]! lg:text-[20px]!" mono onChange={(event) => handleChange(event.target.value)} placeholder="3f2b8c1e-5a6d-…" value={certificateUid} />
                 <Button className="rounded-none! max-md:border-neutral-200! max-md:bg-white! max-md:text-neutral-900!" loading={isVerifying} loadingText="Verifying…" size="xl" type="submit" variant="primary">Verify</Button>
               </div>
             )}

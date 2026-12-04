@@ -4,8 +4,7 @@ import { Bell, FileCheck, LayoutDashboard, PenLine, UsersRound } from "lucide-re
 import { Specimen } from "@/components/design-system/Foundations";
 import { Logo } from "@/components/ui/Logo";
 import { IdentityCard, SidebarNav, type ShellIdentity, type ShellNavItem } from "@/components/ui/SidebarNav";
-import { AttentionRowSkeleton } from "@/components/ui/AttentionRow";
-import { IssuingSetup, WalletStatusRow, type WalletState } from "@/components/WalletStatusCard";
+import { WalletStatusCard, WalletStatusSkeleton, type WalletState } from "@/components/WalletStatusCard";
 import { VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
 import type { CertificateVerificationResult, VerificationRender } from "@/lib/api";
 import type { RenderSnapshot } from "@/lib/certificateDesign";
@@ -25,14 +24,13 @@ const walletStates: { state: WalletState; connected: string; linked: string; app
 
 export function WalletSpecimens() {
   return (
-    <Specimen id="wallet" note="Seven states, each one row with one way forward, a skeleton, and the set-up list. Plain words in titles: “public record”, not “on-chain mint”." title="Wallet and issuing authority">
-      <ol className="border-b border-line">
+    <Specimen id="wallet" note="Every step with its state, and beside them the one way forward. Seven states and a skeleton. Plain words in titles: “public record”, not “on-chain mint”." title="Wallet and issuing authority">
+      <div className="flex flex-col gap-10">
         {walletStates.map((item) => (
-          <WalletStatusRow approved={item.approved} connectedAddress={item.connected} institutionName="Example University" key={item.state} linkedAddress={item.linked} networkName="Ethereum" onCertificateNetwork={item.onNetwork} state={item.state} />
+          <WalletStatusCard approved={item.approved} connectedAddress={item.connected} institutionName="Example University" key={item.state} linkedAddress={item.linked} networkName="Ethereum" onCertificateNetwork={item.onNetwork} state={item.state} />
         ))}
-        <AttentionRowSkeleton />
-      </ol>
-      <div className="mt-6 max-w-md"><IssuingSetup approved linkedAddress={LINKED} networkName="Ethereum" onCertificateNetwork={false} /></div>
+        <WalletStatusSkeleton />
+      </div>
     </Specimen>
   );
 }
@@ -86,6 +84,7 @@ const render: VerificationRender = {
   data: { ...certificate, graduationDate: "2026-06-30T00:00:00.000Z" },
 };
 
+const CHECKED_AT = Date.parse("2026-12-04T10:32:00Z");
 const outcomes: { name: string; result: CertificateVerificationResult }[] = [
   { name: "Valid", result: { result: "valid", certificate, render } },
   { name: "Revoked, confirmed on the blockchain", result: { result: "revoked", certificate, render, revokedReason: "Issued with the wrong programme name.", revocation: { onChain: true, statusMismatch: false } } },
@@ -102,7 +101,7 @@ export function VerificationSpecimens() {
         {outcomes.map(({ name, result }) => (
           <div className="flex flex-col gap-3" key={name}>
             <p className="eyebrow">{name}</p>
-            <VerificationResult checkedUid={UID} heading="h3" result={result} />
+            <VerificationResult checkedAt={CHECKED_AT} checkedUid={UID} heading="h3" result={result} />
           </div>
         ))}
         <div className="grid gap-6 lg:grid-cols-2">

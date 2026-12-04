@@ -3,11 +3,12 @@
 import { ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Block } from "@/components/ui/Block";
+import { Breakable } from "@/components/ui/Breakable";
 import { Button } from "@/components/ui/Button";
 import { ShortId } from "@/components/ui/CopyButton";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { FilterChips } from "@/components/ui/FilterChips";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { StatusPill } from "@/components/ui/StatusPill";
@@ -40,17 +41,17 @@ const outcomes = { CONFIRMED: "confirmed", PENDING: "pending", FAILED: "failed" 
 
 const columns: Column<AdminAuditLogEntry>[] = [
   {
-    id: "when", header: "When", className: "md:whitespace-nowrap",
-    cell: (entry) => <span className="max-md:text-code max-md:text-neutral-700"><span className="md:block">{formatDayShort(entry.createdAt)}</span><span className="md:hidden">, </span><span className="md:font-mono md:text-code md:text-neutral-700">{formatTime(entry.createdAt)}</span></span>,
+    id: "when", header: "When", className: "as-table:whitespace-nowrap",
+    cell: (entry) => <span className="as-list:text-code as-list:text-neutral-700"><span className="as-table:block">{formatDayShort(entry.createdAt)}</span><span className="as-table:hidden">, </span><span className="as-table:font-mono as-table:text-code as-table:text-neutral-700">{formatTime(entry.createdAt)}</span></span>,
   },
   {
     id: "action", header: "Action",
     cell: (entry) => entry.system
-      ? <span className="inline-flex items-center gap-2 text-[17px]/6 font-semibold text-danger-900"><ShieldAlert aria-hidden="true" className="size-[18px] shrink-0 text-danger-700" />{actionLabels[entry.action] ?? entry.action}</span>
+      ? <span className="inline-flex items-start gap-2 text-[17px]/6 font-semibold text-danger-900"><ShieldAlert aria-hidden="true" className="mt-[3px] size-[18px] shrink-0 text-danger-700" />{actionLabels[entry.action] ?? entry.action}</span>
       : <span className="text-[17px]/6 font-semibold">{actionLabels[entry.action] ?? entry.action}</span>,
   },
-  { id: "institution", header: "Institution", className: "wrap-anywhere", cell: (entry) => entry.institution?.name ?? "Unknown institution" },
-  { id: "by", header: "By", className: "break-all", cell: (entry) => entry.system ? <span className="font-semibold">The system</span> : <span className="font-mono text-code text-neutral-700">{entry.adminEmail ?? "Unknown"}</span> },
+  { id: "institution", header: "Institution", className: "wrap-anywhere as-table:min-w-36", cell: (entry) => entry.institution?.name ?? "Unknown institution" },
+  { id: "by", header: "By", className: "wrap-anywhere as-table:min-w-40", cell: (entry) => entry.system ? <span className="font-semibold">The system</span> : <span className="font-mono text-code text-neutral-700"><Breakable>{entry.adminEmail ?? "Unknown"}</Breakable></span> },
   { id: "details", header: "Details", cell: (entry) => entry.system ? <SecurityDetails entry={entry} /> : <AuditDetails entry={entry} /> },
 ];
 
@@ -98,7 +99,7 @@ export function AdminAuditLog() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader description="Every administrator action and system security event, newest first. Times are Mauritius time (MUT, UTC+4)." lines={["Who did what,", <>and <Accent>when.</Accent></>]} />
+      <PageHeader title="Audit log" />
       <Block>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-4 pb-6">
           <FilterChips label="Action" onChange={changeAction} options={filters} value={actionFilter} />
@@ -113,8 +114,9 @@ export function AdminAuditLog() {
         ) : (
           <>
             {/* A security event that the system recorded itself is set apart from administrator actions. */}
-            <DataTable caption="Audit log, newest first" columns={columns} loading={isLoading} minWidth={940} rowKey={(entry) => entry.id} rowProps={securityProps} rows={entries} rowTone={(entry) => (entry.system ? "danger" : undefined)} />
+            <DataTable caption="Audit log, newest first" columns={columns} loading={isLoading} needs="lg" rowKey={(entry) => entry.id} rowProps={securityProps} rows={entries} rowTone={(entry) => (entry.system ? "danger" : undefined)} />
             {total > 0 && <Pagination disabled={isLoading} onPageChange={changePage} page={page} pageSize={PAGE_SIZE} total={total} />}
+            <p className="mt-4 text-code text-neutral-600">Newest first. Times are Mauritius time (MUT, UTC+4).</p>
           </>
         )}
       </Block>
@@ -140,7 +142,7 @@ function SecurityDetails({ entry }: { entry: AdminAuditLogEntry }) {
 
 function AuditDetails({ entry }: { entry: AdminAuditLogEntry }) {
   const { outcome, transactionHash, failure } = entry.details;
-  if (!outcome && !transactionHash) return <span className="text-neutral-600 max-md:hidden">—</span>;
+  if (!outcome && !transactionHash) return <span className="text-neutral-600 as-list:hidden">—</span>;
 
   return (
     <div className="flex flex-col items-start gap-1.5">

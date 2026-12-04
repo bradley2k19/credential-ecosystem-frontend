@@ -8,9 +8,10 @@ import { emptyStudentDraft, StudentAddDrawer, type StudentDraft } from "@/compon
 import { StudentEditDialog } from "@/components/StudentEditDialog";
 import { Alert } from "@/components/ui/Alert";
 import { Aside, Block } from "@/components/ui/Block";
+import { Breakable } from "@/components/ui/Breakable";
 import { Button } from "@/components/ui/Button";
 import { DataTable, type Column } from "@/components/ui/DataTable";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { SecretReveal } from "@/components/ui/SecretReveal";
@@ -26,7 +27,7 @@ import { STUDENTS_PER_PAGE, useStudentList } from "@/lib/useStudentList";
  * `editStudentId` opens the edit dialog for that student (from "Edit student details first" while correcting a
  * certificate); `returnTo` is where to go back afterwards (a page of this workspace only).
  */
-export function InstitutionStudentsPanel({ description, editStudentId, returnTo }: { description: string; editStudentId?: string; returnTo?: string }) {
+export function InstitutionStudentsPanel({ editStudentId, returnTo }: { editStudentId?: string; returnTo?: string }) {
   const list = useStudentList();
   const [isAdding, setIsAdding] = useState(false);
   const [draft, setDraft] = useState<StudentDraft>(emptyStudentDraft);
@@ -67,7 +68,7 @@ export function InstitutionStudentsPanel({ description, editStudentId, returnTo 
 
   return (
     <div className="flex flex-col gap-7">
-      <PageHeader actions={addButton()} description={description} lines={[list.isFirstLoad || list.error || list.query ? "Your students." : `${formatCount(list.total, "student")}.`, <>Keep them <Accent>right.</Accent></>]} />
+      <PageHeader actions={addButton()} title="Students" />
 
       {created && <SecretReveal email={created.email} key={created.id} onDismiss={() => setCreated(null)} password={created.temporaryPassword} testId="student-temporary-password" title={`${created.fullName} was added. Here are their sign-in details.`} />}
       {saved && (
@@ -81,7 +82,7 @@ export function InstitutionStudentsPanel({ description, editStudentId, returnTo 
         {(!isEmpty || list.query) && (
           <div className="flex flex-wrap items-end gap-x-6 gap-y-3 pt-5 pb-6" role="search">
             <SearchInput className="max-w-[560px] flex-1 basis-64 [&_input]:min-h-[52px] [&_input]:rounded-none [&_input]:border-2 [&_input]:border-charcoal [&_input]:text-[17px]" label="Search students" onValueChange={list.changeSearch} placeholder="Search by name or student number" value={list.search} />
-            <p aria-live="polite" className="mono-label text-neutral-600 md:ml-auto">
+            <p aria-live="polite" className="mono-label wrap-anywhere text-neutral-600 md:ml-auto">
               {list.isFirstLoad || list.error ? "" : list.query ? `${formatCount(list.total, "match", "matches")} for “${list.query}”` : formatCount(list.total, "student")}
             </p>
           </div>
@@ -102,7 +103,6 @@ export function InstitutionStudentsPanel({ description, editStudentId, returnTo 
               columns={studentColumns((student) => { setSaved(null); setEditing(student); })}
               highlightedKey={created?.id ?? saved?.id}
               loading={list.isFirstLoad}
-              minWidth={640}
               rowKey={(student) => student.id}
               rowProps={(student) => ({ "data-student-row": student.id })}
               rows={list.rows}
@@ -125,19 +125,19 @@ function studentColumns(onEdit: (student: StudentRecord) => void): Column<Studen
     {
       id: "name",
       header: "Name",
-      className: "wrap-anywhere md:max-w-[340px]",
-      cell: (student) => <><span className="text-[18px]/6 font-semibold">{student.fullName}</span><span className="block text-body-sm text-neutral-600">{student.user.email}</span></>,
+      className: "wrap-anywhere as-table:min-w-44",
+      cell: (student) => <><span className="text-[18px]/6 font-semibold">{student.fullName}</span><span className="block text-body-sm text-neutral-600"><Breakable>{student.user.email}</Breakable></span></>,
     },
-    { id: "number", header: "Student number", className: "font-mono text-body-sm/[22px] whitespace-nowrap", cell: (student) => student.studentNumber },
+    { id: "number", header: "Student number", className: "font-mono text-body-sm/[22px] wrap-anywhere as-table:min-w-36", cell: (student) => student.studentNumber },
     // On a phone card the programme and the year share a line: "Software Engineering · enrolled 2022".
-    { id: "programme", header: "Programme", className: "max-md:basis-auto!", cell: (student) => student.programName },
-    { id: "year", header: "Enrolled", className: "md:font-mono md:text-body-sm/[22px] max-md:basis-auto!", cell: (student) => <><span className="md:hidden">· enrolled </span>{student.enrollmentYear}</> },
+    { id: "programme", header: "Programme", className: "wrap-anywhere as-list:basis-auto! as-table:min-w-32", cell: (student) => student.programName },
+    { id: "year", header: "Enrolled", className: "as-table:font-mono as-table:text-body-sm/[22px] as-list:basis-auto!", cell: (student) => <><span className="as-table:hidden">· enrolled </span>{student.enrollmentYear}</> },
     {
       id: "actions",
       header: "Actions",
       headerHidden: true,
       align: "end",
-      cell: (student) => <button aria-label={`Edit ${student.fullName}`} className="text-link rounded-sm font-semibold max-md:min-h-11 max-md:pr-4" onClick={() => onEdit(student)} type="button">Edit</button>,
+      cell: (student) => <button aria-label={`Edit ${student.fullName}`} className="text-link rounded-sm font-semibold as-list:min-h-11 as-list:pr-4" onClick={() => onEdit(student)} type="button">Edit</button>,
     },
   ];
 }

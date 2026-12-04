@@ -58,10 +58,13 @@ const verdicts: Record<VerificationOutcome, { short: string; rest?: string; expl
 const sheetLook = { figure: "flex flex-col gap-3.5 bg-paper-2 p-4 @3xl:p-5", caption: "mono-label min-w-0 wrap-anywhere text-brass-dark", sheet: "@3xl:rotate-[1.5deg] bg-white p-2 shadow-md" };
 
 /**
- * One verification outcome, on the employer's page and in the bulk dialog (the public page has PublicVerdict): the verdict on
- * the paper with a thick rule in its own colour, and no brass near it. It adapts to the width of its container, not of the
- * window. `heading` is the level of the verdict's title on the page around it; `actions` go under the verdict (check again,
- * another ID...).
+ * One verification outcome, on the employer's page and in the bulk dialog (the public page has PublicVerdict). Every verdict has
+ * the same order. The top is the answer alone: the icon and the word with a thick rule in their colour, one sentence that says
+ * what it means, and what to do next. Below it come the reason (revoked) or the warning (tampered), then everything about the
+ * certificate and about the check as one list of details.
+ *
+ * It adapts to the width of its container, not of the window. `heading` is the level of the verdict's title on the page around
+ * it; `actions` go under the answer (check again...).
  */
 export function VerificationResult({ result, checkedUid, checkedAt, saved, heading: Heading = "h2", actions }: {
   result: CertificateVerificationResult;
@@ -84,35 +87,40 @@ export function VerificationResult({ result, checkedUid, checkedAt, saved, headi
   const details = isTampered || result.result === "not_found" ? undefined : result.certificate;
   // Tampered, pending and not-found results never draw a certificate, so untrusted or unconfirmed data is never shown as one.
   const render = result.result === "valid" || result.result === "revoked" ? result.render : undefined;
+  const record = publicRecord(result);
 
   return (
     <div className="@container" data-verdict={result.result}>
       <div className={clsx("grid gap-x-11 gap-y-7", render && "@3xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]")}>
-        <section aria-labelledby={titleId} className="flex min-w-0 max-w-3xl flex-col gap-5">
-          <div className="flex flex-col gap-1.5">
-            {checkedAt !== undefined && <p className="mono-label text-neutral-600">Result · checked {formatMoment(checkedAt)}{saved && <> · {saved}</>}</p>}
-            <CheckedId uid={checkedUid} />
-          </div>
+        <section aria-labelledby={titleId} className="flex min-w-0 max-w-3xl flex-col gap-6">
           <div className={clsx("border-l-8 pl-4 @3xl:pl-[22px]", verdict.rule)}>
             <div className="flex items-center gap-3.5 @3xl:gap-5">
               <span aria-hidden="true" className={clsx("flex size-11 shrink-0 items-center justify-center text-white @3xl:size-16", verdict.disc)}><Icon className="size-6 @3xl:size-9" strokeWidth={1.9} /></span>
-              <Heading className={clsx("min-w-0 display-heavy", verdict.rest ? "text-[56px]/[0.9] @3xl:text-[88px]/[0.88]" : "text-[32px]/[1.02] @3xl:text-[46px]/[1]", verdict.title)} id={titleId}>
-                <span className="title-line"><span>{verdict.short}<span className="sr-only">{verdict.rest}</span>.</span></span>
+              <Heading className={clsx("min-w-0 display-heavy", verdict.rest ? "text-[56px]/[1.05] @3xl:text-[88px]/[1.05]" : "text-[32px]/[1.1] @3xl:text-[46px]/[1.1]", verdict.title)} id={titleId}>
+                {verdict.short}<span className="sr-only">{verdict.rest}</span>.
               </Heading>
             </div>
-            <p className="mt-3.5 max-w-[560px] text-[17px]/[26px] @3xl:text-[19px]/[28px]">{verdict.explanation}</p>
+            <p className="mt-3 max-w-[600px] text-[17px]/[26px] @3xl:text-[19px]/[28px]">{verdict.explanation}</p>
+            <p className="mt-3 max-w-[600px] text-[17px]/[26px] font-semibold"><span className={clsx("mono-label mr-3", verdict.title)}>Next<span className="sr-only">: </span></span>{verdict.next}</p>
           </div>
+          {actions}
 
+          {result.result === "revoked" && (
+            <p className="bg-charcoal px-5 py-[18px] text-[17px]/6 text-on-charcoal">
+              <span className="mono-label text-brass-light">Reason given by the issuer</span><span className="sr-only">: </span>
+              <span className="mt-1 block font-semibold wrap-anywhere">{result.revokedReason || "No reason was given."}</span>
+            </p>
+          )}
           {isTampered && (
             <div className="flex flex-col gap-1.5 border-l-[3px] border-danger-900 bg-danger-50 px-5 py-4 text-[15px]/[23px] text-danger-900" role="alert">
               <p className="font-semibold">Data integrity warning</p>
               <p>Its contents may have been altered after issue. We are not showing its details so that altered information cannot be mistaken for the real certificate.</p>
             </div>
           )}
-          {result.result === "revoked" && <ReasonStrip result={result} />}
-          {details && (
-            <KeyValueList
-              items={[
+
+          <KeyValueList
+            items={[
+              ...(details ? [
                 { label: "Student", value: details.studentName },
                 { label: "Student number", value: details.studentNumber },
                 { label: "Certificate", value: details.certificateType },
@@ -120,19 +128,13 @@ export function VerificationResult({ result, checkedUid, checkedAt, saved, headi
                 ...(details.classification ? [{ label: "Classification", value: details.classification }] : []),
                 { label: "Institution", value: details.institutionName },
                 { label: "Issued", value: formatDate(details.issueDate) },
-              ]}
-            />
-          )}
-          <p className="grid gap-x-4 gap-y-1 text-[17px]/[26px] font-semibold sm:grid-cols-[9.5rem_minmax(0,1fr)]"><span className={clsx("mono-label pt-1.5", verdict.title)}>Next<span className="sr-only">: </span></span><span>{verdict.next}</span></p>
-          {result.result === "valid" && (
-            <details className="text-[15px]/[23px] text-neutral-700">
-              <summary className="w-fit rounded-sm font-semibold text-neutral-900">How was this checked?</summary>
-              <p className="mt-2 max-w-[640px]">We compared the certificate held by the institution with a fingerprint written to a public ledger when it was issued. Nobody, including the institution, can change that public record afterwards.</p>
-            </details>
-          )}
-          {isTampered && <NoDrawing>No certificate image is shown for this result.</NoDrawing>}
-          {result.result === "pending-chain" && <NoDrawing>The certificate image appears once confirmation is complete.</NoDrawing>}
-          {actions}
+              ] : []),
+              { label: "Certificate ID checked", value: checkedUid, mono: true },
+              ...(checkedAt !== undefined ? [{ label: "Checked on", value: formatMoment(checkedAt) }] : []),
+              ...(saved ? [{ label: "History", value: saved }] : []),
+              ...(record ? [{ label: "Public record", value: record }] : []),
+            ]}
+          />
         </section>
 
         {render && (
@@ -155,39 +157,34 @@ export function VerificationResult({ result, checkedUid, checkedAt, saved, headi
   );
 }
 
-/** Why a certificate was revoked, and what the blockchain says about it, on a charcoal strip. The verdict stays on the paper. */
-function ReasonStrip({ result }: { result: CertificateVerificationResult }) {
-  return (
-    <div className="flex flex-col gap-2 bg-charcoal px-5 py-[18px] text-on-charcoal">
-      <p className="relative text-[17px]/6 sm:grid sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-x-4"><span className="mono-label pt-1 text-brass-light max-sm:mb-1 max-sm:block">Reason given by the issuer</span><span className="sr-only">: </span><span className="font-semibold wrap-anywhere">{result.revokedReason || "No reason was given."}</span></p>
-      {result.revocation && (
-        <div className="flex flex-col gap-2 text-body-sm sm:pl-[9.5rem]" data-revocation-status="">
-          {result.revocation.statusMismatch && (
-            <p className="flex gap-2 font-semibold text-danger-200" data-status-mismatch=""><TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />The issuer’s records and the blockchain disagree; treat it as revoked.</p>
-          )}
-          {result.revocation.onChain ? (
-            <p className="flex gap-2 text-on-charcoal-muted"><Check aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={2.5} />Revocation confirmed on the blockchain.</p>
-          ) : (
-            <p className="flex gap-2 text-warning-300"><Clock aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={2.5} />Recorded by the issuer; blockchain confirmation is pending.</p>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
+const recordNote = "flex gap-2 text-[15px]/[23px] font-normal";
 
-function CheckedId({ uid, label = "Certificate ID checked" }: { uid: string; label?: string }) {
-  return (
-    <p className="text-body-sm text-neutral-600">
-      {label}<span className="sr-only">: </span>
-      <span className="block font-mono text-code break-all text-neutral-900 @3xl:ml-2 @3xl:inline">{uid}</span>
-    </p>
-  );
-}
-
-/** Where a drawn certificate would be, for results that never show one. */
-function NoDrawing({ children }: { children: ReactNode }) {
-  return <p className="border border-dashed border-neutral-300 px-4 py-5 text-center text-body-sm text-neutral-600">{children}</p>;
+/** What the blockchain says about the certificate, in the list of details. */
+function publicRecord(result: CertificateVerificationResult): ReactNode {
+  if (result.result === "valid") {
+    return (
+      <details className="text-[15px]/[23px] font-normal text-neutral-700">
+        <summary className="w-fit rounded-sm font-semibold text-neutral-900">How was this checked?</summary>
+        <p className="mt-2 max-w-[640px]">We compared the certificate held by the institution with a fingerprint written to a public ledger when it was issued. Nobody, including the institution, can change that public record afterwards.</p>
+      </details>
+    );
+  }
+  if (result.result === "pending-chain") return <span className={clsx(recordNote, "text-warning-700")}><Clock aria-hidden="true" className="mt-1 size-4 shrink-0" strokeWidth={2.5} />Still being confirmed. The certificate image appears once it is.</span>;
+  if (result.result === "revoked" && result.revocation) {
+    return (
+      <div className="flex flex-col gap-1.5" data-revocation-status="">
+        {result.revocation.statusMismatch && (
+          <p className={clsx(recordNote, "font-semibold! text-danger-900")} data-status-mismatch=""><TriangleAlert aria-hidden="true" className="mt-1 size-4 shrink-0" />The issuer’s records and the blockchain disagree; treat it as revoked.</p>
+        )}
+        {result.revocation.onChain ? (
+          <p className={clsx(recordNote, "text-neutral-700")}><Check aria-hidden="true" className="mt-1 size-4 shrink-0" strokeWidth={2.5} />Revocation confirmed on the blockchain.</p>
+        ) : (
+          <p className={clsx(recordNote, "text-warning-700")}><Clock aria-hidden="true" className="mt-1 size-4 shrink-0" strokeWidth={2.5} />Recorded by the issuer; blockchain confirmation is pending.</p>
+        )}
+      </div>
+    );
+  }
+  return null;
 }
 
 /** The same on the public page, in a white box. */
@@ -254,7 +251,7 @@ export function VerificationRequestError({ message, rateLimited = false, retryAf
   return (
     <NoAnswer data-not-completed="" heading={heading} icon={CloudOff} title="The check did not finish">
       <p className="text-[15px]/[22px] text-neutral-700">A network or server problem interrupted it. <strong className="font-semibold">This tells you nothing about the certificate</strong>, good or bad.</p>
-      {checkedUid && <CheckedId label="ID you entered" uid={checkedUid} />}
+      {checkedUid && <p className="text-body-sm text-neutral-600">ID you entered<span className="sr-only">: </span><span className="block font-mono text-code break-all text-neutral-900">{checkedUid}</span></p>}
       {onRetry && <Button className="mt-1" fullWidth icon={<RotateCw aria-hidden="true" className="size-[18px]" />} onClick={onRetry} size="lg" variant="primary">Try the check again</Button>}
       <p className="text-code text-neutral-600"><span className="block">{message.replace(/[.\s]*$/, ".")}</span>If it keeps happening, check your connection or try again in a few minutes.</p>
     </NoAnswer>

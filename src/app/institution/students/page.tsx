@@ -13,7 +13,6 @@ export default async function InstitutionStudentsPage({ searchParams }: { search
   const editStudentId = typeof edit === "string" ? edit : undefined;
   return (
     <InstitutionStudentsPanel
-      description="Accounts you create here let students sign in, see and share their certificates."
       editStudentId={editStudentId}
       key={editStudentId ?? ""}
       returnTo={safeReturnTo(returnTo)}

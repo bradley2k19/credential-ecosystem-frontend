@@ -17,7 +17,7 @@ import { DataTable } from "@/components/ui/DataTable";
 import { ConfirmDialog, Dialog, Drawer } from "@/components/ui/Dialog";
 import { Field, Input } from "@/components/ui/Field";
 import { Textarea } from "@/components/ui/Textarea";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { ExplainPopover } from "@/components/ui/Popover";
@@ -42,7 +42,7 @@ const contents = [
 export function Showcase() {
   return (
     <main className={clsx(displayFonts, "mx-auto flex w-full max-w-(--content-max) flex-col gap-10 px-4 py-8 md:p-10")}>
-      <PageHeader description="Every token and component, in every state. This page exists only in development." label="Testamur" lines={["Design system,", <Accent key="accent">in every state.</Accent>]} />
+      <PageHeader title="Design system" />
       <nav aria-label="Contents" className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm">{contents.map(([id, label]) => <a className="text-link" href={`#${id}`} key={id}>{label}</a>)}</nav>
       <Foundations />
       <Buttons />
@@ -183,11 +183,11 @@ function TableSpecimen() {
         <DataTable
           caption="Sample students"
           columns={[
-            { id: "name", header: "Name", className: "font-semibold wrap-anywhere md:max-w-[360px]", cell: (row) => row.name },
+            { id: "name", header: "Name", className: "font-semibold wrap-anywhere as-table:max-w-[360px]", cell: (row) => row.name },
             { id: "number", header: "Student number", className: "font-mono text-code whitespace-nowrap", cell: (row) => row.number },
             { id: "programme", header: "Programme", cell: (row) => row.programme },
             { id: "year", header: "Enrolment year", cell: (row) => row.year },
-            { id: "actions", header: "Actions", headerHidden: true, align: "end", className: "md:py-2!", cell: (row) => <Button aria-label={`Edit ${row.name}`} size="sm" variant="ghost">Edit</Button> },
+            { id: "actions", header: "Actions", headerHidden: true, align: "end", className: "as-table:py-2!", cell: (row) => <Button aria-label={`Edit ${row.name}`} size="sm" variant="ghost">Edit</Button> },
           ]}
           highlightedKey="1"
           rowKey={(row) => row.id}
@@ -203,7 +203,7 @@ function States() {
   return (
     <Specimen id="states" note="Skeletons have the size of what replaces them. An empty state says why it is empty and offers the next step. An error explains and offers a retry." title="Loading, empty and error">
       <div className="grid gap-4 lg:grid-cols-2">
-        <Block className="overflow-hidden"><DataTable caption="Sample, loading" columns={[{ id: "a", header: "Name", cell: () => "" }, { id: "b", header: "Programme", cell: () => "" }, { id: "c", header: "Year", cell: () => "" }]} loading minWidth={320} rowKey={() => ""} rows={[]} skeletonRows={4} /></Block>
+        <Block className="overflow-hidden"><DataTable caption="Sample, loading" columns={[{ id: "a", header: "Name", cell: () => "" }, { id: "b", header: "Programme", cell: () => "" }, { id: "c", header: "Year", cell: () => "" }]} loading rowKey={() => ""} rows={[]} skeletonRows={4} /></Block>
         <Block className="flex items-center p-4"><ErrorState className="w-full" onRetry={() => undefined} title="We could not load your students">The server did not answer. This is usually temporary.</ErrorState></Block>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

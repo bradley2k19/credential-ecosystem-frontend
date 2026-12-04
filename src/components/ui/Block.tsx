@@ -59,13 +59,13 @@ export function Figure({ label, value, hint, tone = "default", loading = false }
   );
 }
 
-/** Label and value pairs as ruled rows. */
+/** Label and value pairs as ruled rows. A screen reader hears "Label: value". */
 export function KeyValueList({ items, className, size = "md" }: { items: { label: string; value: ReactNode; mono?: boolean }[]; className?: string; size?: "sm" | "md" }) {
   return (
     <dl className={clsx("border-b border-line", className)}>
       {items.map((item) => (
         <div className={clsx("grid gap-x-4 gap-y-0.5 border-t border-line", size === "sm" ? "grid-cols-[8.75rem_minmax(0,1fr)] py-2.5" : "py-3 sm:grid-cols-[9.5rem_minmax(0,1fr)]")} key={item.label}>
-          <dt className="mono-label pt-1 text-brass-dark">{item.label}</dt>
+          <dt className="mono-label pt-1 wrap-anywhere text-brass-dark">{item.label}<span className="sr-only">: </span></dt>
           <dd className={clsx("wrap-anywhere", item.mono ? "font-mono text-[15px]/6" : size === "sm" ? "text-[15px]/6 font-semibold" : "text-[17px]/6 font-semibold")}>{item.value}</dd>
         </div>
       ))}

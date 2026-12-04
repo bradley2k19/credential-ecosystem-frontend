@@ -56,37 +56,37 @@ interface RowHandlers {
 function certificateColumns({ isBusy, checkingStatusId, onPreview, onRetry, onCheckStatus, onRevoke }: RowHandlers): Column<CertificateRecord>[] {
   return [
     {
-      id: "student", header: "Student", className: "wrap-anywhere md:max-w-[260px]",
+      id: "student", header: "Student", className: "wrap-anywhere as-table:min-w-36",
       cell: (certificate) => <><span className="text-[18px]/6 font-semibold">{certificate.student.fullName}</span><span className="block font-mono text-code text-neutral-600">{certificate.student.studentNumber}</span></>,
     },
     {
-      id: "certificate", header: "Certificate", className: "wrap-anywhere",
+      id: "certificate", header: "Certificate", className: "wrap-anywhere as-table:min-w-36",
       cell: (certificate) => <>{certificate.certificateType}<span className="block text-body-sm text-neutral-600">{certificate.programName}</span></>,
     },
-    { id: "issued", header: "Issued", className: "whitespace-nowrap md:font-mono md:text-code/[22px]", cell: (certificate) => <><span className="text-body-sm text-neutral-600 md:hidden">Issued </span>{formatDateShort(certificate.issueDate)}</> },
-    { id: "status", header: "Status", className: "max-md:basis-auto!", cell: (certificate) => <StatusPill set="certificate" value={certificate.status === "ACTIVE" ? "active" : "revoked"} /> },
+    { id: "issued", header: "Issued", className: "whitespace-nowrap as-table:font-mono as-table:text-code/[22px]", cell: (certificate) => <><span className="text-body-sm text-neutral-600 as-table:hidden">Issued </span>{formatDateShort(certificate.issueDate)}</> },
+    { id: "status", header: "Status", className: "as-list:basis-auto!", cell: (certificate) => <StatusPill set="certificate" value={certificate.status === "ACTIVE" ? "active" : "revoked"} /> },
     {
-      id: "record", header: "Public record", className: "max-md:basis-auto!",
+      id: "record", header: "Public record", className: "as-list:basis-auto!",
       cell: (certificate) => {
         const step = currentChainStep(certificate);
         return (
-          <span className="flex flex-col items-start gap-1">
+          <span className="flex gap-1 as-list:flex-wrap as-list:items-center as-list:gap-x-3 as-table:flex-col as-table:items-start">
             <StatusPill data-chain-state={step.state} set="onChain" value={step.txType === "ISSUE" ? step.state : "confirmed"} />
             {step.txType === "REVOKE" && <span className={step.state === "confirmed" ? "text-code text-neutral-600" : "text-code font-semibold text-warning-700"}>{revocationNotes[step.state]}</span>}
-            {step.txHash && <a className="text-link rounded-sm text-code font-semibold max-md:py-1.5" href={`${EXPLORER_TX_URL}${step.txHash}`} rel="noreferrer" target="_blank">Transaction<span className="sr-only"> of {certificate.student.fullName}’s certificate (opens in a new tab)</span></a>}
+            {step.txHash && <a className="text-link rounded-sm text-code font-semibold as-list:py-1.5" href={`${EXPLORER_TX_URL}${step.txHash}`} rel="noreferrer" target="_blank">Transaction<span className="sr-only"> of {certificate.student.fullName}’s certificate (opens in a new tab)</span></a>}
           </span>
         );
       },
     },
     // The name frozen at issuance; certificates issued before templates existed have none.
-    { id: "template", header: "Template", className: "text-body-sm/[22px] text-neutral-700 max-md:hidden", cell: (certificate) => certificate.templateName || <span className="text-neutral-600">Before templates</span> },
+    { id: "template", header: "Template", className: "text-body-sm/[22px] text-neutral-700 as-list:hidden", cell: (certificate) => certificate.templateName || <span className="text-neutral-600">Before templates</span> },
     {
       id: "actions", header: "Actions", headerHidden: true, align: "end",
       cell: (certificate) => {
         const { state } = currentChainStep(certificate);
         const whose = <span className="sr-only"> {certificate.student.fullName}’s {certificate.certificateType}</span>;
         return (
-          <span className="flex flex-wrap gap-2 md:justify-end">
+          <span className="flex flex-wrap gap-2 as-table:justify-end">
             {(state === "missing" || state === "failed") && <Button disabled={isBusy} onClick={() => onRetry(certificate)} size="sm" variant="primary"><span>Retry on-chain step{whose}</span></Button>}
             {state === "pending" && <Button disabled={Boolean(checkingStatusId)} loading={checkingStatusId === certificate.id} loadingText="Checking…" onClick={() => onCheckStatus(certificate)} size="sm"><span>Check status{whose}</span></Button>}
             <Button onClick={() => onPreview(certificate)} size="sm"><span>Preview{whose}</span></Button>
@@ -144,7 +144,7 @@ export function IssuedCertificates({ certificates, total, error, isRefreshing, o
               <DataTable
                 caption="Issued certificates, newest first"
                 columns={certificateColumns(handlers)}
-                minWidth={1000}
+                needs="lg"
                 rowKey={(certificate) => certificate.id}
                 rowProps={(certificate) => ({ "data-certificate-row": certificate.id })}
                 rows={rows.slice((shownPage - 1) * PAGE_SIZE, shownPage * PAGE_SIZE)}

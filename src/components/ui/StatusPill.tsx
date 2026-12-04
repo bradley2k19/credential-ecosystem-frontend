@@ -97,7 +97,7 @@ export function StatusPill<Set extends keyof StatusSets>({ set, value, label, cl
 }) {
   const { label: usualLabel, tone, icon: Icon } = (statusSets[set] as Record<PropertyKey, PillDefinition>)[value];
   return (
-    <span className={clsx("inline-flex items-center gap-1.5 rounded-full border py-[3px] pr-2.5 pl-2 text-caption font-semibold whitespace-nowrap", tones[tone], className)} {...data}>
+    <span className={clsx("inline-flex items-center gap-1.5 rounded-2xl border py-[3px] pr-2.5 pl-2 text-left text-caption font-semibold", tones[tone], className)} {...data}>
       <Icon aria-hidden="true" className={clsx("size-3 shrink-0", Icon === Star && "fill-current")} strokeWidth={2.5} />
       {label ?? usualLabel}
     </span>

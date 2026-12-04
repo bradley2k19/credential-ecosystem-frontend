@@ -157,7 +157,7 @@ export function ChoiceField<T extends string>({ label, value, choices, onChange,
           // Without it the radio was positioned against the page, made the page taller than the window, and
           // focusing it on click scrolled the whole window away from the editor.
           <label
-            className={clsx("relative flex-1 cursor-pointer rounded-md px-2 py-1.5 text-center text-code whitespace-nowrap has-focus-visible:outline-2 has-focus-visible:outline-offset-1", choice.value === value ? "bg-white font-semibold text-neutral-900 shadow-sm" : "text-neutral-700 hover:bg-white/60")}
+            className={clsx("relative flex-1 cursor-pointer rounded-md px-2 py-1.5 text-center text-code has-focus-visible:outline-2 has-focus-visible:outline-offset-1", choice.value === value ? "bg-white font-semibold text-neutral-900 shadow-sm" : "text-neutral-700 hover:bg-white/60")}
             key={choice.value}
           >
             <input checked={choice.value === value} className="sr-only" name={id} onChange={() => onChange(choice.value)} type="radio" value={choice.value} />
@@ -298,7 +298,7 @@ export function FontPicker({ label, value, fonts, onChange, messages = [] }: {
         ref={buttonRef}
         type="button"
       >
-        <span className="truncate text-base" style={{ fontFamily: certificateFontFamily(value) }}>{current?.label ?? value}</span>
+        <span className="min-w-0 text-base wrap-anywhere" style={{ fontFamily: certificateFontFamily(value) }}>{current?.label ?? value}</span>
         <span className="flex shrink-0 items-center gap-2">
           {current && <RoleTag role={current.role} />}
           <ChevronDown aria-hidden="true" className="size-4 text-neutral-600" />
@@ -324,7 +324,7 @@ export function FontPicker({ label, value, fonts, onChange, messages = [] }: {
               onMouseEnter={() => setActiveIndex(index)}
               role="option"
             >
-              <span className="truncate text-h3 font-normal! text-neutral-900" style={{ fontFamily: certificateFontFamily(font.id) }}>{font.label}</span>
+              <span className="min-w-0 text-h3 font-normal! wrap-anywhere text-neutral-900" style={{ fontFamily: certificateFontFamily(font.id) }}>{font.label}</span>
               <span className="flex shrink-0 items-center gap-2">
                 <RoleTag role={font.role} />
                 {font.id === value && <Check aria-hidden="true" className="size-4" strokeWidth={2.5} />}

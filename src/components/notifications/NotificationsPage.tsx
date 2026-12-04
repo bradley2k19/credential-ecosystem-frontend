@@ -7,7 +7,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Block } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, Skeleton } from "@/components/ui/states";
 import { getNotifications, markAllNotificationsRead, markNotificationRead, type AppNotification } from "@/lib/api";
@@ -16,11 +16,6 @@ import { unreadNotifications } from "@/lib/liveCounts";
 import { notificationHref, notificationTime, type NotificationRole } from "@/lib/notificationLinks";
 
 const PAGE_SIZE = 20;
-
-const descriptions: Record<NotificationRole, string> = {
-  student: "Checks on your certificates and updates from your institution.",
-  institution: "Correction requests and checks of the certificates you issued.",
-};
 
 // What it is about. A check has the same icon whatever its result: the result is only in the text.
 const icons: Record<string, { Icon: LucideIcon; tone: string }> = {
@@ -99,7 +94,7 @@ export function NotificationsPage({ role }: { role: NotificationRole }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader actions={<Button className="rounded-none!" disabled={unreadCount === 0} onClick={() => void markAll()} size="lg">Mark all as read</Button>} description={descriptions[role]} lines={["What happened,", <Accent key="accent">newest first.</Accent>]} />
+      <PageHeader actions={<Button className="rounded-none!" disabled={unreadCount === 0} onClick={() => void markAll()} size="lg">Mark all as read</Button>} title="Notifications" />
       {error && <Alert action={<Button onClick={() => reload()} size="sm">Try again</Button>} tone="danger">{error}</Alert>}
       <Block>
         <div className="flex items-center justify-between gap-4 border-b border-line">

@@ -8,7 +8,7 @@ import { Block, BlockHeader, Figure, Figures } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Field, Input } from "@/components/ui/Field";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { VerdictPill, verdictLabels } from "@/components/VerdictPill";
@@ -109,7 +109,7 @@ export function EmployerReports() {
 
   return (
     <div className="flex flex-col gap-9">
-      <PageHeader description="How often your organisation checked certificates, and what it found. Only your own checks are included." lines={["What your", <>checks <Accent>found.</Accent></>]} />
+      <PageHeader title="Reports" />
 
       <Block as="div" className="flex flex-col gap-3 pt-5">
         <form className="flex flex-wrap items-end gap-x-5 gap-y-4" noValidate onSubmit={handleApply}>
@@ -130,12 +130,12 @@ export function EmployerReports() {
             })}
           </div>
           <div className="flex flex-wrap items-end gap-3 max-md:w-full md:ml-auto">
-            <Field className="max-md:flex-1" label="From">{(control) => <Input {...control} max={draft.to || undefined} onChange={(event) => setDraft((current) => ({ ...current, from: event.target.value }))} type="date" value={draft.from} />}</Field>
-            <Field className="max-md:flex-1" label="To">{(control) => <Input {...control} min={draft.from || undefined} onChange={(event) => setDraft((current) => ({ ...current, to: event.target.value }))} type="date" value={draft.to} />}</Field>
+            <Field className="max-md:grow max-md:basis-36" label="From">{(control) => <Input {...control} max={draft.to || undefined} onChange={(event) => setDraft((current) => ({ ...current, from: event.target.value }))} type="date" value={draft.from} />}</Field>
+            <Field className="max-md:grow max-md:basis-36" label="To">{(control) => <Input {...control} min={draft.from || undefined} onChange={(event) => setDraft((current) => ({ ...current, to: event.target.value }))} type="date" value={draft.to} />}</Field>
             <Button className="max-md:w-full" type="submit">Show report</Button>
           </div>
         </form>
-        <p className="text-code text-neutral-600">Up to {MAX_DAYS} days. Days are counted in UTC, which is four hours behind Mauritius.</p>
+        <p className="text-code text-neutral-600">Your own checks only, up to {MAX_DAYS} days. Days are counted in UTC, which is four hours behind Mauritius.</p>
         {draftError && <Alert tone="danger">{draftError}</Alert>}
       </Block>
 

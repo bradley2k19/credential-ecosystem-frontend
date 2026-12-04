@@ -5,11 +5,12 @@ import { useEffect, useState, type FormEvent } from "react";
 import { AssetImage } from "@/components/AssetImage";
 import { Alert } from "@/components/ui/Alert";
 import { Aside, Block } from "@/components/ui/Block";
+import { Breakable } from "@/components/ui/Breakable";
 import { Button } from "@/components/ui/Button";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { ConfirmDialog, Dialog } from "@/components/ui/Dialog";
 import { FilterChips } from "@/components/ui/FilterChips";
-import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { EmptyState, ErrorState } from "@/components/ui/states";
@@ -54,22 +55,22 @@ const issuerStatus = (institution: AdminInstitution) =>
 function institutionColumns(onAction: (kind: ActionKind, institution: AdminInstitution) => void, onRefresh: () => void): Column<AdminInstitution>[] {
   return [
     {
-      id: "name", header: "Institution", className: "wrap-anywhere md:max-w-[280px]",
+      id: "name", header: "Institution", className: "wrap-anywhere as-table:min-w-44",
       cell: (institution) => (
         <div className="flex items-start gap-3">
           {/* Decorative: the name sits right next to it. */}
           {institution.logoUrl && <AssetImage alt="" className="mt-0.5 size-8 shrink-0 object-contain" path={institution.logoUrl} />}
           <div className="min-w-0">
             <span className="text-[18px]/6 font-semibold">{institution.name}</span>
-            {institution.contactEmail && <span className="block text-body-sm break-all text-neutral-600">{institution.contactEmail}</span>}
+            {institution.contactEmail && <span className="block text-body-sm wrap-anywhere text-neutral-600"><Breakable>{institution.contactEmail}</Breakable></span>}
           </div>
         </div>
       ),
     },
-    { id: "number", header: "Registration no.", className: "font-mono text-code/[22px] whitespace-nowrap", cell: (institution) => institution.registrationNumber },
-    { id: "verified", header: "Verification", className: "max-md:basis-auto!", cell: (institution) => <StatusPill set="institution" value={institution.isVerified ? "verified" : "awaiting"} /> },
+    { id: "number", header: "Registration no.", className: "font-mono text-code/[22px] wrap-anywhere as-table:min-w-32", cell: (institution) => institution.registrationNumber },
+    { id: "verified", header: "Verification", className: "as-list:basis-auto!", cell: (institution) => <StatusPill set="institution" value={institution.isVerified ? "verified" : "awaiting"} /> },
     {
-      id: "issuer", header: "Issuer status", className: "max-md:basis-auto!",
+      id: "issuer", header: "Issuer status", className: "as-list:basis-auto!",
       cell: (institution) => (
         <span className="flex flex-col items-start gap-1">
           <StatusPill set="issuer" value={issuerStatus(institution)} />
@@ -77,7 +78,7 @@ function institutionColumns(onAction: (kind: ActionKind, institution: AdminInsti
         </span>
       ),
     },
-    { id: "issued", header: "Issued", align: "end", className: "tabular-nums", cell: (institution) => <><span className="text-neutral-600 md:hidden">Certificates issued: </span>{formatNumber(institution.certificatesIssued)}</> },
+    { id: "issued", header: "Issued", align: "end", className: "tabular-nums", cell: (institution) => <><span className="text-neutral-600 as-table:hidden">Certificates issued: </span>{formatNumber(institution.certificatesIssued)}</> },
     {
       id: "actions", header: "Actions", headerHidden: true, align: "end",
       cell: (institution) => {
@@ -85,8 +86,8 @@ function institutionColumns(onAction: (kind: ActionKind, institution: AdminInsti
         const reasonId = `institution-action-reason-${institution.id}`;
         const whose = <span className="sr-only">: {institution.name}</span>;
         return (
-          <div className="flex flex-col gap-1.5 md:items-end">
-            <div className="flex flex-wrap gap-2 md:justify-end">
+          <div className="flex flex-col gap-1.5 as-table:items-end">
+            <div className="flex flex-wrap gap-2 as-table:justify-end">
               <Button onClick={() => onAction(institution.isVerified ? "unverify" : "verify", institution)} size="sm" variant={institution.isVerified ? "secondary" : "primary"}><span>{institution.isVerified ? "Unverify" : "Verify"}{whose}</span></Button>
               {institution.isIssuer === true
                 ? <Button className="text-danger-700!" onClick={() => onAction("revoke", institution)} size="sm"><span>Revoke issuer access{whose}</span></Button>
@@ -94,7 +95,7 @@ function institutionColumns(onAction: (kind: ActionKind, institution: AdminInsti
                   ? <Button aria-describedby={reasonId} onClick={onRefresh} size="sm"><span>Check again{whose}</span></Button>
                   : <Button aria-describedby={blocker ? reasonId : undefined} disabled={Boolean(blocker)} onClick={() => onAction("grant", institution)} size="sm" variant={blocker ? "secondary" : "primary"}><span>Grant issuer access{whose}</span></Button>}
             </div>
-            {blocker && <p className="text-code text-neutral-600 md:max-w-64 md:text-right" id={reasonId}>{blocker}</p>}
+            {blocker && <p className="text-code text-neutral-600 as-table:max-w-64 as-table:text-right" id={reasonId}>{blocker}</p>}
           </div>
         );
       },
@@ -197,7 +198,7 @@ export function AdminInstitutions({ initialVerified = "" }: { initialVerified?: 
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader description="Verify institutions, and decide which of them may issue certificates on the blockchain." lines={["Who can issue,", <>and <Accent>who cannot.</Accent></>]} />
+      <PageHeader title="Institutions" />
       {notice && <Alert tone="success">{notice}</Alert>}
       <Block>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-4 pb-6">
@@ -208,7 +209,7 @@ export function AdminInstitutions({ initialVerified = "" }: { initialVerified?: 
             value={filters.verified}
           />
           <form className="flex min-w-0 flex-1 basis-72 gap-2 md:ml-auto md:max-w-md" onSubmit={handleSearch} role="search">
-            <SearchInput className="min-w-0 flex-1" label="Search by name or registration number" onValueChange={(value) => { setSearchInput(value); if (!value && filters.search) changeFilters({ search: "" }); }} placeholder="Name or registration number" value={searchInput} />
+            <SearchInput className="min-w-0 flex-1" label="Search by name or registration number" onValueChange={(value) => { setSearchInput(value); if (!value && filters.search) changeFilters({ search: "" }); }} placeholder="Name or number" value={searchInput} />
             <Button type="submit">Search</Button>
           </form>
           <p className="mono-label basis-full text-neutral-600" role="status">{isLoading ? "Loading…" : error ? "" : formatCount(total, "institution")}</p>
@@ -221,7 +222,7 @@ export function AdminInstitutions({ initialVerified = "" }: { initialVerified?: 
             : <EmptyState className="border-y border-line" drawing="inbox" title="No institutions yet">They appear here as soon as they register.</EmptyState>
         ) : (
           <>
-            <DataTable caption="Institutions" columns={institutionColumns(openAction, refreshTable)} loading={isLoading} minWidth={980} rowKey={(institution) => institution.id} rowProps={(institution) => ({ "data-institution-row": institution.id })} rows={institutions} />
+            <DataTable caption="Institutions" columns={institutionColumns(openAction, refreshTable)} loading={isLoading} needs="lg" rowKey={(institution) => institution.id} rowProps={(institution) => ({ "data-institution-row": institution.id })} rows={institutions} />
             {total > 0 && <Pagination disabled={isLoading} onPageChange={changePage} page={page} pageSize={PAGE_SIZE} total={total} />}
           </>
         )}

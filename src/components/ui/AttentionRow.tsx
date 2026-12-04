@@ -20,7 +20,7 @@ export function AttentionRow({ tag, tone = "warning", title, children, action, r
     <li className={clsx("row-in grid items-start gap-x-6 gap-y-3 border-t border-line py-5 md:grid-cols-[110px_minmax(0,1fr)_auto]", className)} style={{ "--row": row } as CSSProperties} {...data}>
       {typeof tag === "string" ? <p className={clsx("mono-label md:pt-1.5", tones[tone])}>{tag}</p> : <div className="md:pt-0.5">{tag}</div>}
       <div className="min-w-0">
-        <h2 className="text-[20px]/7 font-semibold wrap-anywhere">{title}</h2>
+        <h3 className="text-[20px]/7 font-semibold wrap-anywhere">{title}</h3>
         {children && <div className="mt-0.5 max-w-[640px] text-body wrap-anywhere text-neutral-700">{children}</div>}
       </div>
       {action && <div className="flex max-md:*:flex-1 md:justify-end">{action}</div>}
