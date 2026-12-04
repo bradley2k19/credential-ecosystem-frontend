@@ -3,7 +3,7 @@ import { installFakeWallet, installMockApi, mockState, OTHER_WALLET, refuseCamer
 
 /**
  * Behaviour the redesign must keep or add: verification results that cannot be mistaken for each other (or for a check
- * that did not finish), the public pages, the sidebar's order of precedence, the wallet states, and the Students page.
+ * that did not finish), the public pages, the sidebar's order of precedence, the wallet states, and the pages of every role.
  * Every API call is answered in the browser; run against any running frontend. The style guide check needs a production build.
  */
 
@@ -366,6 +366,7 @@ test.describe("the sidebar", () => {
   });
 
   const CHARCOAL = "rgb(21, 23, 28)";
+  const PAPER = "rgb(243, 238, 228)";
   const BRASS_LIGHT = "rgb(217, 196, 155)";
   const DARK_RING = "rgb(46, 49, 56)";
   const background = (locator: Locator) => locator.evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -386,13 +387,13 @@ test.describe("the sidebar", () => {
   const brassRing = { style: "solid", width: "2px", offset: "2px", colour: BRASS_LIGHT, cutOff: false };
 
   for (const [form, width] of [["expanded", 1280], ["rail", 900]] as const) {
-    test(`charcoal, ${form}: every control inside has the whole brass focus ring; the white top bar keeps the dark one`, async ({ page }) => {
+    test(`charcoal, ${form}: every control inside has the whole brass focus ring; the top bar on paper keeps the dark one`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await open(page, "/institution/students", { role: "institution" });
       await page.locator("[data-student-row]").first().waitFor();
       await expect(sidebar(page)).toHaveAttribute("data-sidebar-state", form);
       expect(await background(sidebar(page))).toBe(CHARCOAL);
-      expect(await background(page.getByRole("banner"))).toBe("rgb(255, 255, 255)");
+      expect(await background(page.getByRole("banner"))).toBe(PAPER);
 
       await page.keyboard.press("Tab");
       expect((await focusRing(page)).name).toBe("Skip to the main content");
@@ -407,10 +408,11 @@ test.describe("the sidebar", () => {
       await page.keyboard.press("Tab");
       expect(await focusRing(page)).toMatchObject({ name: expect.stringMatching(/^Notifications/), colour: DARK_RING });
 
-      // The current page: white on a lighter charcoal, with a brass icon, and said to screen readers.
+      // The current page: a brass bar, its number (or its icon, in the rail) in brass, and said to screen readers.
       const current = sidebar(page).locator("[aria-current=page]");
       await expect(current).toHaveCount(1);
-      await expect(current.locator("svg")).toHaveCSS("color", BRASS_LIGHT);
+      await expect(current).toHaveCSS("box-shadow", /rgb\(217, 196, 155\) 3px 0px 0px 0px inset/);
+      await expect(current.locator(form === "rail" ? "svg" : "[data-number]")).toHaveCSS("color", BRASS_LIGHT);
     });
   }
 
@@ -433,6 +435,224 @@ test.describe("the sidebar", () => {
     await page.getByRole("banner").getByRole("button", { name: "Sign out" }).click();
     await page.waitForURL("**/login");
     expect(await page.evaluate(() => sessionStorage.getItem("credential-ecosystem-token"))).toBeNull();
+  });
+});
+
+test.describe("Direction D inside the app", () => {
+  const pages: Record<Role, string[]> = {
+    student: ["/student/dashboard", "/student/history", "/student/corrections", "/student/notifications", "/student/profile"],
+    employer: ["/employer/dashboard", "/employer/bulk", "/employer/history", "/employer/reports"],
+    institution: ["/institution/dashboard", "/institution/certificates", "/institution/templates", "/institution/corrections", "/institution/students", "/institution/staff", "/institution/verifications", "/institution/reports", "/institution/profile", "/institution/notifications"],
+    institution_staff: ["/staff/students"],
+    admin: ["/admin/dashboard", "/admin/institutions", "/admin/audit-log"],
+  };
+  for (const [role, paths] of Object.entries(pages) as [Role, string[]][]) {
+    test(`${role}: every page has one heavy title, numbered like its sidebar item`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await open(page, paths[0], { role });
+      for (const [index, path] of paths.entries()) {
+        const item = page.locator(`aside [data-nav-item="${path}"]`);
+        await item.click();
+        await page.waitForURL(`**${path}`);
+        await expect(item).toHaveAttribute("aria-current", "page");
+        const number = String(index + 1).padStart(2, "0");
+        await expect(item.locator("[data-number]")).toHaveAttribute("data-number", number);
+        const name = (await item.locator("span.truncate").innerText()).trim();
+        await expect(page.getByText(new RegExp(`^\\[ ${number} \\] ${name}`)).first()).toBeVisible();
+        // Not the heading inside a drawn certificate: that belongs to the institution's design.
+        const title = page.locator("h1:not([data-certificate-page] h1)");
+        await expect(title).toHaveCount(1);
+        await expect(title).toHaveCSS("font-size", "64px");
+        await expect(title).toHaveCSS("font-weight", "700");
+        await expect(title.locator(".display-accent")).toHaveCSS("font-style", "italic");
+      }
+    });
+  }
+
+  test("nothing moves for somebody who asks for less motion, and every figure is complete", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await open(page, "/institution/reports", { role: "institution" });
+    await expect(page.getByText("1,284")).toBeVisible();
+    expect(await page.evaluate(() => document.getAnimations().filter((animation) => (animation.effect?.getComputedTiming().duration as number) > 1).length)).toBe(0);
+    // A counted figure is drawn from the number in the page.
+    const drawn = await page.locator(".count-up").evaluateAll((figures) => figures.map((figure) => ({ number: figure.textContent, drawn: getComputedStyle(figure, "::after").getPropertyValue("--count").trim() })));
+    expect(drawn.length).toBeGreaterThan(0);
+    for (const figure of drawn) expect(figure.drawn).toBe(figure.number);
+    await context.close();
+  });
+});
+
+test.describe("the institution's overview", () => {
+  test("counts what needs attention, and each thing has its way on", async ({ page }) => {
+    await installFakeWallet(page, { chainId: "0x1" });
+    await open(page, "/institution/dashboard", { role: "institution" });
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Four things need you.");
+    const list = page.getByRole("list", { name: "What needs your attention" });
+    await expect(list.getByRole("link", { name: "Retry on-chain step" })).toHaveAttribute("href", "/institution/certificates");
+    await expect(page.locator("[data-pending-corrections-card]")).toContainText("3 requests are waiting for your decision.");
+    await expect(list.getByRole("link", { name: "Upload a logo" })).toHaveAttribute("href", "/institution/profile#branding");
+    await list.getByRole("button", { name: "Switch network" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Three things need you.");
+  });
+});
+
+test.describe("the Certificates page", () => {
+  test("every student can be given a certificate, not only the newest 20, and can be found by name", async ({ page }) => {
+    await open(page, "/institution/certificates", { role: "institution" });
+    const students = page.locator("#certificate-student");
+    await expect(students.locator("option")).toHaveCount(47);
+    await page.getByLabel("Find a student").fill("ramdin 6");
+    await expect(students.locator("option")).toHaveText(["Select a student", /^Aisha Ramdin 6/]);
+    await students.selectOption({ index: 1 });
+    await expect(page.locator("#certificate-programName")).toHaveValue("Computer Science");
+    await page.getByLabel("Find a student").fill("nobody");
+    await expect(students).toHaveValue("student-42");
+  });
+
+  test("the form says what is missing, and a cancelled signature leaves a saved certificate and a way to retry", async ({ page }) => {
+    await installFakeWallet(page);
+    const state = await open(page, "/institution/certificates", { role: "institution" });
+    await page.getByRole("button", { name: "Create and issue certificate" }).click();
+    await expect(page.locator("#certificate-student")).toBeFocused();
+    await expect(page.locator("#certificate-student")).toHaveAccessibleDescription(/Choose the student\./);
+    await expect(page.locator("#certificate-issueDate")).toHaveAccessibleDescription(/Enter the issue date\./);
+    expect(state.calls.filter((call) => call.method === "POST")).toHaveLength(0);
+
+    await page.locator("#certificate-student").selectOption("student-2");
+    await page.locator("#certificate-certificateType").fill("Master of Science");
+    await page.locator("#certificate-issueDate").fill("2026-12-04");
+    await page.getByRole("button", { name: "Create and issue certificate" }).click();
+    const progress = page.getByTestId("on-chain-progress");
+    await expect(progress.getByRole("heading", { name: "Not recorded yet" })).toBeVisible();
+    await expect(progress).toContainText("Master of Science for Aisha Ramdin");
+    await expect(progress.getByRole("listitem").nth(0)).toContainText("Certificate saved, done");
+    await expect(progress.getByRole("alert")).toContainText("The certificate is saved in the database");
+    await expect(progress.getByRole("button", { name: "Retry on-chain step" })).toBeVisible();
+    await progress.getByRole("button", { name: "Retry later" }).click();
+    await expect(progress).toHaveCount(0);
+    // It is in the list at once, and the form is empty again.
+    await expect(page.locator("[data-certificate-row]").first()).toContainText("Master of Science");
+    await expect(page.locator("#certificate-certificateType")).toHaveValue("");
+    expect(state.calls.filter((call) => call.method === "POST" && call.path === "/api/institutions/certificates")).toHaveLength(1);
+  });
+
+  test("revoking asks first, says what happens and what does not, and needs a reason", async ({ page }) => {
+    const state = await open(page, "/institution/certificates", { role: "institution" });
+    const row = page.locator("[data-certificate-row=cert-1]");
+    await row.getByRole("button", { name: /^Revoke/ }).click();
+    const dialog = page.getByRole("alertdialog", { name: "Revoke this certificate?" });
+    await expect(dialog).toContainText("Will happen: anyone who verifies it sees “Revoked” and your reason, straight away.");
+    await expect(dialog).toContainText("Will not happen: it is not deleted. Revoking is permanent and cannot be undone.");
+    await dialog.getByRole("button", { name: "Revoke certificate" }).click();
+    await expect(dialog.getByRole("alert")).toHaveText("Enter a reason for revoking this certificate.");
+    await expect(dialog.getByLabel("Reason for revocation")).toBeFocused();
+    expect(state.calls.filter((call) => call.method === "PATCH")).toHaveLength(0);
+    await dialog.getByRole("button", { name: "Keep certificate" }).click();
+    await expect(dialog).toHaveCount(0);
+
+    await row.getByRole("button", { name: /^Revoke/ }).click();
+    await dialog.getByLabel("Reason for revocation").fill("Issued in error");
+    await dialog.getByRole("button", { name: "Revoke certificate" }).click();
+    // There is no wallet here: revoked for everyone at once, and only the public record is left to do.
+    const progress = page.getByTestId("on-chain-progress");
+    await expect(progress.getByRole("heading", { name: "Revoked, but not recorded yet" })).toBeVisible();
+    expect(state.calls.find((call) => call.method === "PATCH")!.body).toEqual({ revokedReason: "Issued in error" });
+    await progress.getByRole("button", { name: "Retry later" }).click();
+    await expect(row).toContainText("Revoked");
+  });
+
+  test("the list can be narrowed to what needs attention", async ({ page }) => {
+    await open(page, "/institution/certificates", { role: "institution" });
+    const rows = page.locator("[data-certificate-row]");
+    await expect(rows).toHaveCount(5);
+    await page.getByRole("button", { name: /^Needs attention/ }).click();
+    await expect(rows).toHaveCount(2);
+    for (const row of await rows.all()) await expect(row.getByRole("button", { name: /^Retry on-chain step/ })).toBeVisible();
+    await page.getByLabel("Search issued certificates").fill("priya");
+    await expect(rows).toHaveCount(1);
+  });
+
+  test("an institution that is not approved is told why it cannot issue", async ({ page }) => {
+    await open(page, "/institution/certificates", { role: "institution", state: mockState({ issuerStatus: { hasWallet: true, isIssuer: false, walletAddress: WALLET } }) });
+    await expect(page.getByText("You cannot issue certificates yet")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Go to Overview" })).toHaveAttribute("href", "/institution/dashboard");
+  });
+});
+
+test.describe("the institution's other pages", () => {
+  test("verification activity: a tampered certificate is said first, and leads to its check", async ({ page }) => {
+    const state = await open(page, "/institution/verifications", { role: "institution" });
+    await expect(page.getByText("One of your certificates was reported as tampered on 30 Nov 2026.")).toBeVisible();
+    await page.getByRole("button", { name: "See the check" }).click();
+    await expect(page.locator("[data-check]")).toHaveCount(1);
+    await expect(page.locator("[data-check]")).toContainText("Tampered");
+    expect(new URLSearchParams(state.calls.filter((call) => call.path === "/api/institutions/verifications").at(-1)!.search).get("result")).toBe("TAMPERED");
+  });
+
+  test("profile: removing something and archiving somebody are confirmed first", async ({ page }) => {
+    const state = await open(page, "/institution/profile", { role: "institution" });
+    await page.getByRole("button", { name: "Archive Dr Anjali Beeharry" }).click();
+    const dialog = page.getByRole("alertdialog", { name: "Archive Dr Anjali Beeharry?" });
+    await expect(dialog).toContainText("Will not happen: certificates already issued keep their name and signature.");
+    await dialog.getByRole("button", { name: "Keep signatory" }).click();
+    await page.getByLabel("Brand colour", { exact: true }).fill("red");
+    await expect(page.getByLabel("Brand colour", { exact: true })).toHaveAccessibleDescription(/Enter a colour as #/);
+    await expect(page.getByRole("button", { name: "Save details" })).toBeDisabled();
+    expect(state.calls.filter((call) => call.method !== "GET")).toHaveLength(0);
+  });
+
+  test("templates: archiving is confirmed, and says what stays", async ({ page }) => {
+    await open(page, "/institution/templates", { role: "institution" });
+    await page.getByRole("button", { name: "Archive Short courses" }).click();
+    const dialog = page.getByRole("alertdialog", { name: "Archive “Short courses”?" });
+    await expect(dialog).toContainText("Will not happen: certificates already issued are not affected, and you can unarchive it later.");
+    await dialog.getByRole("button", { name: "Keep template" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Start from Classic" })).toHaveAttribute("href", "/institution/templates/new?starter=classic");
+  });
+});
+
+test.describe("administrator", () => {
+  test("the overview names who waits and the latest security event", async ({ page }) => {
+    await open(page, "/admin/dashboard", { role: "admin" });
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Two institutions are waiting.");
+    await expect(page.getByRole("link", { name: "Review Northern College of Arts" })).toHaveAttribute("href", "/admin/institutions?verified=false");
+  });
+
+  test("access can only be granted to a verified institution with a wallet, and the reason is written down", async ({ page }) => {
+    const state = await open(page, "/admin/institutions", { role: "admin" });
+    const row = (id: string) => page.locator(`[data-institution-row=${id}]`);
+    const grant = row("inst-3").getByRole("button", { name: /^Grant issuer access/ });
+    await expect(grant).toBeDisabled();
+    await expect(grant).toHaveAccessibleDescription("Verify the institution, and wait for it to link a wallet.");
+    await expect(row("inst-4").getByRole("button", { name: /^Check again/ })).toBeVisible();
+
+    await row("inst-3").getByRole("button", { name: /^Verify/ }).click();
+    const question = page.getByRole("alertdialog", { name: "Verify Northern College of Arts?" });
+    await expect(question).toContainText("Will not happen: it cannot issue yet. Granting issuer access is a separate step.");
+    expect(state.calls.filter((call) => call.method !== "GET")).toHaveLength(0);
+    await question.getByRole("button", { name: "Verify institution" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Northern College of Arts is now verified." })).toBeVisible();
+    await expect(row("inst-3")).toContainText("Verified");
+
+    await row("inst-2").getByRole("button", { name: /^Grant issuer access/ }).click();
+    await page.getByRole("alertdialog", { name: "Grant issuer access to Island Polytechnic?" }).getByRole("button", { name: "Grant issuer access" }).click();
+    const progress = page.getByTestId("admin-action-dialog");
+    await expect(progress.getByRole("status")).toContainText("Island Polytechnic can issue certificates now.");
+    await expect(progress.getByRole("link", { name: /^Transaction/ })).toHaveAttribute("href", /^https:\/\/amoy\.polygonscan\.com\/tx\/0x/);
+    await progress.getByRole("button", { name: "Close" }).last().click();
+    await expect(row("inst-2").getByRole("button", { name: /^Revoke issuer access/ })).toBeVisible();
+  });
+
+  test("the audit log sets security events apart, and can show only them", async ({ page }) => {
+    await open(page, "/admin/audit-log", { role: "admin" });
+    const event = page.locator("[data-security-entry]");
+    await expect(event).toHaveCount(1);
+    await expect(event).toContainText("Security: status mismatch");
+    await expect(event).toContainText("The system");
+    await page.getByRole("button", { name: "Security events" }).click();
+    await expect(page.locator("tbody [role=row]")).toHaveCount(1);
   });
 });
 

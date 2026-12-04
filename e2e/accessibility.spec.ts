@@ -143,6 +143,54 @@ const views: View[] = [
       await page.getByTestId("student-edit-dialog").waitFor();
     },
   },
+  {
+    name: "certificates", url: "/institution/certificates", role: "institution", exclude: CERTIFICATE, widths: [375, 900, 1440],
+    before: async (page) => {
+      await page.locator("[data-certificate-row]").first().waitFor();
+      await page.getByRole("button", { name: "Create and issue certificate" }).click();
+      await page.getByText("Choose the student.").waitFor();
+    },
+  },
+  {
+    name: "certificates: revoke", url: "/institution/certificates", role: "institution", exclude: CERTIFICATE, include: "dialog[open]",
+    before: async (page) => {
+      await page.locator("[data-certificate-row=cert-1]").getByRole("button", { name: /^Revoke/ }).click();
+      await page.getByTestId("revoke-dialog").getByRole("button", { name: "Revoke certificate" }).click();
+      await page.getByText("Enter a reason for revoking this certificate.").waitFor();
+    },
+  },
+  {
+    name: "certificates: not recorded yet", url: "/institution/certificates", role: "institution", wallet: {}, exclude: CERTIFICATE, include: "dialog[open]",
+    before: async (page) => {
+      await page.locator("[data-certificate-row]").getByRole("button", { name: /^Retry on-chain step/ }).first().click();
+      await page.getByTestId("on-chain-progress").getByRole("alert").waitFor();
+    },
+  },
+  { name: "templates", url: "/institution/templates", role: "institution", exclude: CERTIFICATE, before: (page) => page.locator(CERTIFICATE).first().waitFor() },
+  {
+    name: "corrections, one open", url: "/institution/corrections", role: "institution", exclude: CERTIFICATE, widths: [375, 900, 1440],
+    before: async (page) => {
+      await page.locator("[data-correction-row]").first().getByRole("button", { name: /^Open/ }).click();
+      await page.getByTestId("correction-detail").getByRole("button", { name: "Approve" }).click();
+    },
+  },
+  { name: "verification activity", url: "/institution/verifications", role: "institution", before: (page) => page.locator("[data-check]").first().waitFor() },
+  { name: "reports", url: "/institution/reports", role: "institution", before: (page) => page.getByText("1,284").waitFor() },
+  {
+    name: "profile", url: "/institution/profile", role: "institution",
+    before: async (page) => { await page.getByRole("button", { name: "Add signatory" }).click(); await page.getByRole("heading", { name: "New signatory" }).waitFor(); await page.evaluate(() => window.scrollTo(0, 0)); },
+  },
+  { name: "staff", url: "/institution/staff", role: "institution", before: (page) => page.getByTestId("activity-item").first().waitFor() },
+  { name: "institution notifications", url: "/institution/notifications", role: "institution", before: (page) => page.locator("[data-notifications-list]").waitFor() },
+  { name: "staff account", url: "/staff/account", role: "institution_staff", before: (page) => page.getByRole("button", { name: "Change password" }).waitFor() },
+  // Administrator.
+  { name: "admin: overview", url: "/admin/dashboard", role: "admin", before: (page) => page.getByRole("link", { name: /^Review/ }).waitFor() },
+  { name: "admin: institutions", url: "/admin/institutions", role: "admin", widths: [375, 900, 1440], before: (page) => page.locator("[data-institution-row]").first().waitFor() },
+  {
+    name: "admin: verify an institution", url: "/admin/institutions", role: "admin", include: "dialog[open]",
+    before: async (page) => { await page.locator("[data-institution-row=inst-3]").getByRole("button", { name: /^Verify/ }).click(); await page.getByTestId("admin-action-dialog").waitFor(); },
+  },
+  { name: "admin: audit log", url: "/admin/audit-log", role: "admin", before: (page) => page.locator("[data-security-entry]").waitFor() },
   { name: "template editor", url: "/institution/templates/new?starter=classic", role: "institution", exclude: CERTIFICATE, before: (page) => page.locator("[data-testid=template-editor]").waitFor({ state: "attached" }) },
   {
     name: "notification panel", url: "/institution/students", role: "institution",
@@ -153,7 +201,7 @@ const views: View[] = [
   },
 ];
 
-// The navy navigation in all its forms, for every role: the sidebar, the rail, and the phone drawer.
+// The charcoal navigation in all its forms, for every role: the sidebar, the rail, and the phone drawer.
 const roleHomes: { role: Role; home: string }[] = [
   { role: "institution", home: "/institution/dashboard" },
   { role: "institution_staff", home: "/staff/students" },
@@ -200,8 +248,9 @@ test.describe("nothing scrolls sideways at 375 px", () => {
     ...["/", "/login", "/register/institution", "/register/employer", "/verify", ...Object.values(UIDS).map((uid) => `/verify/${uid}`)].map((url) => ({ url })),
     ...["/student/dashboard", "/student/certificates/cert-1", "/student/certificates/cert-2", "/student/history", "/student/corrections", "/student/notifications", "/student/profile"].map((url) => ({ url, role: "student" as const })),
     ...["/employer/dashboard", "/employer/bulk", "/employer/history", "/employer/reports"].map((url) => ({ url, role: "employer" as const })),
-    ...["/institution/dashboard", "/institution/students"].map((url) => ({ url, role: "institution" as const })),
-    { url: "/staff/students", role: "institution_staff" },
+    ...["/institution/dashboard", "/institution/students", "/institution/certificates", "/institution/templates", "/institution/templates/new?starter=classic", "/institution/corrections?request=req-1", "/institution/verifications", "/institution/reports", "/institution/profile", "/institution/staff", "/institution/notifications"].map((url) => ({ url, role: "institution" as const })),
+    ...["/staff/students", "/staff/account"].map((url) => ({ url, role: "institution_staff" as const })),
+    ...["/admin/dashboard", "/admin/institutions", "/admin/audit-log"].map((url) => ({ url, role: "admin" as const })),
   ];
   for (const { url, role } of pages) {
     test(url, async ({ page }) => {

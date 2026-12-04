@@ -473,7 +473,7 @@ export function InstitutionCertificates({ correctRequestId, initialPreviewId }: 
   const header = (
     <PageHeader
       description="We save the certificate, then MetaMask asks you to approve one transaction that records its fingerprint publicly."
-      detail={linkedWallet && issuerStatus?.isIssuer ? <>Approved to issue · <span title={linkedWallet}>{shortenMiddle(linkedWallet, 6, 4)}</span></> : undefined}
+      detail={linkedWallet && issuerStatus?.isIssuer ? <>Approved to issue · <span className="normal-case" title={linkedWallet}>{shortenMiddle(linkedWallet, 6, 4)}</span></> : undefined}
       lines={isReissuing ? ["Issue the", <Accent key="accent">corrected one.</Accent>] : ["Issue it once,", <Accent key="accent">checked anywhere.</Accent>]}
     />
   );

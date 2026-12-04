@@ -2,14 +2,14 @@
 
 For developers working on this frontend. The approved design is in [design-reference/](design-reference/README.md); this page says how it is built and how to use it. See every token and component in every state at `/design-system` while `npm run dev` is running (a production build answers 404 there).
 
-First version, written at Checkpoint 1; the public pages were added after it. Components marked "later" in the table below are designed but not built yet.
+Direction D (charcoal, paper and brass) is used on every page: the rules for signed-in pages are in ADDENDUM §8.7.
 
 ## Principles
 
 1. **Calm registry software.** Quiet surfaces, exact type, charcoal for action, brass as the one accent. Colour is saved for meaning.
 2. **The verdict is the product.** On a verification result, nothing competes with the verdict's colour, icon and title.
 3. **Plain words.** "Public record", "wallet", "recorded". Explain a term in a popover, never with blockchain slang in a heading.
-4. **Bold where it sells, quiet where it decides.** Charcoal and brass belong to the public marketing pages and to the app's navigation. Pages themselves, and every verification result, stay light. The guilloche is for public pages only.
+4. **Bold titles, quiet work.** Charcoal frames the product (public hero, sidebar, primary buttons). Work, and every verdict, sits on paper. Signed-in pages have one heavy title; everything under it is calm. The guilloche is for public pages only.
 5. **Never colour alone.** Every status has a tone, an icon and a word.
 
 ## Tokens
@@ -22,10 +22,14 @@ First version, written at Checkpoint 1; the public pages were added after it. Co
 | `brand` | Primary buttons and links 700, hover 800, focus ring 600, information 50 with 900 text |
 | `success`, `warning`, `danger` | A 50 background with the 700 text of the same hue |
 | `danger-900` as a background | Tampered only |
-| `charcoal`, `paper`, `paper-2`, `line`, `brass`, `brass-deep`, `brass-light`, `brass-dark`, `parchment` | Public marketing pages. Small text is `brass-light` on charcoal and `brass-dark` on parchment or white; `brass-deep` is for large numerals on parchment; plain `brass` is for lines only |
+| `charcoal`, `paper`, `paper-2`, `line`, `brass`, `brass-deep`, `brass-light`, `brass-dark` | Every page. Rules are `line` (1 px) and `charcoal` (2 px). Small labels are `brass-dark` on paper and `brass-light` on charcoal; `brass-deep` is for the italic word of a title; plain `brass` is for lines only. `paper-2` is the table a certificate lies on |
 | `sidebar-*` | The charcoal sidebar, rail and phone drawer: `bg-sidebar`, `text-sidebar-text`, `bg-sidebar-active`... Nothing else |
 
-Type utilities carry size, line height and weight: `text-display`, `text-page`, `text-h1`, `text-h2`, `text-h3`, `text-body`, `text-body-sm`, `text-caption`, `text-code`. Add `font-serif` to display, page, h1, h2 and card titles, and `font-mono` to IDs and addresses.
+Type utilities carry size, line height and weight: `text-title` (64 px page titles), `text-figure` (56 px key figures), `text-h1`, `text-h2`, `text-h3`, `text-body`, `text-body-sm`, `text-caption`, `text-code`. Dialog titles are `font-serif text-h2`; IDs, addresses and times in lists are `font-mono`.
+
+Direction D type: `display-heavy` (titles, figures, names of things in a list), `display-accent` (the one italic word, always through `<Accent>`), `mono-label` (section labels, column headings, field names; add `text-brass-dark`). Their fonts come with `displayFonts`, which `AppShell` puts on every signed-in page.
+
+Motion in the app is three utilities, all on load, all off under `prefers-reduced-motion`: `title-line`, `row-in` (with `--row`, the place in the list) and `count-up` (with `--to`). There is no scroll motion in the app.
 
 Utilities made for this system: `text-link` (a link in text), `eyebrow` (small uppercase label), `checkerboard` (shows transparency), `on-charcoal` (put it on any charcoal container: every focus ring inside becomes brass, because the dark one cannot be seen there; a white box inside it takes `[--focus:var(--brand-600)]`), `eyebrow-public` and `public-column` (the wide-set label and the content width of the public pages).
 
@@ -40,21 +44,26 @@ In `src/components/ui/`, one family per file, all at module scope.
 | Component | Use it for |
 | --- | --- |
 | `Button`, `ButtonLink`, `IconButton` | An action; a link that looks like one; an icon with a required `label`. One primary per area. `onCharcoal`, `onCharcoalOutline` and the size `xl` are for public pages |
-| `Field` with `Input`, `Textarea`, `Select`, `PasswordInput`; `SearchInput`; `Switch` | Every form row. `Field` connects label, hint and error |
+| `Field` with `Input`, `Textarea`, `Select`, `PasswordInput`; `SearchInput`; `Switch`; `Checkbox` | Every form row. `Field` connects label, hint and error |
+| `FilterChips` | One choice out of a few, always visible, with counts |
+| `ImageStage`, `FileButton`, `ChosenImage` | An image on a checkerboard, choosing a file, and the chosen image before it is saved |
 | `ErrorSummary` | On top of a long form: how many problems there are, each leading to its field |
 | `StatusPill` | Every status. The sets are in one table in the file; add a status there, never inline. `label` words a status for one audience |
 | `Alert` | A message on the page, announced according to its tone |
-| `Card`, `CardHeader`, `PageHeader`, `StatCard`, `KeyValueList` | Page structure. Every signed-in page starts with `PageHeader` |
-| `DataTable`, `Pagination` | Lists. The table becomes cards below 768 px |
+| `PageHeader`, `Accent` | The top of every signed-in page: two lines, one `<Accent>`. The label "[ 01 ] Overview" comes from the sidebar by itself, so a page never writes its own number |
+| `Block`, `BlockHeader` | A part of a page, opened by a 2 px charcoal rule. No box and no side padding |
+| `Figures`, `Figure` | Key figures side by side. Pass the number, not text: whole numbers below 1,000 count up |
+| `AttentionRow` | A row of "what needs you": one word, what it is about, one action |
+| `KeyValueList`, `Aside` | Label and value as ruled rows; a remark beside the work |
+| `DataTable`, `Pagination` | Lists as ruled rows. The table becomes a ruled list below 768 px. `rowTone="danger"` sets a row apart |
 | `Dialog`, `Drawer`, `ConfirmDialog` | A short task; a form that belongs to the list behind it; a destructive action |
 | `ExplainPopover`, `Tooltip` | An explanation; the name of an icon |
 | `CopyButton`, `ShortId`, `SecretReveal` | Copying; a shortened ID; a one-time password |
 | `Skeleton`, `EmptyState`, `ErrorState`, `Stepper` | The states of a list; a flow with several confirmations |
-| `SidebarNav`, `IdentityCard` | The navigation on charcoal, in its three forms (`expanded`, `rail`, `touch`). Used by `AppShell` |
+| `SidebarNav`, `IdentityCard` | The navigation on charcoal, in its three forms (`expanded` with numbers, `rail` with icons, `touch`). The numbers are drawn, not text: they are not part of a link's name. Used by `AppShell` |
 | `Logo` | The only way to show the logo. `tone="reversed"` on charcoal |
-| Later | Checkbox, Radio, Segmented control, Slider, ColorField, FilterBar, DateRangeFilter, Tabs, Accordion, Dropdown menu, Toast, ImagePicker |
 
-Product components built on them: `AppShell` (with `SessionCheck`), `NotificationBell`, `VerificationResult` and `VerificationRequestError`, `WalletStatusCard`, `ChangePasswordForm`, `QrScannerDialog`, `NotificationsPage`, `CorrectionStageBadge`, `CorrectionRequestDialog`, `StudentCertificatePills`, `VerdictPill` (a stored result in plain words), `VerificationChecking`, `QrPhotoButton`, and `VerifiedCertificate` (the drawn certificate with its stamp and "Enlarge"; always lazy, inside an `ErrorBoundary`).
+Product components built on them: `AppShell` (with `SessionCheck`), `NotificationBell`, `VerificationResult` and `VerificationRequestError`, `WalletStatusRow` and `IssuingSetup`, `IssuedCertificates`, `OnChainProgressDialog` and `RevokeDialog`, `ChangePasswordForm`, `QrScannerDialog`, `NotificationsPage`, `CorrectionStageBadge`, `CorrectionRequestDialog`, `StudentCertificatePills`, `VerdictPill` (a stored result in plain words), `VerificationChecking`, `QrPhotoButton`, and `VerifiedCertificate` (the drawn certificate with its stamp and "Enlarge"; always lazy, inside an `ErrorBoundary`). The template editor has its own dense controls in `components/templates/EditorControls.tsx` (slider with a number, colour with hex, segmented choice, font list): a test drives each of them.
 
 ### Public pages (`src/components/public/`)
 
@@ -63,7 +72,7 @@ Product components built on them: `AppShell` (with `SessionCheck`), `Notificatio
 | `PublicHeader`, `PublicFooter`, `Guilloche` | The charcoal marketing pages: Home and Verify entry |
 | `PublicFrame` | The calm white frame of an address that does not exist |
 | `PublicVerdict`, `CheckedStrip` | The public verification result. The employer's page and the bulk dialog use `VerificationResult` |
-| `display.module.css`, `displayFonts` | The heavy headlines, the italic word, the labels and all motion of Home and the result. Nothing else may use them |
+| `display.module.css`, `displayFonts` | The headlines, labels and all motion of Home and the public result. Signed-in pages use the same three fonts through the utilities above, never this file |
 | `AuthFrame`, `RegisterFrame` | Signing in; registering |
 | `QrScanButton` | Any public button that scans. It loads the scanner when pressed and opens the result |
 | `HeroIdForm`, `VerifyEntryForm`, `PublicVerifyForm` | The certificate ID field on Home, on Verify entry, and on a result without a verdict. All three use `useCertificateIdForm` |
@@ -71,8 +80,10 @@ Product components built on them: `AppShell` (with `SessionCheck`), `Notificatio
 
 ## Patterns
 
-- **A list page**: `PageHeader`, then one `Card` with a search row, `DataTable` and `Pagination`. Loading shows skeleton rows, empty says why and offers the next step, an error offers "Try again".
+- **A list page**: `PageHeader`, then one `Block` with a filter row, `DataTable` and `Pagination`. Loading shows skeleton rows, empty says why and offers the next step, an error offers "Try again".
 - **A form**: `noValidate`, an error under each field written as an instruction ("Enter the programme."), focus on the first field with a problem, server messages mapped to their field, anything else in an `Alert` on top.
+- **White boxes** are for certificates, alerts, dialogs, and the one "specification" box beside a page (1.5 px charcoal border). Everything else sits on the paper.
+- **Square corners** (`rounded-none!`) are for the main action of a page or a row. Buttons in forms, filters and dialogs keep their small radius.
 - **A destructive action**: `ConfirmDialog` with what will happen and what will not. The way out names what stays ("Keep certificate").
 - **A one-time password**: `SecretReveal`, never a toast, a URL or storage.
 - **A certificate ID from a person**: `normaliseCertificateUid()` first, then `validateCertificateUid()`. The server compares IDs exactly, and they are lower case. Put `certificateIdInput` on the field, so phones do not correct or capitalise it.
@@ -88,7 +99,8 @@ Product components built on them: `AppShell` (with `SessionCheck`), `Notificatio
 | Load the certificate renderer, the scanner and the editor with `next/dynamic` | Import them statically in a public page |
 | Keep public artwork and text in server components | Import `Logo` or `Guilloche` in a client component of a public page |
 | Name a button's action in its label | Put a reason only in a tooltip |
-| Use `border`, `shadow-sm` at most on cards | Use `backdrop-blur`, `filter` or blend modes on large areas |
+| Separate things with rules and space | Put a list or a form into a white card |
+| Use `border`, `shadow-sm` at most | Use `backdrop-blur`, `filter` or blend modes on large areas |
 
 ## Accessibility rules
 

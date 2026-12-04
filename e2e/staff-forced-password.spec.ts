@@ -170,7 +170,7 @@ test.describe("staff workspace", () => {
     const topBar = page.getByRole("banner");
     await expect(topBar.getByRole("link", { name: "My account" })).toHaveAttribute("href", "/staff/account");
     await expect(page.getByRole("button", { name: /notifications/i })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Students", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "1 student. Keep them right.", level: 1 })).toBeVisible();
     await expect(page.getByText("Ada Lovelace")).toBeVisible();
     // Nothing on the page leads to other institution areas.
     expect(await page.locator("main a[href^='/institution'], main a[href*='certificate']").count()).toBe(0);
@@ -326,8 +326,8 @@ test.describe("the owner's Staff page", () => {
     const box = page.getByTestId("staff-temporary-password");
     await expect(box).toContainText("TempStaffPass_abcdefghijklmnopqr");
     await expect(box).toContainText("Share this securely. They must change it when they first sign in. It will not be shown again.");
-    await box.getByRole("button", { name: "Copy" }).click();
-    await expect(box.getByRole("button", { name: "Copied" })).toBeVisible();
+    await box.getByRole("button", { name: "Copy temporary password" }).click();
+    await expect(box.getByRole("button", { name: "Copied temporary password" })).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("TempStaffPass_abcdefghijklmnopqr");
     expect(callsTo(state, "POST", "/api/institutions/me/staff")[0].body).toEqual({ fullName: "Mary Jackson", position: "Registrar assistant", email: "mary@example.test" });
 
@@ -337,7 +337,7 @@ test.describe("the owner's Staff page", () => {
     await expect(card.getByTestId("staff-temporary-badge")).toHaveText("Has not changed the temporary password yet");
     await expect(page.getByTestId("add-staff-form")).toHaveCount(0);
 
-    await box.getByRole("button", { name: "I have saved it" }).click();
+    await box.getByRole("button", { name: "I have copied it" }).click();
     await expect(box).toHaveCount(0);
     await page.reload();
     await expect(page.getByTestId("staff-card")).toBeVisible();

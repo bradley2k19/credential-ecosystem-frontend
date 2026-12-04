@@ -45,7 +45,7 @@ export function Figure({ label, value, hint, tone = "default", loading = false }
 }) {
   const counts = typeof value === "number" && Number.isInteger(value) && value > 0 && value < 1000;
   return (
-    <div aria-busy={loading || undefined} className="min-w-0 border-line max-lg:odd:border-r max-lg:odd:pr-4 max-lg:even:pl-4 lg:px-6 lg:first:pl-0 lg:last:pr-0 lg:not-last:border-r">
+    <div aria-busy={loading || undefined} className="min-w-0 border-line max-lg:odd:not-last:border-r max-lg:odd:pr-4 max-lg:even:pl-4 lg:px-6 lg:first:pl-0 lg:last:pr-0 lg:not-last:border-r">
       <p className="mono-label text-brass-dark">{label}</p>
       {loading ? (
         <span aria-hidden="true" className="my-2.5 block h-9 w-24 animate-pulse rounded-sm bg-neutral-100" />
@@ -64,7 +64,7 @@ export function KeyValueList({ items, className, size = "md" }: { items: { label
   return (
     <dl className={clsx("border-b border-line", className)}>
       {items.map((item) => (
-        <div className={clsx("grid gap-x-4 gap-y-0.5 border-t border-line", size === "sm" ? "grid-cols-[7rem_minmax(0,1fr)] py-2.5" : "py-3 sm:grid-cols-[9.5rem_minmax(0,1fr)]")} key={item.label}>
+        <div className={clsx("grid gap-x-4 gap-y-0.5 border-t border-line", size === "sm" ? "grid-cols-[8.75rem_minmax(0,1fr)] py-2.5" : "py-3 sm:grid-cols-[9.5rem_minmax(0,1fr)]")} key={item.label}>
           <dt className="mono-label pt-1 text-brass-dark">{item.label}</dt>
           <dd className={clsx("wrap-anywhere", item.mono ? "font-mono text-[15px]/6" : size === "sm" ? "text-[15px]/6 font-semibold" : "text-[17px]/6 font-semibold")}>{item.value}</dd>
         </div>

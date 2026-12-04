@@ -5,7 +5,7 @@ const tones = { danger: "text-danger-700", warning: "text-warning-700", good: "t
 
 /** A row of "what needs you": one word on the left, what it is about, and the one action on the right. Put it in an `<ol>`. */
 export function AttentionRow({ tag, tone = "warning", title, children, action, row = 0, className, ...data }: {
-  /** The word that says what to do: "Retry", "Reply", "Switch". */
+  /** The word that says what to do ("Retry", "Reply", "Switch"), or a status pill. */
   tag: ReactNode;
   tone?: keyof typeof tones;
   title: ReactNode;
@@ -18,7 +18,7 @@ export function AttentionRow({ tag, tone = "warning", title, children, action, r
 }) {
   return (
     <li className={clsx("row-in grid items-start gap-x-6 gap-y-3 border-t border-line py-5 md:grid-cols-[110px_minmax(0,1fr)_auto]", className)} style={{ "--row": row } as CSSProperties} {...data}>
-      <p className={clsx("mono-label md:pt-1.5", tones[tone])}>{tag}</p>
+      {typeof tag === "string" ? <p className={clsx("mono-label md:pt-1.5", tones[tone])}>{tag}</p> : <div className="md:pt-0.5">{tag}</div>}
       <div className="min-w-0">
         <h2 className="text-[20px]/7 font-semibold wrap-anywhere">{title}</h2>
         {children && <div className="mt-0.5 max-w-[640px] text-body wrap-anywhere text-neutral-700">{children}</div>}

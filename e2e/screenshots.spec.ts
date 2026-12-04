@@ -171,10 +171,30 @@ const shots: Shot[] = [
   { name: "institution/students-empty", url: "/institution/students", role: "institution", state: { students: [] } },
   { name: "institution/students-error", url: "/institution/students", role: "institution", state: { fail: ["/api/institutions/students"] } },
   { name: "institution/students-loading", url: "/institution/students", role: "institution", state: { hang: ["/api/institutions/students"] } },
-  { name: "institution/certificates", url: "/institution/certificates", role: "institution" },
-  { name: "institution/templates", url: "/institution/templates", role: "institution" },
+  { name: "institution/certificates", url: "/institution/certificates", role: "institution", key: true },
+  {
+    name: "institution/certificates-revoke", url: "/institution/certificates", role: "institution", windowOnly: true,
+    before: async (page) => {
+      await page.locator("[data-certificate-row=cert-1]").getByRole("button", { name: /^Revoke/ }).click();
+      await page.getByLabel("Reason for revocation").fill("Issued with the wrong programme name.");
+    },
+  },
+  {
+    name: "institution/certificates-not-recorded", url: "/institution/certificates", role: "institution", wallet: {}, windowOnly: true,
+    before: async (page) => {
+      await page.locator("[data-certificate-row]").getByRole("button", { name: /^Retry on-chain step/ }).first().click();
+      await page.getByTestId("on-chain-progress").getByRole("alert").waitFor();
+    },
+  },
+  { name: "institution/templates", url: "/institution/templates", role: "institution", key: true },
   { name: "institution/template-editor", url: "/institution/templates/new?starter=classic", role: "institution" },
-  { name: "institution/corrections", url: "/institution/corrections", role: "institution" },
+  {
+    name: "institution/corrections", url: "/institution/corrections", role: "institution", key: true,
+    before: async (page) => {
+      await page.locator("[data-correction-row]").first().getByRole("button", { name: /^Open/ }).click();
+      await page.getByTestId("correction-detail").locator("[data-certificate-page]").waitFor();
+    },
+  },
   { name: "institution/verifications", url: "/institution/verifications", role: "institution" },
   { name: "institution/reports", url: "/institution/reports", role: "institution" },
   { name: "institution/profile", url: "/institution/profile", role: "institution" },
@@ -198,8 +218,12 @@ const shots: Shot[] = [
   { name: "staff/account", url: "/staff/account", role: "institution_staff" },
 
   // Administrator.
-  { name: "admin/overview", url: "/admin/dashboard", role: "admin" },
-  { name: "admin/institutions", url: "/admin/institutions", role: "admin" },
+  { name: "admin/overview", url: "/admin/dashboard", role: "admin", key: true },
+  { name: "admin/institutions", url: "/admin/institutions", role: "admin", key: true },
+  {
+    name: "admin/institutions-verify", url: "/admin/institutions", role: "admin", windowOnly: true,
+    before: async (page) => { await page.locator("[data-institution-row=inst-3]").getByRole("button", { name: /^Verify/ }).click(); },
+  },
   { name: "admin/audit-log", url: "/admin/audit-log", role: "admin" },
 ];
 

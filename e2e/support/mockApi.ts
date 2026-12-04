@@ -207,6 +207,7 @@ export function mockState(overrides: Partial<ReturnType<typeof defaults>> = {}) 
 function defaults() {
   return {
     students: Array.from({ length: 46 }, (_, index) => student(index)) as Json[],
+    institutions: institutions.map((item) => ({ ...item })) as Json[],
     profile: {
       id: "inst-1", name: "Example University", registrationNumber: "MQA-2019-0412", address: "Réduit, Moka, Mauritius", contactEmail: "registry@example.test",
       brandColor: SEAL_COLOUR, walletAddress: WALLET as string | null, isVerified: true, logoUrl: null as string | null, sealUrl: null as string | null, signatoryCount: 1,
@@ -370,7 +371,18 @@ export async function installMockApi(page: Page, state: MockState) {
       if (method === "PUT") Object.assign(found, body);
       return reply(found);
     }
-    if (path === "/api/institutions/certificates") return paged("certificates", state.certificates);
+    if (path === "/api/institutions/certificates") {
+      if (method === "GET") return paged("certificates", state.certificates);
+      const holder = state.students.find((item) => item.id === body.studentId)!;
+      const created = { ...state.certificates[0], ...body, id: "cert-new", certificateUid: "0c9d8e7f-1a2b-4c3d-8e4f-5a6b7c8d9e0f", certificateHash: `0x${"ab".repeat(32)}`, classification: body.classification ?? null, graduationDate: body.graduationDate ?? null, status: "ACTIVE", student: { fullName: holder.fullName, studentNumber: holder.studentNumber }, onChain: { issue: null, revoke: null } } as Json;
+      state.certificates = [created, ...state.certificates];
+      return reply(created, 201);
+    }
+    if (method === "PATCH" && (match = path.match(/^\/api\/institutions\/certificates\/([^/]+)\/revoke$/))) {
+      const revoked = { ...state.certificates.find((item) => item.id === match![1])!, status: "REVOKED", revokedReason: body.revokedReason };
+      state.certificates = state.certificates.map((item) => (item.id === revoked.id ? revoked : item));
+      return reply(revoked);
+    }
     if ((match = path.match(/^\/api\/institutions\/certificates\/([^/]+)$/))) {
       const found = state.certificates.find((item) => item.id === match![1]);
       return found ? reply(found) : reply({ error: "Certificate not found" }, 404);
@@ -380,7 +392,7 @@ export async function installMockApi(page: Page, state: MockState) {
       return paged("correctionRequests", state.corrections.filter((item) => !status || item.status === status), { pendingCount: state.corrections.filter((item) => item.status === "PENDING").length });
     }
     if ((match = path.match(/^\/api\/institutions\/correction-requests\/([^/]+)$/))) return reply(state.corrections.find((item) => item.id === match![1]) ?? state.corrections[0]);
-    if (path === "/api/institutions/verifications") return paged("verifications", verifications);
+    if (path === "/api/institutions/verifications") return paged("verifications", verifications.filter((item) => !query.get("result") || item.result === query.get("result")));
     if (path === "/api/institutions/reports/summary") {
       return reply({
         certificates: { total: 1284, active: 1262, revoked: 22, issueConfirmed: 1271, issuePending: 11, issueMissingOrFailed: 2 },
@@ -415,8 +427,22 @@ export async function installMockApi(page: Page, state: MockState) {
 
     // ----- Administrator -----
     if (path === "/api/admin/overview") return reply({ institutions: { total: 14, verified: 12, awaitingVerification: 2 }, students: { total: 3812 }, certificates: { total: 5230, active: 5161, revoked: 69 }, verifications: { total: 18240 } });
-    if (path === "/api/admin/institutions") return paged("institutions", institutions);
-    if (path === "/api/admin/audit-logs") return paged("auditLogs", auditLogs);
+    if (path === "/api/admin/institutions") {
+      const verified = query.get("verified");
+      const search = query.get("search")?.toLowerCase();
+      return paged("institutions", state.institutions.filter((item) => (!verified || String(item.isVerified) === verified) && (!search || `${item.name} ${item.registrationNumber}`.toLowerCase().includes(search))));
+    }
+    if (method === "PATCH" && (match = path.match(/^\/api\/admin\/institutions\/([^/]+)\/verification$/))) {
+      const found = state.institutions.find((item) => item.id === match![1])!;
+      found.isVerified = body.isVerified;
+      return reply(found);
+    }
+    if (method === "POST" && (match = path.match(/^\/api\/admin\/institutions\/([^/]+)\/(grant|revoke)-issuer$/))) {
+      const found = state.institutions.find((item) => item.id === match![1])!;
+      found.isIssuer = match[2] === "grant";
+      return reply({ institutionId: found.id, walletAddress: found.walletAddress, transactionHash: confirmedTx.txHash, status: "CONFIRMED", blockNumber: 1 });
+    }
+    if (path === "/api/admin/audit-logs") return paged("auditLogs", auditLogs.filter((item) => !query.get("action") || item.action === query.get("action")));
 
     return reply({ error: `Not mocked: ${method} ${path}` }, 404);
   });
