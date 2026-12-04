@@ -59,11 +59,11 @@ function InstitutionShell({ email, children }: { email: string; children: ReactN
       email={email}
       homeHref="/institution/dashboard"
       identity={{
+        tag: "Issuing as",
         name: profile?.name ?? "Your institution",
         detail: !profile ? "Institution" : profile.isVerified ? "Verified institution" : "Awaiting verification",
         detailTone: profile?.isVerified ? "success" : "default",
         logoPath: profile?.logoUrl,
-        colour: profile?.brandColor,
       }}
       items={institutionNavigation(pending, unread)}
       navigationLabel="Institution navigation"

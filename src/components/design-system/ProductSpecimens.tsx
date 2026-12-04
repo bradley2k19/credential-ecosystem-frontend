@@ -4,7 +4,8 @@ import { Bell, FileCheck, LayoutDashboard, PenLine, UsersRound } from "lucide-re
 import { Specimen } from "@/components/design-system/Foundations";
 import { Logo } from "@/components/ui/Logo";
 import { IdentityCard, SidebarNav, type ShellIdentity, type ShellNavItem } from "@/components/ui/SidebarNav";
-import { WalletStatusCard, WalletStatusSkeleton, type WalletState } from "@/components/WalletStatusCard";
+import { AttentionRowSkeleton } from "@/components/ui/AttentionRow";
+import { IssuingSetup, WalletStatusRow, type WalletState } from "@/components/WalletStatusCard";
 import { VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
 import type { CertificateVerificationResult, VerificationRender } from "@/lib/api";
 import type { RenderSnapshot } from "@/lib/certificateDesign";
@@ -24,13 +25,14 @@ const walletStates: { state: WalletState; connected: string; linked: string; app
 
 export function WalletSpecimens() {
   return (
-    <Specimen id="wallet" note="Seven states, each with one way forward, and a skeleton. Plain words in titles: “public record”, not “on-chain mint”." title="Wallet and issuing authority">
-      <div className="flex flex-col gap-4">
+    <Specimen id="wallet" note="Seven states, each one row with one way forward, a skeleton, and the set-up list. Plain words in titles: “public record”, not “on-chain mint”." title="Wallet and issuing authority">
+      <ol className="border-b border-line">
         {walletStates.map((item) => (
-          <WalletStatusCard approved={item.approved} connectedAddress={item.connected} institutionName="Example University" key={item.state} linkedAddress={item.linked} networkName="Ethereum" onCertificateNetwork={item.onNetwork} state={item.state} />
+          <WalletStatusRow approved={item.approved} connectedAddress={item.connected} institutionName="Example University" key={item.state} linkedAddress={item.linked} networkName="Ethereum" onCertificateNetwork={item.onNetwork} state={item.state} />
         ))}
-        <WalletStatusSkeleton />
-      </div>
+        <AttentionRowSkeleton />
+      </ol>
+      <div className="mt-6 max-w-md"><IssuingSetup approved linkedAddress={LINKED} networkName="Ethereum" onCertificateNetwork={false} /></div>
     </Specimen>
   );
 }
@@ -43,9 +45,9 @@ const navigation: ShellNavItem[] = [
   { group: "Settings", label: "Notifications", href: "#notifications", icon: Bell, badge: 2, badgeLabel: "unread" },
 ];
 const identities: ShellIdentity[] = [
-  { name: "Example University", detail: "Verified institution", detailTone: "success", colour: "#7A1F3D" },
-  { name: "Northern College of Arts", detail: "Awaiting verification" },
-  { name: "Platform administrator", detail: "Testamur", platform: true },
+  { tag: "Issuing as", name: "Example University", detail: "Verified institution", detailTone: "success" },
+  { tag: "Issuing as", name: "Northern College of Arts", detail: "Awaiting verification" },
+  { tag: "Platform", name: "Administrator", detail: "Testamur" },
 ];
 
 export function NavigationSpecimen() {

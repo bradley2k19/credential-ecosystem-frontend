@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Alert } from "@/components/ui/Alert";
-import { Card } from "@/components/ui/Card";
-import { ErrorState } from "@/components/ui/states";
-import { WalletStatusCard, WalletStatusSkeleton, type WalletState } from "@/components/WalletStatusCard";
+import type { WalletState, WalletStatusProps } from "@/components/WalletStatusCard";
 import { useInstitutionProfile } from "@/context/InstitutionProfileContext";
 import { getInstitutionIssuerStatus, linkInstitutionWallet, type IssuerStatus } from "@/lib/api";
 import { connectWallet, hasInjectedWallet, isSameAddress, subscribeToAccountsChanged, WalletError } from "@/lib/wallet";
@@ -17,7 +14,7 @@ function userMessage(error: unknown) {
 }
 
 /** The institution's wallet: connecting it, linking it to the account, its network, and whether it may issue. */
-export function InstitutionWalletPanel() {
+export function useInstitutionWallet() {
   const { profile } = useInstitutionProfile();
   const [connectedAddress, setConnectedAddress] = useState("");
   const [chainId, setChainId] = useState<number | null>(null);
@@ -89,17 +86,8 @@ export function InstitutionWalletPanel() {
     return "Wallet linked to your institution.";
   });
 
-  if (isLoading) return <WalletStatusSkeleton />;
-  if (!status) {
-    return (
-      <Card aria-label="Wallet and issuing authority" className="p-4 md:p-6">
-        <ErrorState onRetry={() => { setIsLoading(true); void refreshStatus(); }} title="We could not read your issuing authority">{statusError}</ErrorState>
-      </Card>
-    );
-  }
-
-  const linkedAddress = status.walletAddress ?? "";
-  const approved = status.isIssuer === true;
+  const linkedAddress = status?.walletAddress ?? "";
+  const approved = status?.isIssuer === true;
   const state: WalletState = !hasInjectedWallet() ? "no_extension"
     : !connectedAddress ? "not_connected"
     : !linkedAddress ? "not_linked"
@@ -108,26 +96,27 @@ export function InstitutionWalletPanel() {
     : !isCertificateNetwork(chainId) ? "wrong_network"
     : "ready";
 
-  return (
-    <WalletStatusCard
-      approved={approved}
-      busy={isBusy}
-      connectedAddress={connectedAddress}
-      institutionName={profile?.name ?? "your institution"}
-      linkedAddress={linkedAddress}
-      networkName={networkName(chainId)}
-      onCertificateNetwork={connectedAddress ? isCertificateNetwork(chainId) : null}
-      onConnect={() => void connect(linkedAddress ? "Wallet connected." : "Wallet connected. Link it to your institution to continue.")}
-      onLink={() => void link()}
-      onSwitchNetwork={() => void connect("You are on Polygon Amoy.")}
-      state={state}
-    >
-      {(message || error) && (
-        <>
-          {error && <Alert tone="danger">{error}</Alert>}
-          {message && <Alert tone="success">{message}</Alert>}
-        </>
-      )}
-    </WalletStatusCard>
-  );
+  const props: WalletStatusProps = {
+    approved,
+    busy: isBusy,
+    connectedAddress,
+    institutionName: profile?.name ?? "your institution",
+    linkedAddress,
+    networkName: networkName(chainId),
+    onCertificateNetwork: connectedAddress ? isCertificateNetwork(chainId) : null,
+    onConnect: () => void connect(linkedAddress ? "Wallet connected." : "Wallet connected. Link it to your institution to continue."),
+    onLink: () => void link(),
+    onSwitchNetwork: () => void connect("You are on Polygon Amoy."),
+    state,
+  };
+  return {
+    isLoading,
+    /** Null while loading, and when the issuing authority could not be read. */
+    wallet: !isLoading && status ? props : null,
+    statusError,
+    retry: () => { setIsLoading(true); void refreshStatus(); },
+    /** The outcome of the last wallet action. */
+    message,
+    error,
+  };
 }

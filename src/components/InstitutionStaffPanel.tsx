@@ -1,8 +1,17 @@
 "use client";
 
-import { Check, Copy, KeyRound, Pencil, Power, UserPlus } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
-import { Modal } from "@/components/Modal";
+import { KeyRound, Pencil, Power } from "lucide-react";
+import { useEffect, useId, useState, type CSSProperties, type FormEvent } from "react";
+import { Alert } from "@/components/ui/Alert";
+import { Block, BlockHeader } from "@/components/ui/Block";
+import { Button } from "@/components/ui/Button";
+import { ConfirmDialog, Dialog } from "@/components/ui/Dialog";
+import { Field, Input } from "@/components/ui/Field";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { Pagination } from "@/components/ui/Pagination";
+import { SecretReveal } from "@/components/ui/SecretReveal";
+import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
+import { StatusPill } from "@/components/ui/StatusPill";
 import {
   createInstitutionStaff,
   getInstitutionActivity,
@@ -12,7 +21,7 @@ import {
   type InstitutionActivityResponse,
   type InstitutionStaffMember,
 } from "@/lib/api";
-import { formatDateTime } from "@/lib/verification";
+import { formatMomentShort } from "@/lib/format";
 
 const ACTIVITY_PAGE_SIZE = 10;
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -27,6 +36,7 @@ export function InstitutionStaffPanel() {
   const [staff, setStaff] = useState<InstitutionStaffMember | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const [temporaryPassword, setTemporaryPassword] = useState<{ password: string; reason: "created" | "reset" } | null>(null);
   const [confirming, setConfirming] = useState<Confirmation | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -40,7 +50,7 @@ export function InstitutionStaffPanel() {
       .catch((error: unknown) => { if (active) setLoadError(error instanceof Error ? error.message : "The staff member could not be loaded."); })
       .finally(() => { if (active) setIsLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
 
   /** After any change: the new details, and the activity list from its first page. */
   function applyChange(next: InstitutionStaffMember) {
@@ -52,39 +62,50 @@ export function InstitutionStaffPanel() {
   const hasActiveStaff = staff?.isActive === true;
 
   return (
-    <section>
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Institution workspace</p>
-      <h1 className="mt-2 text-3xl font-semibold text-slate-950">Staff</h1>
-      <p className="mt-2 text-slate-600">Your institution can have one staff member at a time, who helps you manage students.</p>
+    <div className="flex flex-col gap-9">
+      <PageHeader description="Your institution can have one staff account at a time. It helps you with your students, and does nothing else." lines={["One colleague,", <Accent key="accent">students only.</Accent>]} />
 
-      <div className="mt-6 rounded-md border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950" data-testid="staff-permissions">
-        <p className="font-semibold">What a staff member can do</p>
-        <p className="mt-1">Add, view and edit students.</p>
-        <p className="mt-3 font-semibold">What they cannot do</p>
-        <p className="mt-1">Issue or revoke certificates, or manage templates, branding, corrections, reports or staff.</p>
+      {temporaryPassword && staff && (
+        <SecretReveal
+          email={staff.email}
+          key={temporaryPassword.password}
+          onDismiss={() => setTemporaryPassword(null)}
+          password={temporaryPassword.password}
+          testId="staff-temporary-password"
+          title={temporaryPassword.reason === "created" ? `${staff.fullName} was added. Here are their sign-in details.` : `The password of ${staff.fullName} was reset. Here are their new sign-in details.`}
+        />
+      )}
+
+      <div className="grid items-start gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-9">
+          {loadError ? (
+            <ErrorState onRetry={() => { setLoadError(""); setIsLoading(true); setAttempt((current) => current + 1); }} title="The staff account could not be loaded">{loadError}</ErrorState>
+          ) : isLoading ? (
+            <Block aria-busy="true" className="flex flex-col gap-4 pt-5"><p className="sr-only" role="status">Loading the staff account</p><Skeleton className="h-3 w-24" /><Skeleton className="h-9 w-64" /><Skeleton className="h-4 w-48" /></Block>
+          ) : (
+            <>
+              {staff && <StaffCard onConfirm={setConfirming} onEdit={() => setIsEditing(true)} staff={staff} />}
+              {!hasActiveStaff && (
+                <AddStaffForm
+                  onCreated={(created, password) => {
+                    applyChange(created);
+                    setTemporaryPassword({ password, reason: "created" });
+                  }}
+                />
+              )}
+            </>
+          )}
+          <ActivityList key={activityVersion} onPageChange={setActivityPage} page={activityPage} />
+        </div>
+
+        <section aria-labelledby="permissions-title" className="border-[1.5px] border-charcoal bg-white p-5 md:p-[22px]" data-testid="staff-permissions">
+          <h2 className="mono-label text-brass-dark" id="permissions-title">What a staff member can do</h2>
+          <p className="mt-2 text-body font-semibold">Add, view and edit students.</p>
+          <p className="mt-1 text-[15px]/[23px] text-neutral-700">And change their own password.</p>
+          <h3 className="mono-label mt-5 border-t border-neutral-100 pt-4 text-brass-dark">What they cannot do</h3>
+          <p className="mt-2 text-[15px]/[23px] text-neutral-700">Issue or revoke certificates, or manage templates, branding, corrections, reports or staff.</p>
+        </section>
       </div>
-
-      {temporaryPassword && <TemporaryPasswordBox onDismiss={() => setTemporaryPassword(null)} password={temporaryPassword.password} reason={temporaryPassword.reason} />}
-
-      {loadError && <p className="mt-6 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{loadError}</p>}
-      {isLoading && <p className="mt-6 text-sm text-slate-600">Loading staff...</p>}
-
-      {!isLoading && !loadError && staff && (
-        <StaffCard
-          onConfirm={setConfirming}
-          onEdit={() => setIsEditing(true)}
-          staff={staff}
-        />
-      )}
-
-      {!isLoading && !loadError && !hasActiveStaff && (
-        <AddStaffForm
-          onCreated={(created, password) => {
-            applyChange(created);
-            setTemporaryPassword({ password, reason: "created" });
-          }}
-        />
-      )}
 
       {isEditing && staff && (
         <EditStaffDialog
@@ -94,7 +115,7 @@ export function InstitutionStaffPanel() {
         />
       )}
       {confirming && staff && (
-        <ConfirmDialog
+        <ConfirmStaffDialog
           action={confirming}
           onClose={() => setConfirming(null)}
           onDone={(saved, password) => {
@@ -105,128 +126,105 @@ export function InstitutionStaffPanel() {
           staff={staff}
         />
       )}
-
-      <ActivityList key={activityVersion} onPageChange={setActivityPage} page={activityPage} />
-    </section>
-  );
-}
-
-function TemporaryPasswordBox({ password, reason, onDismiss }: { password: string; reason: "created" | "reset"; onDismiss: () => void }) {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(password);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
-  }
-  return (
-    <div className="mt-6 rounded-md border-2 border-amber-400 bg-amber-50 p-5 text-amber-950" data-testid="staff-temporary-password" role="status">
-      <p className="font-semibold">{reason === "created" ? "Staff account created. Here is their temporary password." : "Password reset. Here is the new temporary password."}</p>
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <code className="min-w-0 flex-1 break-all rounded bg-white px-3 py-2 font-mono text-lg">{password}</code>
-        <button className="inline-flex items-center justify-center gap-2 rounded-md border border-amber-500 bg-white px-3 py-2 text-sm font-semibold hover:bg-amber-100" onClick={() => void copy()} type="button">
-          {copied ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
-          {copied ? "Copied" : "Copy"}
-        </button>
-      </div>
-      <p className="mt-3 text-sm">Share this securely. They must change it when they first sign in. It will not be shown again.</p>
-      <button className="mt-3 text-sm font-semibold underline" onClick={onDismiss} type="button">I have saved it</button>
     </div>
   );
 }
 
 function StaffCard({ staff, onEdit, onConfirm }: { staff: InstitutionStaffMember; onEdit: () => void; onConfirm: (action: Confirmation) => void }) {
   return (
-    <article className="mt-6 rounded-md border border-slate-200 bg-white p-5" data-testid="staff-card">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <Block as="article" className="flex flex-col gap-5 pt-5" data-testid="staff-card">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
-          <h2 className="text-xl font-semibold text-slate-950">{staff.fullName}</h2>
-          <p className="text-slate-600">{staff.position}</p>
-          <p className="mt-1 break-all text-sm text-slate-600">{staff.email}</p>
+          <p className="mono-label text-brass-dark">{staff.position}</p>
+          <h2 className="mt-2 display-heavy text-[34px]/[1.05] wrap-anywhere">{staff.fullName}</h2>
+          <p className="mt-2 font-mono text-[15px]/6 break-all text-neutral-700">{staff.email}</p>
         </div>
-        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${staff.isActive ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}`} data-testid="staff-status">
-          {staff.isActive ? "Active" : "Inactive"}
-        </span>
+        <div className="flex flex-wrap gap-1.5">
+          <StatusPill data-testid="staff-status" set="staff" value={staff.isActive ? "active" : "inactive"} />
+          {staff.isActive && staff.mustChangePassword && <StatusPill className="whitespace-normal!" data-testid="staff-temporary-badge" set="staff" value="temporary_password" />}
+        </div>
       </div>
-      {staff.isActive && staff.mustChangePassword && (
-        <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900" data-testid="staff-temporary-badge">Has not changed the temporary password yet</p>
-      )}
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50" onClick={onEdit} type="button">
-          <Pencil aria-hidden="true" className="size-4" />
-          Edit
-        </button>
-        <button className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50" onClick={() => onConfirm(staff.isActive ? "deactivate" : "reactivate")} type="button">
-          <Power aria-hidden="true" className="size-4" />
-          {staff.isActive ? "Deactivate" : "Reactivate"}
-        </button>
-        {staff.isActive && (
-          <button className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50" onClick={() => onConfirm("reset")} type="button">
-            <KeyRound aria-hidden="true" className="size-4" />
-            Reset password
-          </button>
-        )}
+      <div className="flex flex-wrap gap-2.5 border-t border-line pt-5 max-md:*:flex-1">
+        <Button icon={<Pencil aria-hidden="true" className="size-4" />} onClick={onEdit}>Edit</Button>
+        {staff.isActive && <Button icon={<KeyRound aria-hidden="true" className="size-4" />} onClick={() => onConfirm("reset")}>Reset password</Button>}
+        <Button icon={<Power aria-hidden="true" className="size-4" />} onClick={() => onConfirm(staff.isActive ? "deactivate" : "reactivate")}>{staff.isActive ? "Deactivate" : "Reactivate"}</Button>
       </div>
-    </article>
+    </Block>
   );
 }
 
+type StaffField = "fullName" | "position" | "email";
+
 function AddStaffForm({ onCreated }: { onCreated: (staff: InstitutionStaffMember, temporaryPassword: string) => void }) {
   const [form, setForm] = useState({ fullName: "", position: "", email: "" });
-  const [error, setError] = useState("");
+  const [problem, setProblem] = useState<{ field: StaffField | null; text: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     const fullName = form.fullName.trim();
     const position = form.position.trim();
     const email = form.email.trim();
-    if (!fullName || !position || !email) return setError("Enter the full name, position and email.");
-    if (fullName.length > 100 || position.length > 100) return setError("The name and position can be at most 100 characters.");
-    if (!emailPattern.test(email)) return setError("Enter a valid email address.");
-    setError("");
+    const refuse = (field: StaffField, text: string) => {
+      setProblem({ field, text });
+      formElement.querySelector<HTMLInputElement>(`[name=${field}]`)?.focus();
+    };
+    if (!fullName) return refuse("fullName", "Enter their full name.");
+    if (fullName.length > 100) return refuse("fullName", "The name can be at most 100 characters.");
+    if (!position) return refuse("position", "Enter their position.");
+    if (position.length > 100) return refuse("position", "The position can be at most 100 characters.");
+    if (!email) return refuse("email", "Enter their email address.");
+    if (!emailPattern.test(email)) return refuse("email", "Enter a valid email address.");
+    setProblem(null);
     setIsSubmitting(true);
     try {
       const response = await createInstitutionStaff({ fullName, position, email });
       setForm({ fullName: "", position: "", email: "" });
       onCreated(response.staff, response.temporaryPassword);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "The staff member could not be added.");
+      setProblem({ field: null, text: requestError instanceof Error ? requestError.message : "The staff member could not be added." });
     } finally {
       setIsSubmitting(false);
     }
   }
 
+  const field = (name: StaffField, label: string, type = "text") => (
+    <Field error={problem?.field === name && <span role="alert">{problem.text}</span>} id={`staff-${name}`} label={label}>
+      {(control) => (
+        <Input
+          {...control}
+          autoComplete="off"
+          maxLength={name === "email" ? undefined : 100}
+          name={name}
+          onChange={(event) => {
+            setForm((current) => ({ ...current, [name]: event.target.value }));
+            if (problem?.field === name) setProblem(null);
+          }}
+          type={type}
+          value={form[name]}
+        />
+      )}
+    </Field>
+  );
   return (
-    <form className="mt-6 rounded-md border border-slate-200 p-5" data-testid="add-staff-form" noValidate onSubmit={handleSubmit}>
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-950">
-        <UserPlus aria-hidden="true" className="size-5 text-teal-700" />
-        Add staff member
-      </h2>
-      <p className="mt-1 text-sm text-slate-600">They get a temporary password, shown once, which they must change when they first sign in.</p>
-      <div className="mt-4 grid gap-4 sm:grid-cols-3">
-        <label className="block text-sm font-medium text-slate-700" htmlFor="staff-full-name">
-          Full name
-          <input className="field" id="staff-full-name" maxLength={100} onChange={(event) => setForm((current) => ({ ...current, fullName: event.target.value }))} value={form.fullName} />
-        </label>
-        <label className="block text-sm font-medium text-slate-700" htmlFor="staff-position">
-          Position
-          <input className="field" id="staff-position" maxLength={100} onChange={(event) => setForm((current) => ({ ...current, position: event.target.value }))} value={form.position} />
-        </label>
-        <label className="block text-sm font-medium text-slate-700" htmlFor="staff-email">
-          Email
-          <input className="field" id="staff-email" onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} type="email" value={form.email} />
-        </label>
-      </div>
-      {error && <p className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
-      <button className="button-primary mt-4 sm:w-auto" disabled={isSubmitting} type="submit">{isSubmitting ? "Adding..." : "Add staff member"}</button>
-    </form>
+    <Block>
+      <BlockHeader description="They get a temporary password, shown once, which they must change when they first sign in." title="Add a staff member" />
+      <form className="flex flex-col gap-4" data-testid="add-staff-form" noValidate onSubmit={handleSubmit}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {field("fullName", "Full name")}
+          {field("position", "Position")}
+          {field("email", "Email", "email")}
+        </div>
+        {problem?.field === null && <Alert tone="danger">{problem.text}</Alert>}
+        <Button className="self-start max-md:w-full" loading={isSubmitting} loadingText="Adding…" type="submit" variant="primary">Add staff member</Button>
+      </form>
+    </Block>
   );
 }
 
 function EditStaffDialog({ staff, onClose, onSaved }: { staff: InstitutionStaffMember; onClose: () => void; onSaved: (staff: InstitutionStaffMember) => void }) {
+  const formId = useId();
   const [fullName, setFullName] = useState(staff.fullName);
   const [position, setPosition] = useState(staff.position ?? "");
   const [error, setError] = useState("");
@@ -247,45 +245,54 @@ function EditStaffDialog({ staff, onClose, onSaved }: { staff: InstitutionStaffM
   }
 
   return (
-    <Modal isBusy={isSaving} onClose={onClose} testId="edit-staff-dialog" title="Edit staff member">
-      <form className="mt-4 space-y-4" noValidate onSubmit={handleSubmit}>
-        <label className="block text-sm font-medium text-slate-700" htmlFor="edit-staff-name">
-          Full name
-          <input className="field" id="edit-staff-name" maxLength={100} onChange={(event) => setFullName(event.target.value)} value={fullName} />
-        </label>
-        <label className="block text-sm font-medium text-slate-700" htmlFor="edit-staff-position">
-          Position
-          <input className="field" id="edit-staff-position" maxLength={100} onChange={(event) => setPosition(event.target.value)} value={position} />
-        </label>
-        {error && <p className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
-        <div className="flex justify-end gap-2">
-          <button className="rounded-md px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100" disabled={isSaving} onClick={onClose} type="button">Cancel</button>
-          <button className="button-primary sm:w-auto" disabled={isSaving} type="submit">{isSaving ? "Saving..." : "Save"}</button>
-        </div>
+    <Dialog
+      description={staff.email}
+      footer={(
+        <>
+          <Button disabled={isSaving} onClick={onClose}>Cancel</Button>
+          <Button form={formId} loading={isSaving} loadingText="Saving…" type="submit" variant="primary">Save</Button>
+        </>
+      )}
+      isBusy={isSaving}
+      onClose={onClose}
+      size="sm"
+      testId="edit-staff-dialog"
+      title="Edit staff member"
+    >
+      <form className="flex flex-col gap-4" id={formId} noValidate onSubmit={handleSubmit}>
+        <Field id="edit-staff-name" label="Full name">{(control) => <Input {...control} autoComplete="off" maxLength={100} onChange={(event) => setFullName(event.target.value)} value={fullName} />}</Field>
+        <Field id="edit-staff-position" label="Position">{(control) => <Input {...control} autoComplete="off" maxLength={100} onChange={(event) => setPosition(event.target.value)} value={position} />}</Field>
+        {error && <Alert tone="danger">{error}</Alert>}
       </form>
-    </Modal>
+    </Dialog>
   );
 }
 
-const confirmations: Record<Confirmation, { title: string; text: (name: string) => string; button: string }> = {
+const confirmations: Record<Confirmation, { title: string; willHappen: (name: string) => string; willNotHappen: string; button: string; working: string }> = {
   deactivate: {
-    title: "Deactivate staff member?",
-    text: (name) => `${name} will be signed out at once and can no longer sign in. You can reactivate them later, or add a different staff member.`,
+    title: "Deactivate the staff member?",
+    willHappen: (name) => `${name} will be signed out at once and can no longer sign in.`,
+    willNotHappen: "the students they added stay as they are. You can reactivate them later, or add a different staff member.",
     button: "Deactivate",
+    working: "Deactivating…",
   },
   reactivate: {
-    title: "Reactivate staff member?",
-    text: (name) => `${name} will be able to sign in again with their current password.`,
+    title: "Reactivate the staff member?",
+    willHappen: (name) => `${name} will be able to sign in again with their current password.`,
+    willNotHappen: "their password does not change.",
     button: "Reactivate",
+    working: "Reactivating…",
   },
   reset: {
-    title: "Reset password?",
-    text: (name) => `${name} gets a new temporary password, shown to you once. Their current password stops working, and they must choose a new one at their next sign-in.`,
+    title: "Reset the password?",
+    willHappen: (name) => `${name} gets a new temporary password, shown to you once. Their current password stops working, and they must choose a new one at their next sign-in.`,
+    willNotHappen: "the account and the students stay as they are.",
     button: "Reset password",
+    working: "Resetting…",
   },
 };
 
-function ConfirmDialog({ action, staff, onClose, onDone }: {
+function ConfirmStaffDialog({ action, staff, onClose, onDone }: {
   action: Confirmation;
   staff: InstitutionStaffMember;
   onClose: () => void;
@@ -313,19 +320,28 @@ function ConfirmDialog({ action, staff, onClose, onDone }: {
   }
 
   return (
-    <Modal isBusy={isWorking} onClose={onClose} testId="confirm-staff-dialog" title={copy.title}>
-      <p className="mt-3 text-sm text-slate-700">{copy.text(staff.fullName)}</p>
-      {error && <p className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
-      <div className="mt-6 flex justify-end gap-2">
-        <button className="rounded-md px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100" disabled={isWorking} onClick={onClose} type="button">Cancel</button>
-        <button className="button-primary sm:w-auto" disabled={isWorking} onClick={() => void confirm()} type="button">{isWorking ? "Working..." : copy.button}</button>
-      </div>
-    </Modal>
+    <ConfirmDialog
+      cancelLabel="Cancel"
+      confirmLabel={copy.button}
+      confirmingLabel={copy.working}
+      description={`${staff.fullName} · ${staff.email}`}
+      error={error}
+      icon={action === "reset" ? <KeyRound /> : <Power />}
+      isBusy={isWorking}
+      onClose={onClose}
+      onConfirm={() => void confirm()}
+      testId="confirm-staff-dialog"
+      title={copy.title}
+      tone={action === "deactivate" ? "danger" : "default"}
+      willHappen={copy.willHappen(staff.fullName)}
+      willNotHappen={copy.willNotHappen}
+    />
   );
 }
 
 function ActivityList({ page, onPageChange }: { page: number; onPageChange: (page: number) => void }) {
   const [loaded, setLoaded] = useState<{ page: number; response?: InstitutionActivityResponse; error?: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -333,43 +349,38 @@ function ActivityList({ page, onPageChange }: { page: number; onPageChange: (pag
       .then((response) => { if (active) setLoaded({ page, response }); })
       .catch((error: unknown) => { if (active) setLoaded({ page, error: error instanceof Error ? error.message : "Activity could not be loaded." }); });
     return () => { active = false; };
-  }, [page]);
+  }, [attempt, page]);
 
   const current = loaded?.page === page ? loaded : null;
   const items = current?.response?.activity ?? [];
   const pagination = current?.response?.pagination;
 
   return (
-    <div className="mt-10 border-t border-slate-200 pt-6" data-testid="staff-activity">
-      <h2 className="text-lg font-semibold text-slate-950">Recent activity</h2>
-      <p className="mt-1 text-sm text-slate-600">Students and staff changes made by you and your staff member.</p>
-      {!current && <p className="mt-4 text-sm text-slate-600">Loading activity...</p>}
-      {current?.error && <p className="mt-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{current.error}</p>}
-      {current?.response && items.length === 0 && <p className="mt-4 rounded-md border border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600">No activity yet.</p>}
+    <Block data-testid="staff-activity">
+      <BlockHeader description="Students and staff changes made by you and your staff member." title="Recent activity" />
+      {!current && (
+        <div className="border-b border-line" role="status">
+          <span className="sr-only">Loading the activity</span>
+          {[0, 1, 2, 3].map((row) => <div className="border-t border-line py-4" key={row}><Skeleton className="h-4 w-4/5" /></div>)}
+        </div>
+      )}
+      {current?.error && <ErrorState onRetry={() => { setLoaded(null); setAttempt((value) => value + 1); }} title="The activity could not be loaded">{current.error}</ErrorState>}
+      {current?.response && items.length === 0 && <EmptyState className="border-y border-line" drawing="inbox" title="No activity yet">Changes to students and to the staff account are listed here.</EmptyState>}
       {items.length > 0 && (
-        <ul className="mt-4 divide-y divide-slate-100 rounded-md border border-slate-200">
-          {items.map((item) => (
-            <li className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between" data-testid="activity-item" key={item.id}>
-              <div className="min-w-0 text-sm">
-                <span className="font-medium text-slate-900">{item.actor.name}</span>{" "}
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${item.actor.role === "owner" ? "bg-teal-100 text-teal-800" : "bg-brand-100 text-brand-800"}`}>
-                  {item.actor.role === "owner" ? "Owner" : "Staff"}
-                </span>{" "}
-                <span className="text-slate-700">{item.actionLabel.charAt(0).toLowerCase() + item.actionLabel.slice(1)}</span>
-                {(item.studentName || item.staffName) && <span className="text-slate-700">: {item.studentName ?? item.staffName}</span>}
-              </div>
-              <time className="shrink-0 text-xs text-slate-500" dateTime={item.createdAt}>{formatDateTime(item.createdAt)}</time>
+        <ul className="border-b border-line">
+          {items.map((item, index) => (
+            <li className="row-in flex flex-col gap-x-5 gap-y-1 border-t border-line py-3.5 sm:flex-row sm:items-baseline sm:justify-between" data-testid="activity-item" key={item.id} style={{ "--row": index } as CSSProperties}>
+              <p className="min-w-0 text-body wrap-anywhere">
+                <span className="font-semibold">{item.actor.name}</span>{" "}
+                <span className="mono-label mx-1 text-[11px]! text-brass-dark">{item.actor.role === "owner" ? "Owner" : "Staff"}</span>{" "}
+                {item.actionLabel.charAt(0).toLowerCase() + item.actionLabel.slice(1)}{(item.studentName || item.staffName) && <>: {item.studentName ?? item.staffName}</>}
+              </p>
+              <time className="shrink-0 font-mono text-code text-neutral-600" dateTime={item.createdAt}>{formatMomentShort(item.createdAt)}</time>
             </li>
           ))}
         </ul>
       )}
-      {pagination && pagination.totalPages > 1 && (
-        <div className="mt-3 flex items-center justify-between text-sm">
-          <button className="rounded-md border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50" disabled={page <= 1} onClick={() => onPageChange(page - 1)} type="button">Previous</button>
-          <span className="text-slate-600">Page {pagination.page} of {pagination.totalPages}</span>
-          <button className="rounded-md border border-slate-300 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50" disabled={page >= pagination.totalPages} onClick={() => onPageChange(page + 1)} type="button">Next</button>
-        </div>
-      )}
-    </div>
+      {pagination && pagination.totalPages > 1 && <Pagination onPageChange={onPageChange} page={page} pageSize={ACTIVITY_PAGE_SIZE} total={pagination.total} />}
+    </Block>
   );
 }

@@ -6,7 +6,6 @@ import Link from "next/link";
 import { Fragment, useId } from "react";
 import { AssetImage } from "@/components/AssetImage";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { initialsOf } from "@/lib/format";
 
 export interface ShellNavItem {
   label: string;
@@ -26,16 +25,14 @@ export interface ShellNavItem {
 
 /** Whose workspace this is: the card at the top of the sidebar. */
 export interface ShellIdentity {
+  /** The small label above the name: "Issuing as", "Employer". */
+  tag: string;
   name: string;
-  detail: string;
+  detail?: string;
   /** The detail is good news ("Verified institution"). */
   detailTone?: "default" | "success";
-  /** API path of the organisation's logo, shown instead of its initials. */
+  /** API path of the organisation's logo. */
   logoPath?: string | null;
-  /** The organisation's own colour behind its initials. */
-  colour?: string | null;
-  /** The platform administrator's card: brass border and monogram. */
-  platform?: boolean;
 }
 
 /**
@@ -44,7 +41,10 @@ export interface ShellIdentity {
  */
 export const onCharcoalControl = "text-sidebar-icon! hover:bg-sidebar-hover! hover:text-white!";
 
-function isActive(item: ShellNavItem, pathname: string) {
+/** The number of an item in the sidebar, also used in the label of its page: "01". */
+export const navNumber = (index: number) => String(index + 1).padStart(2, "0");
+
+export function isActive(item: ShellNavItem, pathname: string) {
   return [item.href, ...(item.activeUnder ?? [])].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
@@ -60,7 +60,7 @@ function groupItems(items: ShellNavItem[]) {
 }
 
 /**
- * The navigation on charcoal: icons and labels (`expanded`), icons with tooltips (`rail`), or large rows for the phone
+ * The navigation on charcoal: numbers and labels (`expanded`), icons with tooltips (`rail`), or large rows for the phone
  * drawer (`touch`). Put it in a container with `bg-sidebar on-charcoal`.
  */
 export function SidebarNav({ items, pathname, mode, label, className, onNavigate }: {
@@ -78,9 +78,9 @@ export function SidebarNav({ items, pathname, mode, label, className, onNavigate
       {groupItems(items).map((group, index) => (
         <Fragment key={group.name ?? index}>
           {rail && index > 0 && <span aria-hidden="true" className="mx-2 my-1.5 block h-px bg-sidebar-divider" />}
-          {!rail && group.name && <p className="px-3 pt-4 pb-1.5 text-[11px]/4 font-semibold tracking-[0.08em] text-sidebar-label uppercase" id={`${id}-${group.name}`}>{group.name}</p>}
-          <ul aria-label={rail ? group.name : undefined} aria-labelledby={!rail && group.name ? `${id}-${group.name}` : undefined} className="flex flex-col gap-0.5">
-            {group.items.map((item) => <li key={item.href}><SidebarLink active={isActive(item, pathname)} item={item} mode={mode} onNavigate={onNavigate} /></li>)}
+          {!rail && group.name && <p className="mono-label px-3 pt-3.5 pb-1 text-[10px]! text-sidebar-label" id={`${id}-${group.name}`}>{group.name}</p>}
+          <ul aria-label={rail ? group.name : undefined} aria-labelledby={!rail && group.name ? `${id}-${group.name}` : undefined} className={clsx("flex flex-col", rail && "gap-0.5")}>
+            {group.items.map((item) => <li key={item.href}><SidebarLink active={isActive(item, pathname)} item={item} mode={mode} number={navNumber(items.indexOf(item))} onNavigate={onNavigate} /></li>)}
           </ul>
         </Fragment>
       ))}
@@ -88,7 +88,7 @@ export function SidebarNav({ items, pathname, mode, label, className, onNavigate
   );
 }
 
-function SidebarLink({ item, active, mode, onNavigate }: { item: ShellNavItem; active: boolean; mode: "expanded" | "rail" | "touch"; onNavigate?: () => void }) {
+function SidebarLink({ item, active, number, mode, onNavigate }: { item: ShellNavItem; active: boolean; number: string; mode: "expanded" | "rail" | "touch"; onNavigate?: () => void }) {
   const Icon = item.icon;
   const rail = mode === "rail";
   const badge = item.badge && item.badge > 0 ? (item.badge > 99 ? "99+" : String(item.badge)) : "";
@@ -101,20 +101,23 @@ function SidebarLink({ item, active, mode, onNavigate }: { item: ShellNavItem; a
       aria-label={rail ? `${item.label}${badgeText}` : undefined}
       className={clsx(
         "group flex items-center transition-colors duration-(--duration-fast)",
-        rail ? "mx-auto size-11 justify-center rounded-lg" : clsx("gap-3 rounded-md px-3", mode === "touch" ? "min-h-12 text-body" : "min-h-9 text-body-sm"),
-        active ? "bg-sidebar-active font-semibold text-white" : "text-sidebar-text hover:bg-sidebar-hover hover:text-white",
+        rail ? "mx-auto size-11 justify-center" : clsx("gap-3 px-3 text-body font-semibold", mode === "touch" ? "min-h-12" : "min-h-10"),
+        // The current page: a brass bar on its left edge.
+        active ? "bg-sidebar-active text-on-charcoal shadow-[inset_3px_0_0_var(--brass-light)]" : "text-sidebar-text hover:bg-sidebar-hover hover:text-white",
       )}
       data-nav-item={item.href}
       href={item.href}
       onClick={onNavigate}
     >
-      <span className="relative shrink-0">
-        <Icon aria-hidden="true" className={clsx(rail ? "size-5" : "size-[18px]", active ? "text-sidebar-active-icon" : "text-sidebar-icon")} />
-        {/* In the rail the count sits on the icon, so it shows even without the label. */}
-        {rail && badge && (
-          <span aria-hidden="true" className={clsx("absolute -top-2 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-sidebar px-0.5 text-[10px] leading-none font-semibold", badgeColours)} data-nav-badge="">{badge}</span>
-        )}
-      </span>
+      {rail ? (
+        <span className="relative shrink-0">
+          <Icon aria-hidden="true" className={clsx("size-5", active ? "text-sidebar-active-icon" : "text-sidebar-icon")} />
+          {/* In the rail the count sits on the icon, so it shows even without the label. */}
+          {badge && <span aria-hidden="true" className={clsx("absolute -top-2 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-sidebar px-0.5 text-[10px] leading-none font-semibold", badgeColours)} data-nav-badge="">{badge}</span>}
+        </span>
+      ) : (
+        <span aria-hidden="true" className={clsx("nav-number shrink-0 font-mono text-caption", active ? "text-sidebar-active-icon" : "text-sidebar-label")} data-number={number} />
+      )}
       {!rail && <span className="min-w-0 truncate">{item.label}</span>}
       {!rail && badge && (
         <span className={clsx("ml-auto rounded-full px-2 text-caption/5 font-semibold", badgeColours)} data-nav-badge="">
@@ -126,34 +129,20 @@ function SidebarLink({ item, active, mode, onNavigate }: { item: ShellNavItem; a
   return rail ? <Tooltip label={`${item.label}${badgeText}`}>{link}</Tooltip> : link;
 }
 
-/** Whether white initials are readable on the organisation's colour (4.5:1 or more); otherwise the brand colour is used. */
-function isDark(colour: string) {
-  const channels = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(colour)?.slice(1).map((hex) => {
-    const value = Number.parseInt(hex, 16) / 255;
-    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  });
-  return channels ? 1.05 / (0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2] + 0.05) >= 4.5 : false;
-}
-
-/** The identity card, on charcoal. */
+/** Whose workspace this is, between two thin rules. */
 export function IdentityCard({ identity }: { identity: ShellIdentity }) {
   return (
-    <div className={clsx("flex items-center gap-2.5 rounded-lg border p-2.5", identity.platform ? "border-brass bg-sidebar-platform" : "border-sidebar-border")} data-shell-identity="">
-      {identity.logoPath ? (
-        <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white"><AssetImage alt="" className="max-h-7 max-w-7 object-contain" path={identity.logoPath} /></span>
-      ) : (
-        // The thin border keeps the square visible when the organisation's own colour is close to charcoal.
-        <span
-          aria-hidden="true"
-          className={clsx("flex size-8 shrink-0 items-center justify-center rounded-md text-code font-semibold", identity.platform ? "bg-brass text-charcoal" : "border border-sidebar-border bg-brand-700 text-white")}
-          style={identity.colour && isDark(identity.colour) ? { backgroundColor: identity.colour } : undefined}
-        >
-          {initialsOf(identity.name)}
-        </span>
-      )}
+    <div className="mx-2 flex items-center gap-3 border-y border-sidebar-border py-3" data-shell-identity="">
+      {identity.logoPath && <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-white"><AssetImage alt="" className="max-h-8 max-w-8 object-contain" path={identity.logoPath} /></span>}
       <div className="min-w-0">
-        <p className="truncate text-code/[18px] font-semibold text-white" title={identity.name}>{identity.name}</p>
-        <p className={clsx("truncate text-caption", identity.detailTone === "success" ? "text-sidebar-success" : "text-sidebar-icon")}>{identity.detail}</p>
+        <p className="mono-label text-[10px]! text-brass-light">{identity.tag}</p>
+        <p className="truncate text-[17px]/6 font-semibold text-on-charcoal" title={identity.name}>{identity.name}</p>
+        {identity.detail && (
+          <p className={clsx("flex items-center gap-1.5 text-code/[18px]", identity.detailTone === "success" ? "text-sidebar-success" : "text-on-charcoal-muted")}>
+            {identity.detailTone === "success" && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />}
+            <span className="truncate">{identity.detail}</span>
+          </p>
+        )}
       </div>
     </div>
   );

@@ -1,9 +1,8 @@
+import type { Metadata } from "next";
 import { InstitutionVerificationActivity } from "@/components/InstitutionVerificationActivity";
 
+export const metadata: Metadata = { title: "Verification activity" };
+
 export default function InstitutionVerificationsPage() {
-  return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
-      <InstitutionVerificationActivity />
-    </section>
-  );
+  return <InstitutionVerificationActivity />;
 }

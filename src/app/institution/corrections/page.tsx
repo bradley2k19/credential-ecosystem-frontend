@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { InstitutionCorrections } from "@/components/corrections/InstitutionCorrections";
+
+export const metadata: Metadata = { title: "Corrections" };
 
 export default async function InstitutionCorrectionsPage({ searchParams }: { searchParams: Promise<{ request?: string | string[] }> }) {
   const { request } = await searchParams;

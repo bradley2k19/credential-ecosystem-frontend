@@ -1,20 +1,23 @@
 "use client";
 
+import { clsx } from "clsx";
 import { Ban, Ellipsis, Plus, UsersRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Foundations, Specimen } from "@/components/design-system/Foundations";
 import { NavigationSpecimen, VerificationSpecimens, WalletSpecimens } from "@/components/design-system/ProductSpecimens";
 import { PublicSpecimens } from "@/components/design-system/PublicSpecimens";
+import { displayFonts } from "@/components/public/displayFonts";
 import { Alert } from "@/components/ui/Alert";
+import { Aside, Block, BlockHeader, Figure, Figures, KeyValueList } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { IconButton } from "@/components/ui/IconButton";
-import { Card, CardHeader, KeyValueList, PageHeader, StatCard } from "@/components/ui/Card";
 import { CopyButton, ShortId } from "@/components/ui/CopyButton";
 import { DataTable } from "@/components/ui/DataTable";
 import { ConfirmDialog, Dialog, Drawer } from "@/components/ui/Dialog";
 import { Field, Input } from "@/components/ui/Field";
 import { Textarea } from "@/components/ui/Textarea";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { ExplainPopover } from "@/components/ui/Popover";
@@ -31,22 +34,22 @@ const LONG_NAME = "Maria-Fernanda Albuquerque Santos-Villareal de la Cruz";
 const SAMPLE_UID = "7f3a2c91-4b0e-4d6a-a8e5-91c2d3e4f5a6";
 
 const contents = [
-  ["logo", "Logo"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["buttons", "Buttons"], ["fields", "Fields"], ["pills", "Status pills"], ["messages", "Messages"], ["cards", "Cards and data"],
+  ["logo", "Logo"], ["colour", "Colour"], ["type", "Type"], ["layout", "Layout"], ["buttons", "Buttons"], ["fields", "Fields"], ["pills", "Status pills"], ["messages", "Messages"], ["cards", "Blocks and data"],
   ["table", "Table"], ["states", "Loading, empty, error"], ["overlays", "Dialogs and popovers"], ["secret", "Sign-in slip"], ["stepper", "Stepper"], ["navigation", "Navigation sidebar"], ["wallet", "Wallet status"], ["verdicts", "Verification result"], ["public", "Public pages"],
 ];
 
 /** Every token and component in every state, with usage notes. Development only: see app/design-system/page.tsx. */
 export function Showcase() {
   return (
-    <main className="mx-auto flex w-full max-w-(--content-max) flex-col gap-10 px-4 py-8 md:p-10">
-      <PageHeader description="Every token and component, in every state. This page exists only in development." title="Testamur design system" />
+    <main className={clsx(displayFonts, "mx-auto flex w-full max-w-(--content-max) flex-col gap-10 px-4 py-8 md:p-10")}>
+      <PageHeader description="Every token and component, in every state. This page exists only in development." label="Testamur" lines={["Design system,", <Accent key="accent">in every state.</Accent>]} />
       <nav aria-label="Contents" className="flex flex-wrap gap-x-4 gap-y-1 text-body-sm">{contents.map(([id, label]) => <a className="text-link" href={`#${id}`} key={id}>{label}</a>)}</nav>
       <Foundations />
       <Buttons />
       <Fields />
       <Pills />
       <Messages />
-      <CardsAndData />
+      <BlocksAndData />
       <TableSpecimen />
       <States />
       <Overlays />
@@ -139,24 +142,28 @@ function Messages() {
   );
 }
 
-function CardsAndData() {
+function BlocksAndData() {
   return (
-    <Specimen id="cards" title="Cards, figures, key and value, short IDs">
+    <Specimen id="cards" note="Contents sit on the paper. A 2 px charcoal rule opens a block and 1 px rules separate its rows. White boxes are only for certificates, alerts and dialogs." title="Blocks, figures, key and value, short IDs">
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card>
-          <CardHeader aside={<StatusPill set="certificate" value="active" />} description="Title, description and something on the right." title="A card" />
-          <div className="px-6 pb-5"><KeyValueList items={[{ label: "Student", value: LONG_NAME }, { label: "Certificate", value: "Bachelor of Science (Honours)" }, { label: "Issued", value: "14 July 2026" }]} /></div>
-        </Card>
-        <div className="grid content-start gap-4 sm:grid-cols-2">
-          <StatCard hint="1,271 confirmed on-chain" label="Certificates issued" value="1,284" />
-          <StatCard hint="Retry on-chain step" label="Needing attention" tone="danger" value="2" />
-          <StatCard label="Loading" loading value="" />
+        <Block>
+          <BlockHeader aside={<StatusPill set="certificate" value="active" />} description="A label, a sentence and something on the right." title="A block" />
+          <div><KeyValueList items={[{ label: "Student", value: LONG_NAME }, { label: "Certificate", value: "Bachelor of Science (Honours)" }, { label: "Issued", value: "14 July 2026" }]} /></div>
+        </Block>
+        <div className="flex flex-col gap-6 lg:col-span-2">
+          <Figures>
+            <Figure hint="1,271 confirmed on-chain" label="Certificates issued" value={1284} />
+            <Figure hint="Retry on-chain step" label="Needing attention" tone="danger" value={2} />
+            <Figure hint="counts up once" label="Checks" value={312} />
+            <Figure label="Loading" loading value={0} />
+          </Figures>
+          <Aside>A remark beside the work: what something means, or why it is so.</Aside>
         </div>
-        <Card className="flex flex-col items-start gap-4 p-5">
+        <Block className="flex flex-col items-start gap-4 p-5">
           <ShortId value={SAMPLE_UID} what="certificate ID" />
           <ShortId end={4} start={6} value="0x8a4f2B9C61D0e7a35F18B4C2D90E61A7C3d4e21B" what="wallet address" />
           <div className="flex items-center gap-2 text-body-sm">kavya.d@student.example.test <CopyButton value="kavya.d@student.example.test" what="login email" /></div>
-        </Card>
+        </Block>
       </div>
     </Specimen>
   );
@@ -172,7 +179,7 @@ function TableSpecimen() {
   const [page, setPage] = useState(3);
   return (
     <Specimen id="table" note="Below 768 px each row becomes a card with the same fields in the same order. A wide table scrolls inside its card; the page never scrolls sideways. Highlight the row that has just changed." title="Table and pagination">
-      <Card className="overflow-hidden">
+      <Block className="overflow-hidden">
         <DataTable
           caption="Sample students"
           columns={[
@@ -187,7 +194,7 @@ function TableSpecimen() {
           rows={students}
         />
         <Pagination onPageChange={setPage} page={page} pageSize={20} total={214} />
-      </Card>
+      </Block>
     </Specimen>
   );
 }
@@ -196,16 +203,16 @@ function States() {
   return (
     <Specimen id="states" note="Skeletons have the size of what replaces them. An empty state says why it is empty and offers the next step. An error explains and offers a retry." title="Loading, empty and error">
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="overflow-hidden"><DataTable caption="Sample, loading" columns={[{ id: "a", header: "Name", cell: () => "" }, { id: "b", header: "Programme", cell: () => "" }, { id: "c", header: "Year", cell: () => "" }]} loading minWidth={320} rowKey={() => ""} rows={[]} skeletonRows={4} /></Card>
-        <Card className="flex items-center p-4"><ErrorState className="w-full" onRetry={() => undefined} title="We could not load your students">The server did not answer. This is usually temporary.</ErrorState></Card>
+        <Block className="overflow-hidden"><DataTable caption="Sample, loading" columns={[{ id: "a", header: "Name", cell: () => "" }, { id: "b", header: "Programme", cell: () => "" }, { id: "c", header: "Year", cell: () => "" }]} loading minWidth={320} rowKey={() => ""} rows={[]} skeletonRows={4} /></Block>
+        <Block className="flex items-center p-4"><ErrorState className="w-full" onRetry={() => undefined} title="We could not load your students">The server did not answer. This is usually temporary.</ErrorState></Block>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Card><EmptyState action={<Button variant="primary">Add student</Button>} drawing="students" title="No students yet">Add your students so you can issue their certificates.</EmptyState></Card>
-        <Card><EmptyState action={<Button>Check your wallet is ready</Button>} drawing="certificate" title="No certificates issued yet">Your first certificate will appear here.</EmptyState></Card>
-        <Card><EmptyState drawing="inbox" title="No corrections waiting">When a student asks for a correction it will appear here.</EmptyState></Card>
-        <Card><EmptyState action={<Button variant="primary">Verify a certificate</Button>} drawing="scan" title="No checks yet">Certificates you verify are kept here.</EmptyState></Card>
-        <Card><EmptyState drawing="bell" title="You are all caught up">New notifications will appear here.</EmptyState></Card>
-        <Card><EmptyState action={<Button>Clear search</Button>} drawing="search" title="No students match “Ramdhin”">Check the spelling, or search by student number.</EmptyState></Card>
+        <Block><EmptyState action={<Button variant="primary">Add student</Button>} drawing="students" title="No students yet">Add your students so you can issue their certificates.</EmptyState></Block>
+        <Block><EmptyState action={<Button>Check your wallet is ready</Button>} drawing="certificate" title="No certificates issued yet">Your first certificate will appear here.</EmptyState></Block>
+        <Block><EmptyState drawing="inbox" title="No corrections waiting">When a student asks for a correction it will appear here.</EmptyState></Block>
+        <Block><EmptyState action={<Button variant="primary">Verify a certificate</Button>} drawing="scan" title="No checks yet">Certificates you verify are kept here.</EmptyState></Block>
+        <Block><EmptyState drawing="bell" title="You are all caught up">New notifications will appear here.</EmptyState></Block>
+        <Block><EmptyState action={<Button>Clear search</Button>} drawing="search" title="No students match “Ramdhin”">Check the spelling, or search by student number.</EmptyState></Block>
       </div>
     </Specimen>
   );
@@ -256,15 +263,15 @@ function StepperSpecimen() {
   return (
     <Specimen id="stepper" note="Saved, approved in the wallet, waiting for the network, recorded. After a failure the certificate still exists: say so, and offer “Retry on-chain step”." title="Stepper">
       <div className="grid gap-4 md:grid-cols-2">
-        <Card className="p-5">
+        <Block className="p-5">
           <Stepper label="Issuing, in progress" steps={[
             { id: "a", title: "Certificate saved", detail: "Stored in the registry · 14:32 MUT", state: "done" },
             { id: "b", title: "Approve it in MetaMask", detail: "Check the MetaMask window and confirm.", state: "current" },
             { id: "c", title: "Wait for the network", state: "todo" },
             { id: "d", title: "Recorded on the public blockchain", state: "todo" },
           ]} />
-        </Card>
-        <Card className="flex flex-col gap-4 p-5">
+        </Block>
+        <Block className="flex flex-col gap-4 p-5">
           <Stepper label="Issuing, failed" steps={[
             { id: "a", title: "Certificate saved", state: "done" },
             { id: "b", title: "Approved in your wallet", state: "done" },
@@ -272,7 +279,7 @@ function StepperSpecimen() {
             { id: "d", title: "Recorded on the public blockchain", state: "todo" },
           ]} />
           <div className="flex gap-2"><Button variant="primary">Retry on-chain step</Button><Button variant="ghost">Check again</Button></div>
-        </Card>
+        </Block>
       </div>
     </Specimen>
   );

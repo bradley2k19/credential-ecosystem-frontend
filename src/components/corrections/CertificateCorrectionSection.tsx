@@ -5,8 +5,8 @@ import { useState } from "react";
 import { CorrectionRequestDialog } from "@/components/corrections/CorrectionRequestDialog";
 import { CorrectionStageBadge } from "@/components/corrections/CorrectionStageBadge";
 import { Alert } from "@/components/ui/Alert";
+import { Block, BlockHeader } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
-import { Card, CardHeader } from "@/components/ui/Card";
 import type { CorrectionRequest, StudentCertificate } from "@/lib/api";
 import { formatDayShort } from "@/lib/format";
 
@@ -27,9 +27,9 @@ export function CertificateCorrectionSection({ certificate, latest, loadError, o
   if (!latest && !isActive && !loadError) return null;
 
   return (
-    <Card data-correction-section="">
-      <CardHeader title={latest ? "Correction" : "Something wrong?"} />
-      <div className="flex flex-col items-start gap-3 px-6 pb-5 text-body-sm text-neutral-700 max-md:px-4">
+    <Block data-correction-section="">
+      <BlockHeader title={latest ? "Correction" : "Something wrong?"} />
+      <div className="flex flex-col items-start gap-3 text-[15px]/[23px] text-neutral-700">
         {loadError && <Alert className="w-full" tone="danger">{loadError}</Alert>}
         {latest ? (
           <div className="flex flex-col items-start gap-2" data-correction-status={latest.stage}>
@@ -44,6 +44,6 @@ export function CertificateCorrectionSection({ certificate, latest, loadError, o
         {canRequest && <Button onClick={() => setIsDialogOpen(true)}>{latest ? "Request another correction" : "Request a correction"}</Button>}
       </div>
       {isDialogOpen && <CorrectionRequestDialog certificates={[certificate]} onClose={() => setIsDialogOpen(false)} onCreated={(request) => { onCreated(request); setIsDialogOpen(false); }} />}
-    </Card>
+    </Block>
   );
 }

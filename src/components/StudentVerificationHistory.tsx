@@ -2,8 +2,9 @@
 
 import { clsx } from "clsx";
 import { useEffect, useState } from "react";
-import { Card, PageHeader } from "@/components/ui/Card";
+import { Block } from "@/components/ui/Block";
 import { DataTable, type Column } from "@/components/ui/DataTable";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { VerdictPill } from "@/components/VerdictPill";
@@ -21,8 +22,8 @@ const columns: Column<StudentVerificationRecord>[] = [
       const anonymous = record.verifiedBy === "Anonymous";
       return (
         <span className="flex items-center gap-3">
-          <span aria-hidden="true" className={clsx("flex size-8 shrink-0 items-center justify-center rounded-full text-caption font-semibold", anonymous ? "bg-neutral-50 text-neutral-600" : "bg-brand-50 text-brand-700")}>{anonymous ? "?" : initialsOf(record.verifiedBy)}</span>
-          <span className="min-w-0 font-semibold wrap-anywhere">{record.verifiedBy}</span>
+          <span aria-hidden="true" className={clsx("flex size-8 shrink-0 items-center justify-center rounded-full text-caption font-semibold", anonymous ? "border border-dashed border-neutral-500 text-neutral-600" : "bg-charcoal text-brass-light")}>{anonymous ? "?" : initialsOf(record.verifiedBy)}</span>
+          <span className="min-w-0 text-[17px]/6 font-semibold wrap-anywhere">{record.verifiedBy}</span>
         </span>
       );
     },
@@ -66,18 +67,18 @@ export function StudentVerificationHistory() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader description="Every time someone checked one of your certificates. Employers are named; people without an account show as Anonymous." title="Verification history" />
+    <div className="flex flex-col gap-8">
+      <PageHeader description="Every time someone checked one of your certificates. Employers are named; people without an account show as Anonymous." lines={["Who checked,", <>and <Accent>what they saw.</Accent></>]} />
       {error ? (
         <ErrorState onRetry={() => load(page)} title="The history could not be loaded">{error}</ErrorState>
       ) : !isLoading && total === 0 ? (
-        <Card><EmptyState drawing="scan" title="No checks yet">When somebody checks one of your certificates, it is listed here.</EmptyState></Card>
+        <Block><EmptyState drawing="scan" title="No checks yet">When somebody checks one of your certificates, it is listed here.</EmptyState></Block>
       ) : (
-        <Card>
-          <p className="border-b border-neutral-100 px-4 py-3 text-code text-neutral-600" role="status">{total > 0 ? formatCount(total, "check") : "Loading…"}</p>
+        <Block>
+          <p className="mono-label py-4 text-neutral-600" role="status">{total > 0 ? formatCount(total, "check") : "Loading…"}</p>
           <DataTable caption="Checks of your certificates, newest first" columns={columns} loading={isLoading} minWidth={820} rowKey={(record) => record.id} rowProps={(record) => ({ "data-check": record.id })} rows={records} />
           {total > 0 && <Pagination disabled={isLoading} onPageChange={load} page={page} pageSize={PAGE_SIZE} total={total} />}
-        </Card>
+        </Block>
       )}
     </div>
   );

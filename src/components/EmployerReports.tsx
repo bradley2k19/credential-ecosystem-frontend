@@ -4,10 +4,11 @@ import { clsx } from "clsx";
 import { Download } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/Alert";
+import { Block, BlockHeader, Figure, Figures } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { Card, CardHeader, PageHeader, StatCard } from "@/components/ui/Card";
 import { Field, Input } from "@/components/ui/Field";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { VerdictPill, verdictLabels } from "@/components/VerdictPill";
@@ -107,10 +108,10 @@ export function EmployerReports() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader description="How often your organisation checked certificates, and what it found. Only your own checks are included." title="Reports" />
+    <div className="flex flex-col gap-9">
+      <PageHeader description="How often your organisation checked certificates, and what it found. Only your own checks are included." lines={["What your", <>checks <Accent>found.</Accent></>]} />
 
-      <Card as="div" className="flex flex-col gap-3 p-4">
+      <Block as="div" className="flex flex-col gap-3 pt-5">
         <form className="flex flex-wrap items-end gap-x-5 gap-y-4" noValidate onSubmit={handleApply}>
           <div aria-label="Period" className="flex flex-wrap gap-2 md:pb-0.5" role="group">
             {presets.map((days) => {
@@ -118,7 +119,7 @@ export function EmployerReports() {
               return (
                 <button
                   aria-pressed={isCurrent}
-                  className={clsx("min-h-9 rounded-full border px-3.5 text-body-sm max-md:min-h-11", isCurrent ? "border-brand-900 bg-brand-900 font-semibold text-white" : "border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50")}
+                  className={clsx("min-h-9 rounded-full border px-3.5 text-body-sm max-md:min-h-11", isCurrent ? "border-charcoal bg-charcoal font-semibold text-white" : "border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50")}
                   key={days}
                   onClick={() => applyPreset(days)}
                   type="button"
@@ -136,21 +137,21 @@ export function EmployerReports() {
         </form>
         <p className="text-code text-neutral-600">Up to {MAX_DAYS} days. Days are counted in UTC, which is four hours behind Mauritius.</p>
         {draftError && <Alert tone="danger">{draftError}</Alert>}
-      </Card>
+      </Block>
 
       {summaryError && <ErrorState onRetry={() => { setLoaded(null); setApplied({ ...applied }); }} title="The report could not be loaded">{summaryError}</ErrorState>}
       {isLoading && (
-        <div aria-busy="true" className="flex flex-col gap-5">
+        <div aria-busy="true" className="flex flex-col gap-9">
           <p className="sr-only" role="status">Loading the report</p>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{["Checks", "Valid", "Problems found", "Not found"].map((label) => <StatCard key={label} label={label} loading value="" />)}</div>
-          <Card as="div" className="p-6"><Skeleton className="h-48 w-full" /></Card>
+          <Figures>{["Checks", "Valid", "Problems found", "Not found"].map((label) => <Figure key={label} label={label} loading value={0} />)}</Figures>
+          <Block as="div" className="pt-6"><Skeleton className="h-48 w-full" /></Block>
         </div>
       )}
       {summary && <ReportSummary summary={summary} />}
 
-      <Card>
-        <CardHeader description="One row per check in the dates above, newest first. Up to 10,000 rows." title="Download your checks (CSV)" />
-        <div className="flex flex-col gap-4 px-6 pt-1 pb-5 max-md:px-4">
+      <Block>
+        <BlockHeader description="One row per check in the dates above, newest first. Up to 10,000 rows." title="Download your checks (CSV)" />
+        <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-end gap-3">
             <Field className="max-md:w-full md:w-56" label="Result">
               {(control) => (
@@ -164,68 +165,70 @@ export function EmployerReports() {
           </div>
           {downloadError && <Alert tone="danger">{downloadError}</Alert>}
         </div>
-      </Card>
+      </Block>
     </div>
   );
 }
 
 function ReportSummary({ summary }: { summary: EmployerReportSummary }) {
   const { totals, byResult, byMethod, topInstitutions, perDay, range } = summary;
-  const title = <h2 className="font-serif text-h2">{formatDate(range.from)} to {formatDate(range.to)} <span className="font-sans text-body-sm font-normal text-neutral-600">({formatCount(range.days, "day")})</span></h2>;
+  const title = <h2 className="display-heavy text-[28px]/[1.1] tracking-[-0.03em]!">{formatDate(range.from)} to {formatDate(range.to)} <span className="font-sans text-body font-normal tracking-normal text-neutral-600">({formatCount(range.days, "day")})</span></h2>;
   if (totals.verifications === 0) {
     return (
       <div className="flex flex-col gap-4" data-testid="employer-report-summary">
         {title}
-        <Card as="div"><EmptyState action={<ButtonLink href="/employer/dashboard">Verify a certificate</ButtonLink>} drawing="scan" title="No verifications in these dates.">Choose other dates, or check a certificate.</EmptyState></Card>
+        <Block as="div"><EmptyState action={<ButtonLink href="/employer/dashboard">Verify a certificate</ButtonLink>} drawing="scan" title="No verifications in these dates.">Choose other dates, or check a certificate.</EmptyState></Block>
       </div>
     );
   }
   const problems = byResult.REVOKED + byResult.TAMPERED;
   return (
-    <div className="flex flex-col gap-5" data-testid="employer-report-summary">
+    <div className="flex flex-col gap-9" data-testid="employer-report-summary">
+      <div className="flex flex-col gap-5">
       {title}
-      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-        <StatCard hint={formatCount(totals.distinctCertificates, "different certificate")} label="Checks" value={formatNumber(totals.verifications)} />
-        <StatCard hint={`${Math.round((byResult.VALID / totals.verifications) * 100)}% of checks`} label="Valid" value={formatNumber(byResult.VALID)} />
-        <StatCard hint={`${formatNumber(byResult.REVOKED)} revoked · ${formatNumber(byResult.TAMPERED)} tampered`} label="Problems found" tone={problems > 0 ? "danger" : "default"} value={formatNumber(problems)} />
-        <StatCard hint="Often a typing mistake" label="Not found" value={formatNumber(byResult.NOT_FOUND)} />
+      <Figures>
+        <Figure hint={formatCount(totals.distinctCertificates, "different certificate")} label="Checks" value={totals.verifications} />
+        <Figure hint={`${Math.round((byResult.VALID / totals.verifications) * 100)}% of checks`} label="Valid" value={byResult.VALID} />
+        <Figure hint={`${formatNumber(byResult.REVOKED)} revoked · ${formatNumber(byResult.TAMPERED)} tampered`} label="Problems found" tone={problems > 0 ? "danger" : "default"} value={problems} />
+        <Figure hint="Often a typing mistake" label="Not found" value={byResult.NOT_FOUND} />
+      </Figures>
       </div>
       <DailyChart perDay={perDay} />
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]">
-        <Card>
-          <CardHeader title="Results" />
-          <ul className="flex flex-col gap-3 px-6 pb-5 text-body-sm max-md:px-4">
+      <div className="grid items-start gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]">
+        <Block>
+          <BlockHeader title="Results" />
+          <ul className="text-[15px]/[22px]">
             {resultOrder.map((result) => (
-              <li className="grid grid-cols-[9.5rem_minmax(0,1fr)_3rem] items-center gap-3" key={result}>
+              <li className="grid grid-cols-[9.5rem_minmax(0,1fr)_3rem] items-center gap-3 border-t border-line py-3" key={result}>
                 <span><VerdictPill result={result} /></span>
-                <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-neutral-50"><span className={clsx("block h-full rounded-full", resultBars[result], byResult[result] > 0 && "min-w-1")} style={{ width: `${((byResult[result] ?? 0) / totals.verifications) * 100}%` }} /></span>
+                <span aria-hidden="true" className="h-2 overflow-hidden bg-paper-2"><span className={clsx("block h-full", resultBars[result], byResult[result] > 0 && "min-w-1")} style={{ width: `${((byResult[result] ?? 0) / totals.verifications) * 100}%` }} /></span>
                 <span className="text-right font-semibold tabular-nums">{formatNumber(byResult[result] ?? 0)}</span>
               </li>
             ))}
           </ul>
-          <dl className="grid grid-cols-2 gap-4 border-t border-neutral-100 px-6 py-4 text-body-sm max-md:px-4">
-            <div><dt className="text-code text-neutral-600">By QR code</dt><dd className="font-semibold tabular-nums">{formatNumber(byMethod.QR)}</dd></div>
-            <div><dt className="text-code text-neutral-600">By certificate ID</dt><dd className="font-semibold tabular-nums">{formatNumber(byMethod.MANUAL_ID)}</dd></div>
+          <dl className="grid grid-cols-2 gap-4 border-y border-line py-4">
+            <div><dt className="mono-label text-brass-dark">By QR code</dt><dd className="display-heavy text-[28px]/9 tabular-nums">{formatNumber(byMethod.QR)}</dd></div>
+            <div><dt className="mono-label text-brass-dark">By certificate ID</dt><dd className="display-heavy text-[28px]/9 tabular-nums">{formatNumber(byMethod.MANUAL_ID)}</dd></div>
           </dl>
-        </Card>
-        <Card>
-          <CardHeader description="Valid, revoked and not yet confirmed certificates you checked, by issuing institution." title="Top institutions" />
-          <div className="px-6 pb-5 max-md:px-4">
+        </Block>
+        <Block>
+          <BlockHeader description="Valid, revoked and not yet confirmed certificates you checked, by issuing institution." title="Top institutions" />
+          <div>
             {topInstitutions.length === 0 ? (
               <p className="text-body-sm text-neutral-600">No certificate with details in these dates.</p>
             ) : (
-              <ol className="divide-y divide-neutral-50 text-body-sm">
+              <ol className="border-b border-line text-body">
                 {topInstitutions.map((institution, index) => (
-                  <li className="flex items-baseline gap-3 py-2.5" key={institution.name}>
-                    <span aria-hidden="true" className="w-4 text-code text-neutral-600">{index + 1}</span>
-                    <span className="min-w-0 flex-1 wrap-anywhere">{institution.name}</span>
+                  <li className="flex items-baseline gap-3 border-t border-line py-3" key={institution.name}>
+                    <span aria-hidden="true" className="w-6 font-mono text-code text-brass-dark">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="min-w-0 flex-1 font-semibold wrap-anywhere">{institution.name}</span>
                     <span className="shrink-0 text-neutral-600">{formatCount(institution.certificates, "certificate")}</span>
                   </li>
                 ))}
               </ol>
             )}
           </div>
-        </Card>
+        </Block>
       </div>
     </div>
   );
@@ -237,9 +240,9 @@ function DailyChart({ perDay }: { perDay: EmployerReportSummary["perDay"] }) {
   const busiest = perDay.reduce((best, day) => (day.count > best.count ? day : best), perDay[0]);
   const ticks = max > 0 ? [max, Math.round(max / 2)].filter((tick, index, all) => tick > 0 && all.indexOf(tick) === index) : [];
   return (
-    <Card>
-      <CardHeader title="Checks per day" />
-      <div className="px-6 pb-5 max-md:px-4">
+    <Block>
+      <BlockHeader title="Checks per day" />
+      <div>
         <div className="mt-6 flex gap-2">
           <div aria-hidden="true" className="relative h-44 w-7 shrink-0 text-right text-caption text-neutral-600 tabular-nums">
             {ticks.map((tick) => (
@@ -250,16 +253,16 @@ function DailyChart({ perDay }: { perDay: EmployerReportSummary["perDay"] }) {
           <div className="min-w-0 flex-1">
             <div
               aria-label={max > 0 ? `Checks per day. The busiest day was ${formatDayMonth(busiest.date)} with ${busiest.count}.` : "No checks on any day."}
-              className="relative flex h-44 items-end gap-[2px] border-b border-neutral-300"
+              className="relative flex h-44 items-end gap-[2px] border-b-2 border-charcoal"
               data-testid="daily-chart"
               role="img"
             >
               {ticks.map((tick) => (
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 border-t border-dashed border-neutral-100" key={tick} style={{ bottom: `${(tick / max) * 100}%` }} />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 border-t border-dashed border-line" key={tick} style={{ bottom: `${(tick / max) * 100}%` }} />
               ))}
               {perDay.map((day) => (
                 <div className="group relative flex h-full min-w-0 flex-1 items-end justify-center" data-count={day.count} data-date={day.date} key={day.date}>
-                  <div className="w-full max-w-7 rounded-t-[3px] bg-brand-700 group-hover:bg-brand-500" style={{ height: day.count > 0 ? `max(${(day.count / max) * 100}%, 3px)` : "0" }} />
+                  <div className="w-full max-w-7 bg-charcoal group-hover:bg-brass" style={{ height: day.count > 0 ? `max(${(day.count / max) * 100}%, 3px)` : "0" }} />
                   <span className="pointer-events-none absolute bottom-full z-(--z-tooltip) mb-1 hidden rounded-sm bg-neutral-900 px-2 py-1 text-caption whitespace-nowrap text-white group-hover:block">
                     {formatDayMonth(day.date)}: {day.count}
                   </span>
@@ -274,7 +277,7 @@ function DailyChart({ perDay }: { perDay: EmployerReportSummary["perDay"] }) {
         </div>
         <details className="mt-3 text-body-sm">
           <summary className="w-fit cursor-pointer rounded-sm font-semibold text-brand-700 max-md:py-2.5">Show as a table</summary>
-          <div className="relative mt-2 max-h-64 overflow-y-auto rounded-md border border-neutral-100" tabIndex={0} role="region" aria-label="Checks per day, as a table">
+          <div className="relative mt-2 max-h-64 overflow-y-auto border border-line bg-white" tabIndex={0} role="region" aria-label="Checks per day, as a table">
             <table className="w-full text-left">
               <thead className="bg-neutral-25 text-caption text-neutral-600">
                 <tr><th className="px-3 py-2 font-semibold" scope="col">Day</th><th className="px-3 py-2 text-right font-semibold" scope="col">Checks</th></tr>
@@ -288,6 +291,6 @@ function DailyChart({ perDay }: { perDay: EmployerReportSummary["perDay"] }) {
           </div>
         </details>
       </div>
-    </Card>
+    </Block>
   );
 }

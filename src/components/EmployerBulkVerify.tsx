@@ -4,10 +4,11 @@ import { Download, FileUp, LoaderCircle, RotateCw } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { BulkFilters, BulkProgressBar, bulkResultOrder, BulkResultsTable, type BulkFilter, type RowResult } from "@/components/EmployerBulkResults";
 import { Alert } from "@/components/ui/Alert";
+import { Block, BlockHeader } from "@/components/ui/Block";
 import { Button, buttonStyles } from "@/components/ui/Button";
-import { Card, CardHeader, PageHeader } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
 import { Textarea } from "@/components/ui/Textarea";
 import { VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
 import {
@@ -205,13 +206,13 @@ export function EmployerBulkVerify() {
     .filter((row) => filter === "all" || resultOf(row.id) === filter);
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader description={`Check up to ${BULK_MAX_IDS} certificates at once. Each one is verified exactly as a single verification is, and recorded in your history.`} title="Bulk verify" />
+    <div className="flex flex-col gap-9">
+      <PageHeader description={`Check up to ${BULK_MAX_IDS} certificates at once. Each one is verified exactly as a single verification is, and recorded in your history.`} lines={["Bulk verify:", <Accent key="accent">one paste, every answer.</Accent>]} />
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] lg:gap-6">
-        <Card>
-          <CardHeader title="1 · Add the IDs" />
-          <div className="flex flex-col gap-4 px-6 pb-5 max-md:px-4">
+      <div className="grid items-start gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]">
+        <Block>
+          <BlockHeader title="1 · Add the IDs" />
+          <div className="flex flex-col gap-4">
             <Field hint="Paste IDs one per line, or separated by commas or spaces, or load a .txt or .csv file. Verification links work too." label="Certificate IDs">
               {(control) => (
                 <Textarea
@@ -255,14 +256,14 @@ export function EmployerBulkVerify() {
               )}
             </div>
           </div>
-        </Card>
+        </Block>
 
-        <Card>
-          <CardHeader title="2 · Check them" />
-          <div className="flex flex-col gap-4 px-6 pb-5 max-md:px-4">
+        <Block>
+          <BlockHeader title="2 · Check them" />
+          <div className="flex flex-col gap-4">
             {runIds.length > 0 && (
               <div className="flex flex-col gap-2">
-                <p aria-live="polite" className="text-[15px]/[22px] font-semibold" data-testid="bulk-progress-text">
+                <p aria-live="polite" className="display-heavy text-[26px]/8 tracking-[-0.03em]!" data-testid="bulk-progress-text">
                   Checked {checked} of {runIds.length}
                   {runningGroup >= 0 ? ` · sending group ${runningGroup + 1} of ${groups.length}` : ""}
                 </p>
@@ -303,17 +304,17 @@ export function EmployerBulkVerify() {
               {runIds.length > 0 && <Button disabled={checked === 0} icon={<Download aria-hidden="true" className="size-[18px]" />} onClick={downloadCsv} variant={checked > 0 && !isRunning ? "primary" : "secondary"}>Download results (CSV)</Button>}
             </div>
           </div>
-        </Card>
+        </Block>
       </div>
 
       {runIds.length > 0 && (
-        <Card>
-          <div className="flex flex-col gap-3 border-b border-neutral-100 px-4 pt-4 pb-3">
-            <h2 className="font-serif text-h3">3 · Results</h2>
+        <Block>
+          <div className="flex flex-col gap-3 pt-4 pb-6">
+            <h2 className="mono-label text-brass-dark">3 · Results</h2>
             <BulkFilters counts={counts} filter={filter} onChange={setFilter} total={runIds.length} />
           </div>
           <BulkResultsTable isRunning={isRunning} onOpenDetail={(id) => void openDetail(id)} onRetry={(id) => void runGroups([Math.floor(runIds.indexOf(id) / BATCH_SIZE)])} rows={rows} />
-        </Card>
+        </Block>
       )}
       {detail && <FullVerificationDialog detail={detail} onClose={closeDetail} />}
     </div>

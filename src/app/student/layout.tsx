@@ -40,6 +40,8 @@ function StudentShell({ email, children }: { email: string; children: ReactNode 
     <AppShell
       email={email}
       homeHref="/student/dashboard"
+      // The student's name is not known here: only their pages ask for it.
+      identity={{ tag: "Student", name: email }}
       items={navigation}
       navigationLabel="Student navigation"
       onLogout={handleLogout}

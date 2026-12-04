@@ -60,7 +60,7 @@ export function EmptyState({ drawing, title, children, action, className }: {
   className?: string;
 }) {
   return (
-    <div className={clsx("flex flex-col items-center gap-2 px-4 py-8 text-center", className)}>
+    <div className={clsx("flex flex-col items-center gap-2 px-4 py-10 text-center", className)}>
       <svg aria-hidden="true" height="56" viewBox="0 0 72 56" width="72">{drawings[drawing]}</svg>
       <p className="text-body font-semibold wrap-anywhere">{title}</p>
       {children && <p className="max-w-[340px] text-body-sm text-neutral-700">{children}</p>}

@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { ChangePasswordForm } from "@/components/ChangePasswordForm";
 import { Alert } from "@/components/ui/Alert";
+import { Aside, Block, BlockHeader, KeyValueList } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
-import { Card, CardHeader, KeyValueList, PageHeader } from "@/components/ui/Card";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Skeleton } from "@/components/ui/states";
 import { Switch } from "@/components/ui/Switch";
 import { useAuth } from "@/context/AuthContext";
@@ -30,15 +31,15 @@ export function StudentProfilePanel() {
   }, [attempt]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader description="Your details, notifications and password." title="Profile" />
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)] lg:gap-6">
+    <div className="flex flex-col gap-8">
+      <PageHeader description="What your institution knows about you, what you hear from us, and your password." lines={["Your details,", <Accent key="accent">as printed.</Accent>]} />
+      <div className="grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,3fr)]">
         {loadError ? (
           <ErrorState onRetry={() => { setLoadError(""); setAttempt((current) => current + 1); }} title="Your details could not be loaded">{loadError}</ErrorState>
         ) : (
-          <Card aria-busy={!profile || undefined}>
-            <CardHeader title="Your details" />
-            <div className="flex flex-col gap-5 px-6 pb-6 max-md:px-4">
+          <Block aria-busy={!profile || undefined}>
+            <BlockHeader title="Your details" />
+            <div className="flex flex-col gap-5">
               {profile ? (
                 <>
                   <KeyValueList
@@ -51,9 +52,9 @@ export function StudentProfilePanel() {
                       { label: "Institution", value: profile.institutionName },
                     ]}
                   />
-                  <p className="rounded-md bg-neutral-25 px-3.5 py-3 text-body-sm text-neutral-700">
+                  <Aside>
                     {profile.institutionName} manages these details, because they are printed on your certificates. If a certificate is wrong, <Link className="text-link rounded-sm font-semibold" href="/student/corrections">request a correction</Link>.
-                  </p>
+                  </Aside>
                 </>
               ) : (
                 <>
@@ -62,17 +63,15 @@ export function StudentProfilePanel() {
                 </>
               )}
             </div>
-          </Card>
+          </Block>
         )}
 
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-10">
           {profile && <NotificationPreference initial={profile.notifyOnVerification !== false} />}
-          <Card>
-            <CardHeader title="Change password" />
-            <div className="px-6 pb-6 max-md:px-4">
-              <ChangePasswordForm onChanged={() => "Your password has been changed. Use it the next time you sign in."} />
-            </div>
-          </Card>
+          <Block>
+            <BlockHeader title="Change password" />
+            <ChangePasswordForm onChanged={() => "Your password has been changed. Use it the next time you sign in."} />
+          </Block>
           {/* On phones the top bar has no room for it, and the menu is one step further. */}
           <Button className="md:hidden" onClick={() => { logout(); router.replace("/login"); }}>Sign out</Button>
         </div>
@@ -107,16 +106,16 @@ function NotificationPreference({ initial }: { initial: boolean }) {
   }
 
   return (
-    <Card>
-      <CardHeader className="pb-1!" title="Notifications" />
-      <div className="flex flex-col gap-2 px-6 pb-5 max-md:px-4">
+    <Block>
+      <BlockHeader className="pb-1!" title="Notifications" />
+      <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-4">
-          <span className="text-[15px]/[22px]" id={labelId}>Notify me when my certificates are verified</span>
+          <span className="text-[17px]/6 font-semibold" id={labelId}>Notify me when my certificates are verified</span>
           <Switch aria-describedby={hintId} aria-labelledby={labelId} checked={enabled} disabled={isSaving} onClick={() => void toggle()} />
         </div>
         <p className="text-code text-neutral-600" id={hintId}>Notifications appear under the bell and on the Notifications page. Nothing is emailed.</p>
         {feedback && <Alert className="mt-1" tone={feedback.tone}>{feedback.text}</Alert>}
       </div>
-    </Card>
+    </Block>
   );
 }

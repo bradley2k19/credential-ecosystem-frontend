@@ -20,7 +20,7 @@ export function Pagination({ page, pageSize, total, onPageChange, disabled = fal
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const first = total === 0 ? 0 : (page - 1) * pageSize + 1;
   return (
-    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 px-4 py-3 text-body-sm text-neutral-600">
+    <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 py-4 text-body-sm text-neutral-600">
       <span>Showing {formatNumber(first)}–{formatNumber(Math.min(page * pageSize, total))} of {formatNumber(total)}</span>
       {totalPages > 1 && (
         <div className="flex items-center gap-1.5 max-md:w-full max-md:justify-between">
@@ -32,7 +32,7 @@ export function Pagination({ page, pageSize, total, onPageChange, disabled = fal
             <button
               aria-current={number === page ? "page" : undefined}
               aria-label={`Page ${number}`}
-              className={clsx("h-8 min-w-8 rounded-md border px-2 text-code tabular-nums max-md:hidden", number === page ? "border-brand-200 bg-brand-50 font-semibold text-brand-800" : "border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50")}
+              className={clsx("h-8 min-w-8 rounded-md border px-2 text-code tabular-nums max-md:hidden", number === page ? "border-charcoal bg-charcoal font-semibold text-white" : "border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50")}
               disabled={disabled}
               key={number}
               onClick={() => onPageChange(number)}

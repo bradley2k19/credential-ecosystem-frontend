@@ -3,13 +3,14 @@
 import { clsx } from "clsx";
 import { Check, Plus, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { CorrectionRequestDialog } from "@/components/corrections/CorrectionRequestDialog";
 import { CorrectionStageBadge } from "@/components/corrections/CorrectionStageBadge";
 import { Alert } from "@/components/ui/Alert";
+import { Block } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { Card, PageHeader } from "@/components/ui/Card";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { getStudentCertificates, getStudentCorrectionRequests, type CorrectionRequest, type StudentCertificate } from "@/lib/api";
 import { formatDayShort } from "@/lib/format";
@@ -63,55 +64,56 @@ export function StudentCorrections({ highlightId }: { highlightId?: string }) {
 
   const selected = requests?.some((request) => request.id === selectedId) ? selectedId : requests?.[0]?.id;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader
-        actions={<Button icon={<Plus aria-hidden="true" className="size-[18px]" />} loading={isOpening} loadingText="Opening…" onClick={() => void openRequest()} variant="primary">Request a correction</Button>}
+        actions={<Button className="rounded-none!" icon={<Plus aria-hidden="true" className="size-[18px]" />} loading={isOpening} loadingText="Opening…" onClick={() => void openRequest()} size="lg" variant="primary">Request a correction</Button>}
         description="Ask your institution to fix a mistake on one of your certificates. An issued certificate never changes: it is replaced by a corrected one."
-        title="Corrections"
+        lines={["Found a mistake?", <>Get it <Accent>corrected.</Accent></>]}
       />
       {openError && <Alert tone="danger">{openError}</Alert>}
       {error ? (
         <ErrorState onRetry={() => { setError(""); setAttempt((current) => current + 1); }} title="Your requests could not be loaded">{error}</ErrorState>
       ) : !requests ? (
-        <div aria-busy="true" className="flex flex-col gap-3 lg:w-[38%]">
+        <Block aria-busy="true" className="border-b border-b-line lg:w-[38%]">
           <p className="sr-only" role="status">Loading your correction requests</p>
-          {[0, 1, 2].map((index) => <Card as="div" className="flex flex-col gap-3 p-4" key={index}><Skeleton className="h-4 w-3/5" /><Skeleton className="h-3 w-2/5" /></Card>)}
-        </div>
+          {[0, 1, 2].map((index) => <div className="flex flex-col gap-3 border-b border-line py-5" key={index}><Skeleton className="h-4 w-3/5" /><Skeleton className="h-3 w-2/5" /></div>)}
+        </Block>
       ) : requests.length === 0 ? (
-        <Card data-corrections-empty="">
+        <Block data-corrections-empty="">
           <EmptyState action={<ButtonLink href="/student/dashboard">Go to my certificates</ButtonLink>} drawing="inbox" title="No correction requests">If something is wrong on a certificate, ask your institution to correct it.</EmptyState>
-        </Card>
+        </Block>
       ) : (
         <ul
-          className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,38fr)_minmax(0,62fr)] lg:gap-x-6"
+          className="flex flex-col border-t-2 border-charcoal lg:grid lg:grid-cols-[minmax(0,38fr)_minmax(0,62fr)] lg:gap-x-11"
           data-corrections-list=""
           // The details span every row; the last row takes the height they need beyond the list.
           style={{ gridTemplateRows: `repeat(${requests.length}, auto) 1fr` }}
         >
-          {requests.map((request) => {
+          {requests.map((request, index) => {
             const isSelected = request.id === selected;
             return (
               <li
-                className={clsx("rounded-lg border bg-white lg:contents", isSelected ? "border-neutral-200" : "border-neutral-100")}
+                className="border-b border-line lg:contents"
                 data-correction-request={request.id}
                 key={request.id}
               >
                 <button
                   aria-controls={`correction-details-${request.id}`}
                   aria-expanded={isSelected}
-                  className={clsx("flex w-full flex-wrap items-start justify-between gap-x-3 gap-y-2 rounded-lg p-4 text-left lg:col-start-1 lg:self-start lg:border lg:bg-white", isSelected ? "lg:border-brand-700 lg:shadow-[inset_0_0_0_1px_var(--brand-700)]" : "hover:bg-neutral-25 lg:border-neutral-100 lg:hover:border-neutral-300")}
+                  className={clsx("row-in flex w-full flex-wrap items-start justify-between gap-x-3 gap-y-2 py-4 text-left transition-[padding] duration-(--duration-fast) lg:col-start-1 lg:self-start lg:border-b lg:border-line lg:pr-3", isSelected ? "lg:bg-white lg:pl-4 lg:shadow-[inset_4px_0_0_var(--charcoal)]" : "hover:bg-paper-2/60")}
                   id={`correction-${request.id}`}
                   onClick={() => setSelectedId(request.id)}
+                  style={{ "--row": index } as CSSProperties}
                   type="button"
                 >
                   <span className="min-w-0">
-                    <span className="block text-[15px]/[22px] font-semibold wrap-anywhere">{request.certificate.certificateType}</span>
-                    <span className="block text-code wrap-anywhere text-neutral-600">{request.certificate.programName} · sent {formatDayShort(request.requestedAt)}</span>
+                    <span className="block text-[18px]/6 font-semibold wrap-anywhere">{request.certificate.certificateType}</span>
+                    <span className="mt-0.5 block text-[15px]/[22px] wrap-anywhere text-neutral-600">{request.certificate.programName} · sent {formatDayShort(request.requestedAt)}</span>
                   </span>
                   <CorrectionStageBadge audience="student" stage={request.stage} />
                 </button>
                 <div
-                  className={clsx("flex-col gap-5 px-4 pb-5 lg:col-start-2 lg:rounded-lg lg:border lg:border-neutral-100 lg:bg-white lg:p-6", isSelected ? "flex" : "hidden")}
+                  className={clsx("flex-col gap-7 pb-6 lg:col-start-2 lg:pt-5 lg:pb-0", isSelected ? "flex" : "hidden")}
                   id={`correction-details-${request.id}`}
                   style={{ gridRow: `1 / ${requests.length + 2}` }}
                 >
@@ -140,13 +142,13 @@ export function StudentCorrections({ highlightId }: { highlightId?: string }) {
 function RequestDetails({ request }: { request: CorrectionRequest }) {
   return (
     <>
-      <h2 className="font-serif text-h2 wrap-anywhere max-lg:sr-only">{request.certificate.certificateType}</h2>
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Words title="You wrote" tone="bg-neutral-25">{request.requestDetails}</Words>
-        {request.resolutionNote && <Words title="Note from the institution" tone="bg-brand-50">{request.resolutionNote}</Words>}
+      <h2 className="display-heavy text-[30px]/[1.08] wrap-anywhere max-lg:sr-only">{request.certificate.certificateType}</h2>
+      <div className="grid gap-x-8 gap-y-5 xl:grid-cols-2">
+        <Words title="You wrote">{request.requestDetails}</Words>
+        {request.resolutionNote && <Words title="Note from the institution">{request.resolutionNote}</Words>}
       </div>
       <div>
-        <h3 className="mb-3 eyebrow">Progress</h3>
+        <h3 className="mono-label mb-3.5 border-t border-line pt-4 text-brass-dark">Progress</h3>
         <ol className="flex flex-col">{progressOf(request).map((step, index, all) => <ProgressStep {...step} isLast={index === all.length - 1} key={step.title} />)}</ol>
       </div>
       <div className="flex flex-wrap gap-x-5 gap-y-2 text-body-sm">
@@ -157,11 +159,11 @@ function RequestDetails({ request }: { request: CorrectionRequest }) {
   );
 }
 
-function Words({ title, tone, children }: { title: string; tone: string; children: string }) {
+function Words({ title, children }: { title: string; children: string }) {
   return (
     <div className="min-w-0">
-      <h3 className="mb-1.5 eyebrow">{title}</h3>
-      <p className={clsx("rounded-md px-3.5 py-3 text-[15px]/[23px] wrap-anywhere whitespace-pre-line", tone)}>{children}</p>
+      <h3 className="mono-label mb-2 text-brass-dark">{title}</h3>
+      <p className="border-l-[3px] border-brass pl-3.5 text-body wrap-anywhere whitespace-pre-line">{children}</p>
     </div>
   );
 }
@@ -201,7 +203,7 @@ function ProgressStep({ title, detail, state, isLast }: ProgressItem & { isLast:
         {!isLast && <span className={clsx("min-h-4 w-0.5 flex-1", state === "done" ? "bg-brand-200" : "bg-neutral-100")} />}
       </span>
       <span className={clsx("min-w-0", !isLast && "pb-4")}>
-        <span className={clsx("block text-[15px]/7 font-semibold", state === "todo" && "text-neutral-600")}>{title}<span className="sr-only">, {spoken[state]}</span></span>
+        <span className={clsx("block text-body/7 font-semibold", state === "todo" && "text-neutral-600")}>{title}<span className="sr-only">, {spoken[state]}</span></span>
         {detail && <span className="block text-code text-neutral-600">{detail}</span>}
       </span>
     </li>

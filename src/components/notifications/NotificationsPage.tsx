@@ -3,10 +3,11 @@
 import { clsx } from "clsx";
 import { Ban, Bell, FileCheck, PenLine, ScanLine, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Alert } from "@/components/ui/Alert";
+import { Block } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
-import { Card, PageHeader } from "@/components/ui/Card";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState, Skeleton } from "@/components/ui/states";
 import { getNotifications, markAllNotificationsRead, markNotificationRead, type AppNotification } from "@/lib/api";
@@ -23,11 +24,11 @@ const descriptions: Record<NotificationRole, string> = {
 
 // What it is about. A check has the same icon whatever its result: the result is only in the text.
 const icons: Record<string, { Icon: LucideIcon; tone: string }> = {
-  CERT_ISSUED: { Icon: FileCheck, tone: "bg-brand-50 text-brand-700" },
+  CERT_ISSUED: { Icon: FileCheck, tone: "bg-charcoal text-brass-light" },
   CERT_REVOKED: { Icon: Ban, tone: "bg-danger-50 text-danger-700" },
   VERIFICATION_REQUEST: { Icon: ScanLine, tone: "bg-neutral-100 text-neutral-700" },
-  CORRECTION_REQUEST: { Icon: PenLine, tone: "bg-brand-50 text-brand-700" },
-  CORRECTION_RESOLVED: { Icon: PenLine, tone: "bg-brand-50 text-brand-700" },
+  CORRECTION_REQUEST: { Icon: PenLine, tone: "bg-charcoal text-brass-light" },
+  CORRECTION_RESOLVED: { Icon: PenLine, tone: "bg-charcoal text-brass-light" },
 };
 
 /** Every notification of the signed-in student or institution, newest first, with an unread filter and paging. */
@@ -97,31 +98,31 @@ export function NotificationsPage({ role }: { role: NotificationRole }) {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader actions={<Button disabled={unreadCount === 0} onClick={() => void markAll()}>Mark all as read</Button>} description={descriptions[role]} title="Notifications" />
+    <div className="flex flex-col gap-8">
+      <PageHeader actions={<Button className="rounded-none!" disabled={unreadCount === 0} onClick={() => void markAll()} size="lg">Mark all as read</Button>} description={descriptions[role]} lines={["What happened,", <Accent key="accent">newest first.</Accent>]} />
       {error && <Alert action={<Button onClick={() => reload()} size="sm">Try again</Button>} tone="danger">{error}</Alert>}
-      <Card>
-        <div className="flex items-center justify-between gap-4 border-b border-neutral-100 px-3 md:px-4">
-          <div aria-label="Show" className="flex" role="group">
+      <Block>
+        <div className="flex items-center justify-between gap-4 border-b border-line">
+          <div aria-label="Show" className="-ml-3 flex" role="group">
             {[{ label: "All", value: false }, { label: "Unread", value: true }].map((option) => (
               <button
                 aria-pressed={unreadOnly === option.value}
-                className={clsx("flex min-h-12 items-center gap-2 rounded-sm border-b-2 px-3 text-[15px] focus-visible:-outline-offset-2", unreadOnly === option.value ? "border-brand-700 font-semibold text-brand-900" : "border-transparent text-neutral-700 hover:text-neutral-900")}
+                className={clsx("flex min-h-12 items-center gap-2 rounded-sm px-3 text-body focus-visible:-outline-offset-2", unreadOnly === option.value ? "font-semibold underline decoration-brass decoration-[3px] underline-offset-[7px]" : "text-neutral-700 hover:text-neutral-900")}
                 key={option.label}
                 onClick={() => reload({ page: 1, unreadOnly: option.value })}
                 type="button"
               >
                 {option.label}
-                {option.value && unreadCount > 0 && <span aria-hidden="true" className="rounded-full bg-brand-50 px-2 py-0.5 text-caption font-semibold text-brand-700 tabular-nums">{formatNumber(unreadCount)}</span>}
+                {option.value && unreadCount > 0 && <span aria-hidden="true" className="rounded-full bg-charcoal px-2 py-0.5 text-caption font-semibold text-white tabular-nums">{formatNumber(unreadCount)}</span>}
               </button>
             ))}
           </div>
-          <p className="text-right text-code text-neutral-600" role="status">{isLoading ? "Loading…" : unreadCount > 0 ? `${formatNumber(unreadCount)} unread` : "You are all caught up"}</p>
+          <p className="mono-label text-right text-neutral-600" role="status">{isLoading ? "Loading…" : unreadCount > 0 ? `${formatNumber(unreadCount)} unread` : "You are all caught up"}</p>
         </div>
 
         {isLoading ? (
-          <div aria-hidden="true" className="divide-y divide-neutral-50">
-            {[0, 1, 2, 3].map((row) => <div className="flex gap-3.5 px-5 py-4" key={row}><Skeleton className="size-9 rounded-full" /><div className="flex flex-1 flex-col gap-2.5 pt-1"><Skeleton className="h-3 w-3/5" /><Skeleton className="h-2.5 w-1/4" /></div></div>)}
+          <div aria-hidden="true" className="divide-y divide-line border-b border-line">
+            {[0, 1, 2, 3].map((row) => <div className="flex gap-3.5 py-4" key={row}><Skeleton className="size-9 rounded-full" /><div className="flex flex-1 flex-col gap-2.5 pt-1"><Skeleton className="h-3 w-3/5" /><Skeleton className="h-2.5 w-1/4" /></div></div>)}
           </div>
         ) : notifications.length === 0 ? (
           !error && (
@@ -131,21 +132,21 @@ export function NotificationsPage({ role }: { role: NotificationRole }) {
           )
         ) : (
           <>
-            <ul className="divide-y divide-neutral-50" data-notifications-list="">
-              {notifications.map((item) => {
+            <ul className="divide-y divide-line border-b border-line" data-notifications-list="">
+              {notifications.map((item, index) => {
                 const { Icon, tone } = icons[item.type] ?? { Icon: Bell, tone: "bg-neutral-100 text-neutral-700" };
                 return (
-                  <li className={clsx("flex items-start gap-3 px-3 py-4 md:px-5", !item.isRead && "bg-brand-50/50")} data-notification-row={item.id} key={item.id}>
-                    <span aria-hidden="true" className={clsx("mt-3.5 size-2 shrink-0 rounded-full", !item.isRead && "bg-brand-700")} />
+                  <li className={clsx("row-in flex items-start gap-3.5 py-4", !item.isRead && "bg-white pl-4 shadow-[inset_4px_0_0_var(--brass)] max-md:pr-3 md:pr-4")} data-notification-row={item.id} key={item.id} style={{ "--row": Math.min(index, 8) } as CSSProperties}>
                     <span aria-hidden="true" className={clsx("flex size-9 shrink-0 items-center justify-center rounded-full", tone)}><Icon className="size-[18px]" /></span>
                     <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-4 gap-y-1">
                       <div className="min-w-0 flex-1 basis-60">
-                        <button className={clsx("rounded-sm text-left text-[15px]/[22px] wrap-anywhere hover:underline", item.isRead ? "text-neutral-700" : "font-semibold text-neutral-900")} onClick={() => void open(item)} type="button">
+                        <button className={clsx("rounded-sm text-left text-[17px]/6 wrap-anywhere hover:underline", item.isRead ? "text-neutral-700" : "font-semibold text-neutral-900")} onClick={() => void open(item)} type="button">
                           {!item.isRead && <span className="sr-only">Unread: </span>}
                           {item.message}
                         </button>
-                        <p className="mt-1 text-code text-neutral-600">{notificationTime(item.createdAt)}</p>
+                        <p className="mt-1 font-mono text-code text-neutral-600">{notificationTime(item.createdAt)}</p>
                       </div>
+                      {role === "institution" && item.type === "CORRECTION_REQUEST" && <Button onClick={() => void open(item)} size="sm">Review</Button>}
                       {!item.isRead && <Button className="-mr-2 max-md:-ml-4" onClick={() => void markRead(item)} size="sm" variant="ghost">Mark as read</Button>}
                     </div>
                   </li>
@@ -155,7 +156,7 @@ export function NotificationsPage({ role }: { role: NotificationRole }) {
             <Pagination onPageChange={(next) => reload({ page: next })} page={page} pageSize={PAGE_SIZE} total={total} />
           </>
         )}
-      </Card>
+      </Block>
     </div>
   );
 }

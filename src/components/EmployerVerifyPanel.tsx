@@ -7,8 +7,8 @@ import { QrPhotoButton } from "@/components/QrPhotoButton";
 import { QrScanButton } from "@/components/public/QrScanButton";
 import { Alert } from "@/components/ui/Alert";
 import { Button, buttonStyles } from "@/components/ui/Button";
-import { Card, PageHeader } from "@/components/ui/Card";
 import { Field, Input } from "@/components/ui/Field";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
 import { VerificationChecking } from "@/components/VerificationChecking";
 import { VerificationRequestError, VerificationResult } from "@/components/VerificationResult";
 import { ApiError, verifyCertificate, type CertificateVerificationResult } from "@/lib/api";
@@ -16,6 +16,8 @@ import { certificateIdInput } from "@/lib/useCertificateIdForm";
 import { normaliseCertificateUid, validateCertificateUid } from "@/lib/verification";
 
 type Method = "qr" | "manual_id";
+
+const inlineAction = "text-link inline-flex cursor-pointer items-center gap-2 rounded-sm font-semibold";
 
 /** Checks one certificate in place: every check is recorded for this employer. */
 export function EmployerVerifyPanel({ initialUid = "" }: { initialUid?: string }) {
@@ -87,27 +89,29 @@ export function EmployerVerifyPanel({ initialUid = "" }: { initialUid?: string }
 
   const scanIcon = <ScanLine aria-hidden="true" className="size-[18px]" />;
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader description={<>Check one certificate by its ID or QR code. For many at once, use <Link className="text-link rounded-sm" href="/employer/bulk">Bulk verify</Link>.</>} title="Verify a certificate" />
+    <div className="flex flex-col gap-8">
+      <PageHeader lines={["Check it", <>before you <Accent>trust it.</Accent></>]} />
 
-      <Card as="div" className="p-4 md:p-5">
-        <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
+      <div>
+        <form className="flex max-w-[900px] flex-col gap-4" noValidate onSubmit={handleSubmit}>
           {/* On phones the camera is the quickest way, so it comes first. */}
-          <QrScanButton className={`${buttonStyles({ size: "lg", variant: "primary" })} md:hidden`} disabled={isVerifying} onScan={handleScan}>{scanIcon}Scan the QR code</QrScanButton>
-          <Field error={validationError} id="certificate-uid" label="Certificate ID">
+          <QrScanButton className={`${buttonStyles({ size: "xl", variant: "primary" })} rounded-none! md:hidden`} disabled={isVerifying} onScan={handleScan}>{scanIcon}Scan the QR code</QrScanButton>
+          <Field error={validationError} id="certificate-uid" label={<span className="mono-label text-brass-dark">Certificate ID</span>}>
             {(control) => (
-              <div className="flex flex-wrap gap-2.5">
-                <Input {...control} {...certificateIdInput} className="min-h-12 flex-1 basis-80 text-body! max-md:basis-40" mono onChange={(event) => handleChange(event.target.value)} placeholder="3f2b8c1e-5a6d-4e7f-9a0b-1c2d3e4f5a6b" value={certificateUid} />
-                <Button className="max-md:border-neutral-200! max-md:bg-white! max-md:text-neutral-900!" loading={isVerifying} loadingText="Verifying…" size="lg" type="submit" variant="primary">Verify</Button>
-                <span aria-hidden="true" className="mx-1 w-px bg-neutral-100 max-xl:hidden" />
-                <QrScanButton className={`${buttonStyles({ size: "lg" })} max-md:hidden`} disabled={isVerifying} onScan={handleScan}>{scanIcon}Scan the QR code</QrScanButton>
-                <QrPhotoButton className={`${buttonStyles({ size: "lg" })} max-md:hidden`} disabled={isVerifying} onProblem={setPhotoProblem} onScan={handleScan}><ImageIcon aria-hidden="true" className="size-[18px]" />Upload a photo</QrPhotoButton>
+              <div className="flex max-md:flex-col max-md:gap-3">
+                <Input {...control} {...certificateIdInput} className="min-h-[60px]! flex-1 rounded-none! border-2! border-charcoal! px-[18px]! text-[17px]! lg:text-[20px]!" mono onChange={(event) => handleChange(event.target.value)} placeholder="3f2b8c1e-5a6d-4e7f-9a0b-1c2d3e4f5a6b" value={certificateUid} />
+                <Button className="rounded-none! max-md:border-neutral-200! max-md:bg-white! max-md:text-neutral-900!" loading={isVerifying} loadingText="Verifying…" size="xl" type="submit" variant="primary">Verify</Button>
               </div>
             )}
           </Field>
+          <div className="flex flex-wrap items-center gap-x-7 gap-y-2 text-[15px]/[22px]">
+            <QrScanButton className={`${inlineAction} max-md:hidden`} disabled={isVerifying} onScan={handleScan}>{scanIcon}Scan the QR code</QrScanButton>
+            <QrPhotoButton className={`${inlineAction} max-md:hidden`} disabled={isVerifying} onProblem={setPhotoProblem} onScan={handleScan}><ImageIcon aria-hidden="true" className="size-[18px]" />Upload a photo</QrPhotoButton>
+            <span className="text-neutral-600">For many at once, use <Link className="text-link rounded-sm font-semibold" href="/employer/bulk">Bulk verify</Link>.</span>
+          </div>
           {photoProblem && <Alert live="alert" tone="warning">{photoProblem}</Alert>}
         </form>
-      </Card>
+      </div>
 
       {isVerifying && <VerificationChecking />}
       {requestError && (
@@ -120,14 +124,14 @@ export function EmployerVerifyPanel({ initialUid = "" }: { initialUid?: string }
         />
       )}
       {outcome && (
-        <div className="relative flex flex-col gap-4">
+        <div className="border-t-2 border-charcoal pt-6">
           <VerificationResult
             actions={outcome.result.result === "pending-chain" && <Button className="self-start max-md:w-full" icon={<RotateCw aria-hidden="true" className="size-[18px]" />} onClick={() => checkAgain(outcome.uid, outcome.method)} size="lg">Check again</Button>}
             checkedAt={outcome.checkedAt}
             checkedUid={outcome.uid}
             result={outcome.result}
+            saved={<Link className="text-link rounded-sm" href="/employer/history">Saved to your history</Link>}
           />
-          <Link className="text-link self-start rounded-sm text-body-sm font-semibold md:absolute md:top-0 md:right-0" href="/employer/history">Saved to your history</Link>
         </div>
       )}
     </div>

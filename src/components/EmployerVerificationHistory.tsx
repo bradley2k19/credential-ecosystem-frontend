@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Block } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { Card, PageHeader } from "@/components/ui/Card";
 import { ShortId } from "@/components/ui/CopyButton";
 import { DataTable, type Column } from "@/components/ui/DataTable";
 import { Field, Input } from "@/components/ui/Field";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, ErrorState } from "@/components/ui/states";
@@ -34,7 +35,7 @@ const columns: Column<EmployerVerificationRecord>[] = [
     id: "certificate", header: "Certificate",
     // Tampered and unknown ones have no details: there is nothing that could be trusted.
     cell: (record) => record.certificate && record.result !== "TAMPERED"
-      ? <><span className="block font-semibold wrap-anywhere">{record.certificate.certificateType}</span><span className="block text-code wrap-anywhere text-neutral-600">{record.certificate.programName}</span></>
+      ? <><span className="block text-[17px]/6 font-semibold wrap-anywhere">{record.certificate.certificateType}</span><span className="block text-code wrap-anywhere text-neutral-600">{record.certificate.programName}</span></>
       : <span className="text-neutral-600 max-md:sr-only">No details</span>,
   },
   { id: "id", header: "Certificate ID", cell: (record) => <ShortId value={record.certificateUidQueried} what="certificate ID" /> },
@@ -82,10 +83,10 @@ export function EmployerVerificationHistory() {
   const changeFilter = (change: Partial<Filters>) => load({ filters: { ...filters, ...change } });
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader actions={<ButtonLink href="/employer/reports">Reports and downloads</ButtonLink>} description="Every check made from this account, newest first." title="History" />
-      <Card>
-        <div className="flex flex-wrap items-end gap-3 border-b border-neutral-100 p-4">
+    <div className="flex flex-col gap-8">
+      <PageHeader actions={<ButtonLink className="rounded-none!" href="/employer/reports" size="lg">Download as CSV</ButtonLink>} description="Every check made from this account, newest first. The download is on the Reports page, for the dates you choose." lines={["Every check", <>you have <Accent>made.</Accent></>]} />
+      <Block>
+        <div className="flex flex-wrap items-end gap-3 pt-4 pb-6">
           <Field className="max-md:basis-full" label="Result">
             {(control) => (
               <Select {...control} onChange={(event) => changeFilter({ result: event.target.value as Filters["result"] })} value={filters.result}>
@@ -101,11 +102,11 @@ export function EmployerVerificationHistory() {
           <Field className="max-md:flex-1" label="From">{(control) => <Input {...control} max={filters.to || undefined} onChange={(event) => changeFilter({ from: event.target.value })} type="date" value={filters.from} />}</Field>
           <Field className="max-md:flex-1" label="To">{(control) => <Input {...control} min={filters.from || undefined} onChange={(event) => changeFilter({ to: event.target.value })} type="date" value={filters.to} />}</Field>
           {isFiltered && <Button onClick={() => load({ filters: noFilters })} variant="ghost">Clear filters</Button>}
-          <p className="ml-auto self-center text-code text-neutral-600 max-md:ml-0 max-md:basis-full" role="status">{isLoading ? "Loading…" : error || rangeProblem ? "" : formatCount(total, "check")}</p>
+          <p className="mono-label ml-auto self-end pb-3 text-neutral-600 max-md:ml-0 max-md:basis-full max-md:pb-0" role="status">{isLoading ? "Loading…" : error || rangeProblem ? "" : formatCount(total, "check")}</p>
           {rangeProblem && <p className="basis-full text-code text-danger-700" role="alert">{rangeProblem}</p>}
         </div>
         {error ? (
-          <ErrorState className="m-4" onRetry={() => load({ page })} title="The history could not be loaded">{error}</ErrorState>
+          <ErrorState onRetry={() => load({ page })} title="The history could not be loaded">{error}</ErrorState>
         ) : !isLoading && total === 0 ? (
           isFiltered
             ? <EmptyState action={<Button onClick={() => load({ filters: noFilters })}>Clear filters</Button>} drawing="search" title="No checks match these filters" />
@@ -116,7 +117,7 @@ export function EmployerVerificationHistory() {
             {total > 0 && <Pagination disabled={isLoading} onPageChange={(next) => load({ page: next })} page={page} pageSize={PAGE_SIZE} total={total} />}
           </>
         )}
-      </Card>
+      </Block>
     </div>
   );
 }

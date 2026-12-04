@@ -7,9 +7,10 @@ import { useEffect, useState } from "react";
 import { emptyStudentDraft, StudentAddDrawer, type StudentDraft } from "@/components/StudentAddDrawer";
 import { StudentEditDialog } from "@/components/StudentEditDialog";
 import { Alert } from "@/components/ui/Alert";
+import { Aside, Block } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
-import { Card, PageHeader } from "@/components/ui/Card";
 import { DataTable, type Column } from "@/components/ui/DataTable";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
 import { Pagination } from "@/components/ui/Pagination";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { SecretReveal } from "@/components/ui/SecretReveal";
@@ -61,12 +62,12 @@ export function InstitutionStudentsPanel({ description, editStudentId, returnTo 
   }
 
   const openAddForm = () => setIsAdding(true);
-  const addButton = (label = "Add student") => <Button icon={<Plus aria-hidden="true" className="size-4" strokeWidth={2.5} />} onClick={openAddForm} variant="primary">{label}</Button>;
+  const addButton = (label = "Add student") => <Button className="rounded-none!" icon={<Plus aria-hidden="true" className="size-4" strokeWidth={2.5} />} onClick={openAddForm} size="lg" variant="primary">{label}</Button>;
   const isEmpty = !list.isFirstLoad && !list.error && list.total === 0;
 
   return (
-    <div className="flex flex-col gap-5">
-      <PageHeader actions={addButton()} description={description} title="Students" />
+    <div className="flex flex-col gap-7">
+      <PageHeader actions={addButton()} description={description} lines={[list.isFirstLoad || list.error || list.query ? "Your students." : `${formatCount(list.total, "student")}.`, <>Keep them <Accent>right.</Accent></>]} />
 
       {created && <SecretReveal email={created.email} key={created.id} onDismiss={() => setCreated(null)} password={created.temporaryPassword} testId="student-temporary-password" title={`${created.fullName} was added. Here are their sign-in details.`} />}
       {saved && (
@@ -76,18 +77,18 @@ export function InstitutionStudentsPanel({ description, editStudentId, returnTo 
       )}
       {editError && <Alert tone="danger"><strong className="font-semibold">That student could not be opened.</strong> {editError}</Alert>}
 
-      <Card aria-label="Student list" className="overflow-hidden">
+      <Block aria-label="Student list">
         {(!isEmpty || list.query) && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-neutral-100 px-4 py-3.5" role="search">
-            <SearchInput className="max-w-[380px] flex-1 basis-64" label="Search students" onValueChange={list.changeSearch} placeholder="Search by name or student number" value={list.search} />
-            <p aria-live="polite" className="text-code text-neutral-600 md:ml-auto">
+          <div className="flex flex-wrap items-end gap-x-6 gap-y-3 pt-5 pb-6" role="search">
+            <SearchInput className="max-w-[560px] flex-1 basis-64 [&_input]:min-h-[52px] [&_input]:rounded-none [&_input]:border-2 [&_input]:border-charcoal [&_input]:text-[17px]" label="Search students" onValueChange={list.changeSearch} placeholder="Search by name or student number" value={list.search} />
+            <p aria-live="polite" className="mono-label text-neutral-600 md:ml-auto">
               {list.isFirstLoad || list.error ? "" : list.query ? `${formatCount(list.total, "match", "matches")} for “${list.query}”` : formatCount(list.total, "student")}
             </p>
           </div>
         )}
 
         {list.error ? (
-          <ErrorState className="m-4 md:m-6" onRetry={list.reload} title="We could not load your students">{list.error}</ErrorState>
+          <ErrorState className="mt-5" onRetry={list.reload} title="We could not load your students">{list.error}</ErrorState>
         ) : isEmpty ? (
           list.query ? (
             <EmptyState action={<Button onClick={() => list.changeSearch("")}>Clear search</Button>} drawing="search" title={`No students match “${list.query}”`}>Check the spelling, or search by student number instead.</EmptyState>
@@ -101,6 +102,7 @@ export function InstitutionStudentsPanel({ description, editStudentId, returnTo 
               columns={studentColumns((student) => { setSaved(null); setEditing(student); })}
               highlightedKey={created?.id ?? saved?.id}
               loading={list.isFirstLoad}
+              minWidth={640}
               rowKey={(student) => student.id}
               rowProps={(student) => ({ "data-student-row": student.id })}
               rows={list.rows}
@@ -108,8 +110,9 @@ export function InstitutionStudentsPanel({ description, editStudentId, returnTo 
             {!list.isFirstLoad && <Pagination disabled={list.isStale} onPageChange={list.setPage} page={list.page} pageSize={STUDENTS_PER_PAGE} total={list.total} />}
           </div>
         )}
-        {list.query && !list.isSearchComplete && <p className="border-t border-neutral-100 px-4 py-3 text-code text-neutral-600">Only the 2,000 most recently added students are searched.</p>}
-      </Card>
+        {list.query && !list.isSearchComplete && <p className="pb-2 text-body-sm text-neutral-600">Only the 2,000 most recently added students are searched.</p>}
+      </Block>
+      {!isEmpty && <Aside>Names appear on certificates exactly as written here. Check spelling and accents before a certificate is issued.</Aside>}
 
       {isAdding && <StudentAddDrawer draft={draft} onClose={() => setIsAdding(false)} onCreated={handleCreated} onDraftChange={setDraft} />}
       {editing && <StudentEditDialog onClose={() => setEditing(null)} onSaved={handleSaved} student={editing} />}
@@ -122,20 +125,19 @@ function studentColumns(onEdit: (student: StudentRecord) => void): Column<Studen
     {
       id: "name",
       header: "Name",
-      className: "wrap-anywhere md:max-w-[360px]",
-      cell: (student) => <><span className="font-semibold">{student.fullName}</span><span className="block text-code text-neutral-600">{student.user.email}</span></>,
+      className: "wrap-anywhere md:max-w-[340px]",
+      cell: (student) => <><span className="text-[18px]/6 font-semibold">{student.fullName}</span><span className="block text-body-sm text-neutral-600">{student.user.email}</span></>,
     },
-    { id: "number", header: "Student number", className: "font-mono text-code whitespace-nowrap", cell: (student) => student.studentNumber },
+    { id: "number", header: "Student number", className: "font-mono text-body-sm/[22px] whitespace-nowrap", cell: (student) => student.studentNumber },
     // On a phone card the programme and the year share a line: "Software Engineering · enrolled 2022".
     { id: "programme", header: "Programme", className: "max-md:basis-auto!", cell: (student) => student.programName },
-    { id: "year", header: "Enrolment year", className: "tabular-nums max-md:basis-auto!", cell: (student) => <><span className="md:hidden">· enrolled </span>{student.enrollmentYear}</> },
+    { id: "year", header: "Enrolled", className: "md:font-mono md:text-body-sm/[22px] max-md:basis-auto!", cell: (student) => <><span className="md:hidden">· enrolled </span>{student.enrollmentYear}</> },
     {
       id: "actions",
       header: "Actions",
       headerHidden: true,
       align: "end",
-      className: "max-md:-ml-4 md:py-2!",
-      cell: (student) => <Button aria-label={`Edit ${student.fullName}`} onClick={() => onEdit(student)} size="sm" variant="ghost">Edit</Button>,
+      cell: (student) => <button aria-label={`Edit ${student.fullName}`} className="text-link rounded-sm font-semibold max-md:min-h-11 max-md:pr-4" onClick={() => onEdit(student)} type="button">Edit</button>,
     },
   ];
 }

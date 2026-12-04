@@ -1,25 +1,31 @@
 "use client";
 
+import { clsx } from "clsx";
+import { Download } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import {
-  downloadInstitutionCertificatesCsv,
-  getInstitutionReportSummary,
-  type CertificateExportFilters,
-  type InstitutionReportSummary,
-} from "@/lib/api";
-import { verificationResultClasses, verificationResultLabels } from "@/lib/verification";
+import { Alert } from "@/components/ui/Alert";
+import { Block, BlockHeader, Figure, Figures } from "@/components/ui/Block";
+import { Button } from "@/components/ui/Button";
+import { Field, Input } from "@/components/ui/Field";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
+import { Select } from "@/components/ui/Select";
+import { ErrorState, Skeleton } from "@/components/ui/states";
+import { VerdictPill } from "@/components/VerdictPill";
+import { downloadInstitutionCertificatesCsv, getInstitutionReportSummary, type CertificateExportFilters, type InstitutionReportSummary } from "@/lib/api";
+import { localDateStamp, saveFile } from "@/lib/csv";
+import { formatNumber } from "@/lib/format";
 
 const resultOrder = ["VALID", "REVOKED", "TAMPERED", "PENDING_CHAIN"] as const;
+const resultBars = { VALID: "bg-success-600", REVOKED: "bg-danger-600", TAMPERED: "bg-danger-900", PENDING_CHAIN: "bg-warning-600" };
 
-/** Today's date in the browser's time zone as YYYY-MM-DD, for the download file name. */
-function localDateStamp() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-}
+/** A share of a total, never rounded up to 100%. */
+const share = (part: number, total: number) => (total > 0 ? `${Math.floor((part / total) * 100)}% of issued` : "none issued yet");
 
 export function InstitutionReports() {
   const [summary, setSummary] = useState<InstitutionReportSummary | null>(null);
   const [summaryError, setSummaryError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const [exportFilters, setExportFilters] = useState<CertificateExportFilters>({ status: "", from: "", to: "" });
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState("");
@@ -32,22 +38,14 @@ export function InstitutionReports() {
         if (active) setSummaryError(requestError instanceof Error ? requestError.message : "The summary could not be loaded.");
       });
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
 
   async function handleDownload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setIsDownloading(true);
     setDownloadError("");
     try {
-      const blob = await downloadInstitutionCertificatesCsv(exportFilters);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `certificates-${localDateStamp()}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      saveFile(await downloadInstitutionCertificatesCsv(exportFilters), `certificates-${localDateStamp()}.csv`);
     } catch (requestError) {
       setDownloadError(requestError instanceof Error ? requestError.message : "The export could not be downloaded.");
     } finally {
@@ -55,93 +53,84 @@ export function InstitutionReports() {
     }
   }
 
+  const loading = !summary;
+  const certificates = summary?.certificates;
+  const verifications = summary?.verifications;
+  const total = certificates?.total ?? 0;
+  const needingAttention = certificates?.issueMissingOrFailed ?? 0;
   return (
-    <section>
-      <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Institution workspace</p>
-        <h1 className="mt-2 text-3xl font-semibold text-slate-950">Reports</h1>
-        <p className="mt-2 text-slate-600">A summary of the certificates you issued and how often they were verified.</p>
-      </div>
+    <div className="flex flex-col gap-9">
+      <PageHeader description="How many certificates you have issued, and how often they are checked." lines={["Your certificates,", <Accent key="accent">in numbers.</Accent>]} />
 
-      {summaryError && <p className="mt-6 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{summaryError}</p>}
-      {!summary && !summaryError && <p className="mt-6 text-sm text-slate-600">Loading summary...</p>}
-      {summary && (
+      {summaryError && !summary ? (
+        <ErrorState onRetry={() => { setSummaryError(""); setAttempt((current) => current + 1); }} title="The summary could not be loaded">{summaryError}</ErrorState>
+      ) : (
         <>
-          <h2 className="mt-8 text-lg font-semibold text-slate-950">Certificates</h2>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <SummaryCard label="Certificates issued" value={summary.certificates.total} />
-            <SummaryCard label="Active" value={summary.certificates.active} />
-            <SummaryCard label="Revoked" value={summary.certificates.revoked} />
-            <SummaryCard label="Confirmed on-chain" value={summary.certificates.issueConfirmed} />
-            <SummaryCard
-              hint="Issuance missing or failed on-chain"
-              label="Needing attention"
-              tone={summary.certificates.issueMissingOrFailed > 0 ? "warning" : "default"}
-              value={summary.certificates.issueMissingOrFailed}
-            />
-            {summary.certificates.issuePending > 0 && <SummaryCard hint="Issuance awaiting confirmation" label="Pending on-chain" value={summary.certificates.issuePending} />}
-          </div>
-
-          <h2 className="mt-8 text-lg font-semibold text-slate-950">Verifications</h2>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <SummaryCard label="Verifications in total" value={summary.verifications.total} />
-            <SummaryCard label="Last 30 days" value={summary.verifications.last30Days} />
-            <div className="rounded-md border border-slate-200 bg-white p-4">
-              <p className="text-sm font-medium text-slate-600">By result</p>
-              <ul className="mt-3 space-y-2 text-sm">
-                {resultOrder.map((result) => (
-                  <li className="flex items-center justify-between gap-3" key={result}>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${verificationResultClasses[result]}`}>{verificationResultLabels[result]}</span>
-                    <span className="font-semibold text-slate-900">{summary.verifications.byResult[result] ?? 0}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          {loading && <p className="sr-only" role="status">Loading the summary</p>}
+          <section aria-label="Certificates" className="flex flex-col gap-9">
+            <Figures>
+              <Figure hint="since you joined" label="Certificates issued" loading={loading} value={total} />
+              <Figure hint={share(certificates?.active ?? 0, total)} label="Active" loading={loading} value={certificates?.active ?? 0} />
+              <Figure hint={share(certificates?.revoked ?? 0, total)} label="Revoked" loading={loading} value={certificates?.revoked ?? 0} />
+            </Figures>
+            <Figures>
+              <Figure hint={share(certificates?.issueConfirmed ?? 0, total)} label="Confirmed on-chain" loading={loading} value={certificates?.issueConfirmed ?? 0} />
+              <Figure hint="waiting for the network" label="Pending on-chain" loading={loading} value={certificates?.issuePending ?? 0} />
+              <Figure
+                hint={needingAttention > 0 ? <Link className="text-link rounded-sm font-semibold" href="/institution/certificates">Retry the on-chain step</Link> : "nothing to do"}
+                label="Needing attention"
+                loading={loading}
+                tone={needingAttention > 0 ? "danger" : "default"}
+                value={needingAttention}
+              />
+            </Figures>
+          </section>
+          <div className="grid items-start gap-x-14 gap-y-9 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <Figures aria-label="Verifications" className="lg:grid-flow-row! lg:grid-cols-2!" role="group">
+              <Figure hint="since you joined" label="Verifications" loading={loading} value={verifications?.total ?? 0} />
+              <Figure hint="of your certificates" label="Last 30 days" loading={loading} value={verifications?.last30Days ?? 0} />
+            </Figures>
+            <Block>
+              <BlockHeader title="Results of all verifications" />
+              {verifications ? (
+                <ul className="border-b border-line text-[15px]/[22px]">
+                  {resultOrder.map((result) => {
+                    const count = verifications.byResult[result] ?? 0;
+                    return (
+                      <li className="grid grid-cols-[8.5rem_minmax(0,1fr)_4rem] items-center gap-3 border-t border-line py-3" key={result}>
+                        <span><VerdictPill audience="institution" result={result} /></span>
+                        <span aria-hidden="true" className="h-2 overflow-hidden bg-paper-2"><span className={clsx("block h-full", resultBars[result], count > 0 && "min-w-1")} style={{ width: `${verifications.total > 0 ? (count / verifications.total) * 100 : 0}%` }} /></span>
+                        <span className="text-right font-semibold tabular-nums">{formatNumber(count)}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : <Skeleton className="h-44 w-full" />}
+            </Block>
           </div>
         </>
       )}
 
-      <div className="mt-10 border-t border-slate-200 pt-6">
-        <h2 className="text-lg font-semibold text-slate-950">Download certificates (CSV)</h2>
-        <p className="mt-1 text-sm text-slate-600">Every certificate you issued, optionally filtered by status and issue date. Up to 10,000 rows.</p>
-        <form className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end" onSubmit={handleDownload}>
-          <label className="block text-sm font-medium text-slate-700" htmlFor="export-status">
-            Status
-            <select
-              className="field"
-              id="export-status"
-              onChange={(event) => setExportFilters((current) => ({ ...current, status: event.target.value as CertificateExportFilters["status"] }))}
-              value={exportFilters.status}
-            >
-              <option value="">All</option>
-              <option value="ACTIVE">Active</option>
-              <option value="REVOKED">Revoked</option>
-            </select>
-          </label>
-          <label className="block text-sm font-medium text-slate-700" htmlFor="export-from">
-            Issued from
-            <input className="field" id="export-from" max={exportFilters.to || undefined} onChange={(event) => setExportFilters((current) => ({ ...current, from: event.target.value }))} type="date" value={exportFilters.from} />
-          </label>
-          <label className="block text-sm font-medium text-slate-700" htmlFor="export-to">
-            Issued to
-            <input className="field" id="export-to" min={exportFilters.from || undefined} onChange={(event) => setExportFilters((current) => ({ ...current, to: event.target.value }))} type="date" value={exportFilters.to} />
-          </label>
-          <button className="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60" disabled={isDownloading} type="submit">
-            {isDownloading ? "Preparing download..." : "Download CSV"}
-          </button>
+      <Block>
+        <BlockHeader description="Every certificate you issued, optionally by status and issue date. Up to 10,000 rows." title="Download certificates (CSV)" />
+        <form className="flex flex-col gap-4" onSubmit={handleDownload}>
+          <div className="flex flex-wrap items-end gap-3">
+            <Field className="max-md:w-full md:w-48" id="export-status" label="Status">
+              {(control) => (
+                <Select {...control} onChange={(event) => setExportFilters((current) => ({ ...current, status: event.target.value as CertificateExportFilters["status"] }))} value={exportFilters.status}>
+                  <option value="">All statuses</option>
+                  <option value="ACTIVE">Active</option>
+                  <option value="REVOKED">Revoked</option>
+                </Select>
+              )}
+            </Field>
+            <Field className="max-md:flex-1" id="export-from" label="Issued from">{(control) => <Input {...control} max={exportFilters.to || undefined} onChange={(event) => setExportFilters((current) => ({ ...current, from: event.target.value }))} type="date" value={exportFilters.from} />}</Field>
+            <Field className="max-md:flex-1" id="export-to" label="Issued to">{(control) => <Input {...control} min={exportFilters.from || undefined} onChange={(event) => setExportFilters((current) => ({ ...current, to: event.target.value }))} type="date" value={exportFilters.to} />}</Field>
+            <Button className="max-md:w-full" icon={<Download aria-hidden="true" className="size-[18px]" />} loading={isDownloading} loadingText="Preparing download…" type="submit" variant="primary">Download CSV</Button>
+          </div>
+          {downloadError && <Alert tone="danger">{downloadError}</Alert>}
         </form>
-        {downloadError && <p className="mt-4 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{downloadError}</p>}
-      </div>
-    </section>
-  );
-}
-
-function SummaryCard({ label, value, hint, tone = "default" }: { label: string; value: number; hint?: string; tone?: "default" | "warning" }) {
-  return (
-    <div className={`rounded-md border p-4 ${tone === "warning" ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-white"}`}>
-      <p className="text-sm font-medium text-slate-600">{label}</p>
-      <p className="mt-2 text-3xl font-semibold text-slate-950">{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      </Block>
     </div>
   );
 }

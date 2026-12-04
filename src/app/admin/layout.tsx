@@ -30,7 +30,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     <AppShell
       email={user.email}
       homeHref="/admin/dashboard"
-      identity={{ name: "Platform administrator", detail: BRAND.name, platform: true }}
+      identity={{ tag: "Platform", name: "Administrator", detail: BRAND.name }}
       items={navigation}
       navigationLabel="Administrator navigation"
       onLogout={handleLogout}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, ChevronLeft, Download, FileCheck, Link2, Share2 } from "lucide-react";
+import { ArrowRight, Check, Download, FileCheck, Link2, Share2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,10 +12,11 @@ import { CertificateCorrectionSection } from "@/components/corrections/Certifica
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { publicRecordNote, publicRecordState, StudentCertificatePills } from "@/components/StudentCertificateBadges";
 import { Alert } from "@/components/ui/Alert";
+import { Block, BlockHeader, KeyValueList } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
-import { Card, CardHeader, KeyValueList, PageHeader } from "@/components/ui/Card";
 import { ShortId } from "@/components/ui/CopyButton";
 import { Input } from "@/components/ui/Field";
+import { Accent, PageHeader } from "@/components/ui/PageHeader";
 import { ErrorState, Skeleton } from "@/components/ui/states";
 import { getStudentCertificate, getStudentCorrectionRequests, type CorrectionRequest, type StudentCertificateDetail as StudentCertificateRecord } from "@/lib/api";
 import { getQrVerificationLink, getVerificationLink } from "@/lib/appUrl";
@@ -24,10 +25,13 @@ import { certificatePdfFileName } from "@/lib/certificatePdf";
 import { formatDate } from "@/lib/format";
 
 const QR_SIZE = 256;
-const drawingPlaceholder = <Skeleton className="aspect-[1.414] w-full rounded-xl" />;
+const drawingPlaceholder = <Skeleton className="aspect-[1.2] w-full rounded-none" />;
 
 // The renderer and its fonts come after the page, so the details and the actions are there first.
 const CertificateFigure = dynamic(() => import("@/components/certificate/VerifiedCertificate").then((module) => module.VerifiedCertificate), { ssr: false, loading: () => drawingPlaceholder });
+
+/** How an issued certificate lies on the page: a sheet on the darker paper. */
+const issuedFigure = { figure: "flex flex-col gap-4 border-t-2 border-charcoal bg-paper-2 p-4 md:p-6", caption: "mono-label min-w-0 text-brass-dark", sheet: "bg-white p-2 shadow-md md:p-3" };
 
 interface LoadedCertificate {
   record: StudentCertificateRecord;
@@ -61,8 +65,7 @@ export function StudentCertificateDetail({ certificateId }: { certificateId: str
   }, [attempt, certificateId]);
 
   return (
-    <div className="flex flex-col gap-5">
-      <Link className="-ml-1 inline-flex min-h-8 items-center gap-1 self-start rounded-sm pr-2 text-body-sm font-semibold text-link max-md:min-h-11" href="/student/dashboard"><ChevronLeft aria-hidden="true" className="size-[18px]" />My certificates</Link>
+    <div className="flex flex-col gap-7">
       {error ? (
         <ErrorState onRetry={() => { setError(""); setAttempt((current) => current + 1); }} title="This certificate could not be loaded">{error}</ErrorState>
       ) : loaded ? (
@@ -70,8 +73,8 @@ export function StudentCertificateDetail({ certificateId }: { certificateId: str
       ) : (
         <div aria-busy="true" className="@container flex flex-col gap-5">
           <p className="sr-only" role="status">Loading the certificate</p>
-          <div className="flex flex-col gap-3"><Skeleton className="h-8 w-72 max-w-full" /><Skeleton className="h-5 w-56 max-w-full" /></div>
-          <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">{drawingPlaceholder}<div className="flex flex-col gap-4"><Skeleton className="h-48 w-full rounded-lg" /><Skeleton className="h-56 w-full rounded-lg" /></div></div>
+          <div className="flex flex-col gap-4"><Skeleton className="h-4 w-40" /><Skeleton className="h-24 w-[560px] max-w-full" /><Skeleton className="h-5 w-56 max-w-full" /></div>
+          <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">{drawingPlaceholder}<div className="flex flex-col gap-4"><Skeleton className="h-48 w-full" /><Skeleton className="h-56 w-full" /></div></div>
         </div>
       )}
     </div>
@@ -135,21 +138,22 @@ function CertificateView({ record, render, qrDataUrl, correction, onCorrection }
       <PageHeader
         actions={(
           <>
-            <Button icon={copied ? <Check aria-hidden="true" className="size-[18px] text-success-700" strokeWidth={2.5} /> : <Link2 aria-hidden="true" className="size-[18px]" />} onClick={() => void handleCopy()}>
+            <Button className="rounded-none!" icon={copied ? <Check aria-hidden="true" className="size-[18px] text-success-700" strokeWidth={2.5} /> : <Link2 aria-hidden="true" className="size-[18px]" />} onClick={() => void handleCopy()} size="lg">
               <span aria-live="polite">{copied ? "Link copied" : <>Copy <span className="max-md:hidden">verification </span>link</>}</span>
             </Button>
-            {canShare && <Button icon={<Share2 aria-hidden="true" className="size-[18px]" />} onClick={() => void handleShare()}>Share</Button>}
+            {canShare && <Button className="rounded-none!" icon={<Share2 aria-hidden="true" className="size-[18px]" />} onClick={() => void handleShare()} size="lg">Share</Button>}
             {/* On phones it comes first, over the whole width. */}
-            <Button aria-describedby={isRevoked ? "revoked-note" : undefined} className="max-md:-order-1 max-md:basis-full!" disabled={isRevoked} icon={<Download aria-hidden="true" className="size-[18px]" />} loading={isExporting} loadingText="Preparing the PDF…" onClick={handleDownload} variant="primary">Download PDF</Button>
+            <Button aria-describedby={isRevoked ? "revoked-note" : undefined} className="rounded-none! max-md:-order-1 max-md:basis-full!" disabled={isRevoked} icon={<Download aria-hidden="true" className="size-[18px]" />} loading={isExporting} loadingText="Preparing the PDF…" onClick={handleDownload} size="lg" variant="primary">Download PDF</Button>
           </>
         )}
+        back={{ href: "/student/dashboard", label: "All my certificates" }}
         description={(
-          <span className="mt-2 flex flex-wrap items-center gap-2 text-body-sm">
+          <span className="flex flex-wrap items-center gap-2 text-[15px]/[22px]">
             <StudentCertificatePills certificate={record} replaced={Boolean(replacement)} />
             <span>{record.institutionName} · issued {formatDate(record.issueDate)}</span>
           </span>
         )}
-        title={record.certificateType}
+        lines={[record.certificateType, <Accent key="accent">{record.programName}</Accent>]}
       />
 
       {actionError && <Alert tone="danger">{actionError}</Alert>}
@@ -164,7 +168,7 @@ function CertificateView({ record, render, qrDataUrl, correction, onCorrection }
         </Alert>
       )}
       {isRevoked && replacement && (
-        <Link className="flex items-center gap-3 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3.5 text-body-sm text-brand-900 hover:border-brand-300" href={`/student/certificates/${replacement.id}`}>
+        <Link className="flex items-center gap-3 border-l-8 border-brass bg-white px-5 py-4 text-body text-brand-900 hover:bg-paper-2" href={`/student/certificates/${replacement.id}`}>
           <FileCheck aria-hidden="true" className="size-[22px] shrink-0 text-brand-700" />
           <span className="min-w-0 flex-1"><span className="block font-semibold">A corrected certificate replaces this one</span><span className="wrap-anywhere">{replacement.certificateType}</span></span>
           <ArrowRight aria-hidden="true" className="size-[18px] shrink-0" />
@@ -173,24 +177,24 @@ function CertificateView({ record, render, qrDataUrl, correction, onCorrection }
       {note && <Alert tone="warning"><strong className="font-semibold">{publicRecordState(record) === "pending" ? "Being recorded." : "Not on public record yet."}</strong> {note} You can still view and share this certificate.</Alert>}
 
       <div className="@container">
-        <div className="grid items-start gap-6 @4xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <div className="grid items-start gap-x-11 gap-y-10 @4xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <section aria-label="Certificate" className="min-w-0">
             <ErrorBoundary
               fallback={() => <Alert live="off" tone="warning">The certificate cannot be drawn on this device. Its details are complete, and its link works.</Alert>}
               name="student certificate"
               resetKeys={[render]}
             >
-              <CertificateFigure caption="Your certificate, as issued" render={render} revoked={isRevoked} />
+              <CertificateFigure caption="Your certificate, as issued" look={issuedFigure} render={render} revoked={isRevoked} />
             </ErrorBoundary>
             {record.snapshotIsFallback && <p className="mt-3 text-center text-code text-neutral-600">This certificate was issued before custom templates.</p>}
           </section>
 
-          <div className="flex min-w-0 flex-col gap-4">
-            <Card>
-              <CardHeader title="Share it" />
-              <div className="flex flex-col gap-4 px-6 pb-5 max-md:px-4">
+          <div className="flex min-w-0 flex-col gap-9">
+            <Block>
+              <BlockHeader title="Share it" />
+              <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-4">
-                  <Image alt={`QR code linking to the verification page for certificate ${record.certificateUid}`} className="size-[132px] shrink-0 rounded-md border border-neutral-100" height={QR_SIZE} src={qrDataUrl} unoptimized width={QR_SIZE} />
+                  <Image alt={`QR code linking to the verification page for certificate ${record.certificateUid}`} className="size-[132px] shrink-0 border border-line" height={QR_SIZE} src={qrDataUrl} unoptimized width={QR_SIZE} />
                   <div className="flex min-w-0 flex-col items-start gap-1.5 text-code text-neutral-600">
                     <span>Certificate ID</span>
                     <ShortId value={record.certificateUid} what="certificate ID" />
@@ -202,11 +206,10 @@ function CertificateView({ record, render, qrDataUrl, correction, onCorrection }
                   <Input className="text-code!" id="verification-link" mono onFocus={(event) => event.target.select()} readOnly value={verificationLink} />
                 </div>
               </div>
-            </Card>
-            <Card>
-              <h2 className="sr-only">Details</h2>
+            </Block>
+            <Block>
+              <BlockHeader title="Details" />
               <KeyValueList
-                className="px-6 py-5 max-md:px-4"
                 items={[
                   { label: "Student", value: record.student.fullName },
                   { label: "Student number", value: record.student.studentNumber, mono: true },
@@ -215,8 +218,9 @@ function CertificateView({ record, render, qrDataUrl, correction, onCorrection }
                   { label: "Issued", value: formatDate(record.issueDate) },
                   { label: "Graduated", value: record.graduationDate ? formatDate(record.graduationDate) : "Not specified" },
                 ]}
+                size="sm"
               />
-            </Card>
+            </Block>
             {correction && <CertificateCorrectionSection certificate={record} latest={correction.latest} loadError={correction.error} onCreated={onCorrection} />}
           </div>
         </div>

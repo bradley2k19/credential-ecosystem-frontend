@@ -31,7 +31,7 @@ export default function EmployerLayout({ children }: { children: ReactNode }) {
       email={user.email}
       homeHref="/employer/dashboard"
       // No endpoint returns the company's name, so the card shows the account.
-      identity={{ name: user.email, detail: "Employer" }}
+      identity={{ tag: "Employer", name: user.email }}
       items={navigation}
       navigationLabel="Employer navigation"
       onLogout={handleLogout}

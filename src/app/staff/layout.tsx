@@ -28,7 +28,7 @@ export default function StaffLayout({ children }: { children: ReactNode }) {
       email={user.email}
       homeHref="/staff/students"
       // The staff area only calls the student endpoints, so the institution's name is not known here.
-      identity={{ name: "Institution staff", detail: "Student records" }}
+      identity={{ tag: "Staff", name: "Student records" }}
       items={navigation}
       navigationLabel="Staff navigation"
       onLogout={handleLogout}
