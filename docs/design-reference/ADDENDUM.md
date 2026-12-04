@@ -149,3 +149,14 @@ On load: as in `DirB2`/`DirD` (headline lines rise, certificate settles, callout
 - Animate only `transform`, `opacity` and `clip-path`. Nothing that hides content if the animation does not run.
 - `prefers-reduced-motion: reduce` turns all of it off (the existing rule in `tokens.css` covers this).
 - This replaces the brief’s “no decorative animation” limit for the home page only. The app stays calm: only the counters and the evidence blocks animate.
+
+### 8.7 Inside the app (`boards/DirDApp.dc.html`)
+
+The main page of each role is redrawn in Direction D: student **My certificates**, employer **Verify**, institution **Overview**, staff **Students**, admin **Overview**. Content and actions are unchanged from their original boards; only presentation changes. Apply the same rules to **every other signed-in page**, taking content from that page's own board:
+
+1. Page title: Source Sans 3 700, 64 px, −0.045 em, two lines with one serif italic word in brass (40 px, one line, under 1024 px).
+2. A `[ 01 ]` mono label above the title, numbered to match the sidebar item.
+3. Lists as ruled rows (1 px `--line`); a 2 px charcoal rule opens each block. Boxed cards only for the certificate image and alerts. Tables keep real `<table>` markup, styled as ruled rows.
+4. Key figures 56 px heavy, tabular; small integers count up once on load.
+5. Sidebar: charcoal, numbered items, active item with a brass-light inset bar, brass-light mark and paper name.
+6. Calm: only title lines, row fade-in and counters animate, on load. No scroll motion in the app. Forms, dialogs, filters and pagination keep their existing components in the new colours.

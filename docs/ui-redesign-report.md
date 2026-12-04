@@ -1,5 +1,111 @@
 # Testamur UI redesign: report
 
+## Route checklist (4 December 2026)
+
+Every route in the [board → route map](design-reference/README.md), checked against the code on `ui-redesign` at `3ff49eb`: each page's components were read next to its board and compared with `main`.
+
+**7 done, 15 partly done, 12 not started, of 34.**
+
+- ☑ **Done**: matches its board. Where the system does not support something on a board, the page differs on purpose (section 4, decisions 15 to 32, and section 11).
+- ◐ **Partly done**: rebuilt with the new components, but not yet to the Direction D rules for signed-in pages.
+- ☐ **Not started**: the old page. Only the colours and the sidebar around it have changed.
+
+**Why no signed-in page is done.** The rules for signed-in pages (ADDENDUM §8.7, board `DirDApp`) were added after the last build. Where sections below call a student, employer or institution page "done", they mean its earlier board. All 15 partly done pages still need:
+
+| §8.7 rule | In the code now |
+| --- | --- |
+| 1. Title: heavy sans, 64 px, two lines, one serif italic word in brass | One line, serif, 32 px (`PageHeader` in `ui/Card.tsx`) |
+| 2. `[ 01 ]` label above the title | None |
+| 3. Ruled rows, and a 2 px charcoal rule that opens each block | White boxed cards (`Card`, `DataTable`) |
+| 4. Key figures 56 px, counting up once | 28 px, no counting (`StatCard`) |
+| 5. Numbered sidebar, brass bar on the current page | Charcoal, but with icons, no numbers and no bar (`ui/SidebarNav.tsx`) |
+| 6. Title lines, rows and counters animate on load | No such animation in the app |
+
+### Public
+
+| Status | Route | Board | Notes |
+| --- | --- | --- | --- |
+| ☑ Done | `/` | `DirD` screen 1, `PublicPhones` | With the load and scroll motion |
+| ☑ Done | `/verify` | `VerifyEntry`, `PublicPhones` | |
+| ☑ Done | `/verify/[certificateUid]` | `DirD` screen 2, `VerifyStates` | Five verdicts and the two states that are not verdicts |
+| ☑ Done | `/login` | `Login` | |
+| ☑ Done | `/register/institution` | `RegisterInstitution`, `PublicPhones` | |
+| ☑ Done | `/register/employer` | `RegisterEmployer` | |
+| ☑ Done | `/change-password` | `ChangePassword` | |
+
+### Student
+
+| Status | Route | Board | Still missing, besides the six rules |
+| --- | --- | --- | --- |
+| ◐ Partly done | `/student/dashboard` | `DirDApp` screen 1, `StudentDashDesktop`, `StudentPhones` | Certificates are a grid of cards, not ruled rows with "Open". No figures for Active, Being recorded and Replaced |
+| ◐ Partly done | `/student/certificates/[id]` | `StudentDesktop`, `StudentPhones` | Nothing else |
+| ◐ Partly done | `/student/history` | `StudentHistoryDesktop`, `StudentPhones` | Nothing else |
+| ◐ Partly done | `/student/corrections` | `StudentCorrectionsDesktop`, `StudentPhones` | Nothing else |
+| ◐ Partly done | `/student/notifications` | `StudentNotificationsDesktop`, `FinalPhones` | Nothing else |
+| ◐ Partly done | `/student/profile` | `StudentProfileDesktop`, `StudentPhones` | Nothing else |
+
+### Employer
+
+| Status | Route | Board | Still missing, besides the six rules |
+| --- | --- | --- | --- |
+| ◐ Partly done | `/employer/dashboard` | `DirDApp` screen 2, `EmployerVerify`, `EmployerPhones` | The verdict is in a rounded card, not on paper with the 8 px rule and the 96 px word. No charcoal strip for the reason. The ID field is in a card |
+| ◐ Partly done | `/employer/bulk` | `EmployerBulk`, `EmployerBulkDialog`, `EmployerPhones` | Results are one long list; the board has pages. Failed rows are retried group by group; the board has one button for all |
+| ◐ Partly done | `/employer/history` | `EmployerHistory`, `FinalPhones` | "Download CSV" is a link to Reports |
+| ◐ Partly done | `/employer/reports` | `EmployerReports` | Nothing else |
+
+### Institution
+
+| Status | Route | Board | Still missing, besides the six rules |
+| --- | --- | --- | --- |
+| ◐ Partly done | `/institution/dashboard` | `DirDApp` screen 3, `DirD` screen 3, `Overview` | Built to `Overview`. No single list of what needs attention, no "Today on your certificates", no "Your issuing set-up" |
+| ◐ Partly done | `/institution/students` | `Students`, `EditStudentDialog` | At 768 px, "Edit" is past the right edge of the card (section 8, point 9) |
+| ◐ Partly done | `/institution/notifications` | `InstNotifications` | No "Review" or "Retry" button on a notification |
+| ☐ Not started | `/institution/certificates` | `InstCertificates`, `InstIssueFlow` | Everything, with the issue and revoke dialogs. Also the 20-student limit (section 8, point 1) |
+| ☐ Not started | `/institution/corrections` | `InstCorrections` | Everything |
+| ☐ Not started | `/institution/verifications` | `InstVerifications` | Everything |
+| ☐ Not started | `/institution/reports` | `InstReports` | Everything |
+| ☐ Not started | `/institution/profile` | `InstProfile` | Everything, with the signatories |
+| ☐ Not started | `/institution/staff` | `InstStaff` | Everything |
+| ☐ Not started | `/institution/templates` | `InstTemplates` | Everything |
+| ☐ Not started | `/institution/templates/new` | `InstEditor`, `InstEditorSmall` | Everything inside the page. The frame around it is ready: icon rail, no top bar |
+| ☐ Not started | `/institution/templates/[id]` | `InstEditor`, `InstEditorSmall` | The same editor |
+
+### Staff
+
+| Status | Route | Board | Still missing, besides the six rules |
+| --- | --- | --- | --- |
+| ◐ Partly done | `/staff/students` | `DirDApp` screen 4, `StaffStudents`, `EditStudentDialog` | The same component as `/institution/students`, with the same 768 px problem |
+| ◐ Partly done | `/staff/account` | `StaffAccount` | Only the password form is new. The page around it is the old one, without the account details |
+
+### Administrator
+
+| Status | Route | Board | Still missing |
+| --- | --- | --- | --- |
+| ☐ Not started | `/admin/dashboard` | `DirDApp` screen 5, `AdminDashboard` | Everything |
+| ☐ Not started | `/admin/institutions` | `AdminInstitutions`, `AdminDialogs` | Everything, with the verify, grant and revoke dialogs |
+| ☐ Not started | `/admin/audit-log` | `AdminAudit` | Everything |
+
+### Boards that are not routes
+
+| Status | Board | Notes |
+| --- | --- | --- |
+| ☑ Done | `LogoGuidelines`, `VerifyStates`, `PublicPhones`, `EmployerBulkDialog`, `EditStudentDialog` | §8.7 leaves dialogs as they are, in the new colours |
+| ◐ Partly done | `Main` (tokens) | The colours are in. The sizes for signed-in pages (64 px titles, 56 px figures) are not |
+| ◐ Partly done | `Components` | Every piece exists. `PageHeader`, `StatCard` and the sidebar need the §8.7 look |
+| ◐ Partly done | `Components2` | Not built as shared components: filter bar, date range, tabs, dropdown menu, toast, image picker, banners. The message shown when a drawing fails is the old one |
+| ◐ Partly done | `States` | On the rebuilt pages only |
+| ◐ Partly done | `StudentPhones`, `EmployerPhones`, `FinalPhones` | As their routes above |
+| ☐ Not started | `InstIssueFlow`, `InstEditorSmall`, `AdminDialogs` | As their routes above |
+
+### To decide before the sidebar is numbered
+
+The label above each title repeats the number in the sidebar, so the order has to be settled first.
+
+1. **Institution menu.** `DirDApp` lists nine items: Overview, Students, Certificates, Corrections, Verifications, Reports, Templates, Staff, Profile. The app has ten, in five groups, and `DirD` has the app's order without Notifications. Suggested: keep the app's order and groups, numbered 01 to 10.
+2. **Staff "My account".** `DirDApp` makes it item 02 of the sidebar. `StaffAccount`, `StaffStudents` and the app have it in the top bar. Suggested: follow `DirDApp`, the newer board.
+
+---
+
 Kept up to date during the work, so that a new session can resume from this file, [the brief](ui-redesign-brief.md) and [the design reference](design-reference/README.md) (whose `ADDENDUM.md` overrides the brief).
 
 ## Where the work stands
